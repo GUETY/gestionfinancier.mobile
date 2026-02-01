@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#0d59f2",
+              "background-light": "#f5f6f8",
+              "background-dark": "#101622",
+              "card-dark": "#1a2233",
+            },
+            fontFamily: {
+              "display": ["Space Grotesk", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<title>Centre de Notifications</title>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center p-4 justify-between max-w-md mx-auto">
+<div class="flex size-10 shrink-0 items-center justify-start cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+<span class="material-symbols-outlined text-2xl">arrow_back_ios_new</span>
+</div>
+<h1 class="text-lg font-bold leading-tight tracking-tight flex-1 text-center">Notifications</h1>
+<div class="flex items-center justify-end">
+<button class="text-primary text-sm font-bold leading-normal hover:opacity-80 transition-opacity">
+                    Tout marquer
+                </button>
+</div>
+</div>
+</header>
+<main class="max-w-md mx-auto pb-20">
+<!-- Section: Aujourd'hui -->
+<div class="px-4 pt-6 pb-2">
+<h3 class="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider">Aujourd'hui</h3>
+</div>
+<div class="space-y-1">
+<!-- Notification Item 1 (Unread) -->
+<div class="relative group cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4 bg-white dark:bg-card-dark px-4 min-h-[88px] py-4 justify-between border-l-4 border-primary shadow-sm">
+<div class="flex items-center gap-4">
+<div class="text-white flex items-center justify-center rounded-xl bg-primary/20 text-primary shrink-0 size-12">
+<span class="material-symbols-outlined text-2xl font-bold">notifications_active</span>
+</div>
+<div class="flex flex-col justify-center max-w-[200px]">
+<p class="text-slate-900 dark:text-white text-base font-bold leading-tight flex items-center gap-2">
+                                Budget Alimentation
+                                <span class="size-2 bg-primary rounded-full inline-block"></span>
+</p>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal line-clamp-2 mt-1">
+                                Vous avez consommé 100% de votre budget prévu pour ce mois.
+                            </p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2 shrink-0">
+<p class="text-slate-400 text-xs font-semibold">10:30</p>
+</div>
+</div>
+</div>
+<!-- Notification Item 2 -->
+<div class="relative group cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4 bg-white dark:bg-card-dark px-4 min-h-[88px] py-4 justify-between border-l-4 border-transparent">
+<div class="flex items-center gap-4">
+<div class="text-emerald-500 flex items-center justify-center rounded-xl bg-emerald-500/10 shrink-0 size-12">
+<span class="material-symbols-outlined text-2xl">account_balance_wallet</span>
+</div>
+<div class="flex flex-col justify-center max-w-[200px]">
+<p class="text-slate-900 dark:text-white text-base font-bold leading-tight">Virement reçu</p>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal line-clamp-2 mt-1">
+                                Un transfert de +1,250.00€ a été ajouté à votre compte principal.
+                            </p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2 shrink-0">
+<p class="text-slate-400 text-xs font-semibold">08:15</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Hier -->
+<div class="px-4 pt-8 pb-2">
+<h3 class="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider">Hier</h3>
+</div>
+<div class="space-y-1">
+<!-- Notification Item 3 (Warning) -->
+<div class="relative group cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4 bg-white dark:bg-card-dark px-4 min-h-[88px] py-4 justify-between border-l-4 border-transparent opacity-80">
+<div class="flex items-center gap-4">
+<div class="text-amber-500 flex items-center justify-center rounded-xl bg-amber-500/10 shrink-0 size-12">
+<span class="material-symbols-outlined text-2xl">warning</span>
+</div>
+<div class="flex flex-col justify-center max-w-[200px]">
+<p class="text-slate-900 dark:text-white text-base font-bold leading-tight">Dépassement de seuil</p>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal line-clamp-2 mt-1">
+                                Attention, vos dépenses de loisirs dépassent la moyenne habituelle.
+                            </p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2 shrink-0">
+<p class="text-slate-400 text-xs font-semibold">Hier</p>
+</div>
+</div>
+</div>
+<!-- Notification Item 4 -->
+<div class="relative group cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4 bg-white dark:bg-card-dark px-4 min-h-[88px] py-4 justify-between border-l-4 border-transparent opacity-80">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-xl bg-primary/10 shrink-0 size-12">
+<span class="material-symbols-outlined text-2xl">insights</span>
+</div>
+<div class="flex flex-col justify-center max-w-[200px]">
+<p class="text-slate-900 dark:text-white text-base font-bold leading-tight">Rapport hebdomadaire</p>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal line-clamp-2 mt-1">
+                                Votre résumé financier de la semaine dernière est maintenant disponible.
+                            </p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2 shrink-0">
+<p class="text-slate-400 text-xs font-semibold">Hier</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Plus ancien -->
+<div class="px-4 pt-8 pb-2">
+<h3 class="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider">Plus ancien</h3>
+</div>
+<div class="space-y-1">
+<!-- Notification Item 5 -->
+<div class="relative group cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4 bg-white dark:bg-card-dark px-4 min-h-[88px] py-4 justify-between border-l-4 border-transparent opacity-70">
+<div class="flex items-center gap-4">
+<div class="text-slate-400 flex items-center justify-center rounded-xl bg-slate-400/10 shrink-0 size-12">
+<span class="material-symbols-outlined text-2xl">verified_user</span>
+</div>
+<div class="flex flex-col justify-center max-w-[200px]">
+<p class="text-slate-900 dark:text-white text-base font-bold leading-tight">Sécurité du compte</p>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium leading-normal line-clamp-2 mt-1">
+                                Votre mot de passe a été modifié avec succès le 12 Octobre.
+                            </p>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2 shrink-0">
+<p class="text-slate-400 text-xs font-semibold">12/10</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Spacing for Tab Bar (if applicable) -->
+<div class="h-24"></div>
+</main>
+<!-- Floating Navigation Simulation (iOS Style) -->
+<nav class="fixed bottom-0 left-0 right-0 h-20 bg-white/80 dark:bg-card-dark/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 flex items-center justify-around px-6 pb-4">
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined text-2xl">home</span>
+<span class="text-[10px] font-bold">Accueil</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined text-2xl">account_balance</span>
+<span class="text-[10px] font-bold">Comptes</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-2xl fill-1">notifications</span>
+<span class="text-[10px] font-bold">Alertes</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined text-2xl">settings</span>
+<span class="text-[10px] font-bold">Réglages</span>
+</div>
+</nav>
+</body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-effect {
+            background: rgba(13, 89, 242, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-shadow {
+            box-shadow: 0 0 40px -10px rgba(13, 89, 242, 0.5);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased transition-colors duration-300">
+<div class="relative flex h-screen w-full flex-col overflow-hidden max-w-md mx-auto">
+<!-- Top App Bar -->
+<div class="flex items-center justify-between p-6 pt-8">
+<button class="flex items-center justify-center size-10 rounded-full hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-2xl">arrow_back_ios_new</span>
+</button>
+<div class="text-xs font-medium tracking-widest uppercase opacity-40">Étape 3 sur 3</div>
+<div class="size-10"></div> <!-- Spacer for symmetry -->
+</div>
+<!-- Hero Visual Section -->
+<div class="flex-1 flex flex-col items-center justify-center px-6 relative">
+<!-- Decorative Background Gradients -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-primary/20 rounded-full blur-[80px] -z-10"></div>
+<!-- Security Graphic Container -->
+<div class="relative w-full aspect-square flex items-center justify-center">
+<!-- Outer Ring -->
+<div class="absolute size-64 border border-primary/20 rounded-full animate-pulse"></div>
+<div class="absolute size-48 border border-primary/40 rounded-full"></div>
+<!-- Main Shield Visual -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="size-40 glass-effect rounded-3xl flex items-center justify-center glow-shadow border-primary/30 border-2">
+<span class="material-symbols-outlined text-primary text-[80px]" style="font-variation-settings: 'FILL' 1, 'wght' 300;">
+                            shield_lock
+                        </span>
+</div>
+<!-- Fingerprint Overlay -->
+<div class="absolute -bottom-6 bg-background-dark border border-primary/50 p-3 rounded-2xl shadow-2xl">
+<span class="material-symbols-outlined text-primary text-4xl animate-pulse">
+                            fingerprint
+                        </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Text Content -->
+<div class="px-8 pb-4 text-center">
+<h1 class="text-white tracking-tight text-[32px] font-bold leading-tight pb-4">
+                Sécurité Maximale
+            </h1>
+<p class="text-slate-400 text-base font-normal leading-relaxed px-2">
+                Vos données sont protégées par un cryptage de niveau bancaire. Accédez à vos comptes en toute sérénité grâce à la biométrie.
+            </p>
+</div>
+<!-- Page Indicators -->
+<div class="flex w-full flex-row items-center justify-center gap-2 py-8">
+<div class="h-1.5 w-1.5 rounded-full bg-slate-700"></div>
+<div class="h-1.5 w-1.5 rounded-full bg-slate-700"></div>
+<div class="h-1.5 w-6 rounded-full bg-primary transition-all"></div>
+</div>
+<!-- Call to Action -->
+<div class="px-6 pb-12">
+<button class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-5 rounded-xl transition-all active:scale-[0.98] shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                Commencer
+                <span class="material-symbols-outlined text-xl">arrow_forward</span>
+</button>
+</div>
+<!-- iOS Home Indicator Area -->
+<div class="h-2 w-32 bg-white/20 rounded-full mx-auto mb-2 opacity-20"></div>
+</div>
+</body></html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Succès Ajout Revenu</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0df259",
+                        "background-light": "#f5f8f6",
+                        "background-dark": "#102216",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .glow-bg {
+            background: radial-gradient(circle at center, rgba(13, 242, 89, 0.15) 0%, rgba(16, 34, 22, 0) 70%);
+        }
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #0df259;
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white overflow-hidden">
+<div class="relative flex h-screen w-full flex-col bg-background-light dark:bg-background-dark group/design-root overflow-x-hidden">
+<!-- Top Bar / iOS Style -->
+<div class="flex items-center bg-transparent p-4 pb-2 justify-between z-10">
+<div class="w-10"></div>
+<div class="flex-1 text-center">
+<span class="text-xs font-semibold tracking-widest uppercase opacity-50">Confirmation</span>
+</div>
+<button class="w-10 h-10 flex items-center justify-end">
+<span class="material-symbols-outlined text-white">close</span>
+</button>
+</div>
+<!-- Decorative Elements -->
+<div class="absolute inset-0 glow-bg pointer-events-none"></div>
+<div class="particle top-20 left-10"></div>
+<div class="particle top-40 right-20"></div>
+<div class="particle bottom-60 left-1/4"></div>
+<div class="particle top-1/2 right-10"></div>
+<!-- Main Content -->
+<div class="flex flex-col flex-1 items-center justify-center px-6 pb-12 z-10">
+<!-- Hero Illustration (Growing Plant / Treasure Chest) -->
+<div class="relative w-full max-w-[280px] aspect-square mb-8">
+<div class="absolute inset-0 bg-primary/20 blur-3xl rounded-full"></div>
+<div class="relative w-full h-full bg-center bg-no-repeat bg-contain" data-alt="3D illustration of a vibrant green plant with gold coin leaves" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBPzh1OEk3mqezNRuedaCjhYFrW7WSfSEFY_w21alRAekydS-K8ufzJcRpxpzLrfxIEjlc83YXbYv7H4Fg0IUQwdxTEbJkQ-vvHvHHAp7l1joJjSw9RDg5ALiYsUdCczPwY5JhSMLb-k4VqHDB9XqCGVjoEkKYypupemflsgasGwCRWc2zn8BP7ArzAe0SwaDI5R7GkLHOGR-lFkQy5Gfrukl1S1A4sF6TzinJYo8zyn3Hm9NJsK7p7NPQ8XMj79Zk5qNN9G5UikSI");'>
+</div>
+<!-- Success Badge Overlay -->
+<div class="absolute -bottom-2 -right-2 bg-primary text-background-dark p-2 rounded-full shadow-lg">
+<span class="material-symbols-outlined font-bold text-2xl">check</span>
+</div>
+</div>
+<!-- Headline Text -->
+<div class="text-center mb-2">
+<h1 class="text-white tracking-tight text-[32px] font-extrabold leading-tight">Revenu Ajouté !</h1>
+<p class="text-[#9cbaa6] text-lg font-medium leading-normal mt-1">Votre patrimoine progresse !</p>
+</div>
+<!-- Transaction Card -->
+<div class="w-full mt-8">
+<div class="flex items-center justify-between gap-4 rounded-xl bg-white/5 border border-white/10 p-5 backdrop-blur-md shadow-2xl">
+<div class="flex flex-col gap-1">
+<p class="text-primary text-2xl font-extrabold leading-tight">+2,500.00€</p>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#9cbaa6] text-sm">payments</span>
+<p class="text-[#9cbaa6] text-sm font-semibold tracking-wide uppercase">Salaire Mensuel</p>
+</div>
+</div>
+<div class="h-14 w-14 bg-primary/10 rounded-lg flex items-center justify-center border border-primary/20">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+</div>
+</div>
+<!-- Secondary Info -->
+<div class="mt-6 flex flex-col items-center gap-1 opacity-60">
+<p class="text-xs font-normal">Mis à jour instantanément</p>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">lock</span>
+<span class="text-[10px] uppercase tracking-tighter">Transaction sécurisée</span>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="p-6 pb-10 z-10">
+<button class="w-full bg-primary hover:bg-primary/90 text-background-dark font-extrabold text-base py-4 rounded-xl transition-all active:scale-95 shadow-[0_0_20px_rgba(13,242,89,0.3)]">
+                Retour au Dashboard
+            </button>
+<button class="w-full mt-4 text-white/50 font-semibold text-sm py-2 hover:text-white transition-colors">
+                Voir le détail de la transaction
+            </button>
+</div>
+<!-- Safe Area Spacer -->
+<div class="h-5 bg-transparent"></div>
+</div>
+</body></html>

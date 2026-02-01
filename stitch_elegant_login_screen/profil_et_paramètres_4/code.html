@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                        "card-dark": "#1a2234"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        body {
+            font-family: "Space Grotesk", sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .profile-glow {
+            box-shadow: 0 0 25px rgba(13, 89, 242, 0.25);
+        }
+        input:focus {
+            outline: none;
+            box-shadow: none !important;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white antialiased">
+<div class="relative flex h-screen w-full flex-col overflow-x-hidden max-w-md mx-auto border-x border-white/5 shadow-2xl">
+<header class="sticky top-0 z-10 flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md p-4 justify-between border-b border-white/5">
+<div class="text-slate-900 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Informations Personnelles</h2>
+</header>
+<main class="flex-1 overflow-y-auto px-6 py-8">
+<div class="flex flex-col items-center mb-10">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full min-h-32 w-32 border-2 border-primary profile-glow" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDPLJTjA5XiUPJm-yPxLSOu6KiVNA-YrYh1SdiKi_o4abuVpnprJAgd0YIZmTVElybclRc-5jErlI4ev5J_WNS4cJzvFCMzH7Ieu00CHPxpv57q98aB6Bstl9F5PCtPs4s_rp_Iz1oPpP998vvfaoqBY4lAP_pndVm0kYCucOBjl2VbDkZTsdbRgdB4IfUmamVH4b0tiOunrRLHe3Xuha2hoz4occU6OoujRyt5WuVUlPKX0Q6juZz85ngZcX57HO4BUr_PlYWcLIE");'>
+</div>
+<button class="absolute bottom-0 right-0 bg-primary p-2.5 rounded-full border-4 border-background-dark shadow-lg active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-white text-xl">photo_camera</span>
+</button>
+</div>
+<p class="mt-4 text-primary font-medium text-sm">Changer la photo</p>
+</div>
+<form class="space-y-5">
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Nom complet</label>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-card-dark rounded-2xl px-4 py-3 border border-white/5 focus-within:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-slate-500">person</span>
+<input class="bg-transparent border-none p-0 w-full text-slate-900 dark:text-white placeholder:text-slate-600 focus:ring-0 text-base font-medium" type="text" value="Alexandre Dupont"/>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Email</label>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-card-dark rounded-2xl px-4 py-3 border border-white/5 focus-within:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-slate-500">mail</span>
+<input class="bg-transparent border-none p-0 w-full text-slate-900 dark:text-white placeholder:text-slate-600 focus:ring-0 text-base font-medium" type="email" value="alexandre.dupont@email.com"/>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Numéro de téléphone</label>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-card-dark rounded-2xl px-4 py-3 border border-white/5 focus-within:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-slate-500">call</span>
+<input class="bg-transparent border-none p-0 w-full text-slate-900 dark:text-white placeholder:text-slate-600 focus:ring-0 text-base font-medium" type="tel" value="+33 6 12 34 56 78"/>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-bold uppercase tracking-widest text-slate-500 ml-1">Date de naissance</label>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-card-dark rounded-2xl px-4 py-3 border border-white/5 focus-within:border-primary/50 transition-all">
+<span class="material-symbols-outlined text-slate-500">cake</span>
+<input class="bg-transparent border-none p-0 w-full text-slate-900 dark:text-white placeholder:text-slate-600 focus:ring-0 text-base font-medium" type="text" value="14 Mars 1992"/>
+</div>
+</div>
+</form>
+</main>
+<div class="p-6 bg-background-light dark:bg-background-dark/95 backdrop-blur-md border-t border-white/5">
+<button class="w-full bg-primary hover:bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-primary/20 active:scale-[0.98] transition-all">
+                Enregistrer les modifications
+            </button>
+</div>
+</div>
+
+</body></html>

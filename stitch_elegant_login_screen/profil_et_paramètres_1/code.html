@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: "Space Grotesk", sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .profile-glow {
+            box-shadow: 0 0 20px rgba(13, 89, 242, 0.3);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white antialiased">
+<div class="relative flex h-screen w-full flex-col overflow-x-hidden max-w-md mx-auto border-x border-white/5 shadow-2xl">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-10 flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md p-4 justify-between border-b border-white/5">
+<div class="text-slate-900 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Profil et Paramètres</h2>
+</header>
+<main class="flex-1 overflow-y-auto pb-10">
+<!-- ProfileHeader -->
+<div class="flex p-6 @container">
+<div class="flex w-full flex-col gap-4 items-center">
+<div class="flex gap-4 flex-col items-center">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full min-h-32 w-32 border-2 border-primary profile-glow" data-alt="Modern circular avatar of a professional man" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDPLJTjA5XiUPJm-yPxLSOu6KiVNA-YrYh1SdiKi_o4abuVpnprJAgd0YIZmTVElybclRc-5jErlI4ev5J_WNS4cJzvFCMzH7Ieu00CHPxpv57q98aB6Bstl9F5PCtPs4s_rp_Iz1oPpP998vvfaoqBY4lAP_pndVm0kYCucOBjl2VbDkZTsdbRgdB4IfUmamVH4b0tiOunrRLHe3Xuha2hoz4occU6OoujRyt5WuVUlPKX0Q6juZz85ngZcX57HO4BUr_PlYWcLIE");'>
+</div>
+<div class="absolute bottom-0 right-0 bg-primary p-1.5 rounded-full border-4 border-background-dark">
+<span class="material-symbols-outlined text-white text-xs">verified</span>
+</div>
+</div>
+<div class="flex flex-col items-center justify-center">
+<p class="text-slate-900 dark:text-white text-2xl font-bold leading-tight tracking-tight text-center">Alexandre Dupont</p>
+<div class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary/20 text-primary border border-primary/30">
+<span class="material-symbols-outlined text-sm">stars</span>
+<span class="text-sm font-semibold uppercase tracking-wider">Membre Premium</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Compte -->
+<div class="mt-4">
+<h3 class="text-slate-900 dark:text-white text-sm font-bold uppercase tracking-widest px-6 pb-2 pt-4 opacity-50">Compte</h3>
+<div class="space-y-1 px-4">
+<!-- ListItem: Personal Info -->
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">person</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Informations personnelles</p>
+</div>
+<div class="shrink-0">
+<div class="text-slate-400 flex size-7 items-center justify-center">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- ListItem: Security -->
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">lock</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Sécurité et Mot de passe</p>
+</div>
+<div class="shrink-0">
+<div class="text-slate-400 flex size-7 items-center justify-center">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Préférences -->
+<div class="mt-8">
+<h3 class="text-slate-900 dark:text-white text-sm font-bold uppercase tracking-widest px-6 pb-2 pt-4 opacity-50">Préférences</h3>
+<div class="space-y-1 px-4">
+<!-- Currency -->
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Devise</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-slate-500 text-sm">EUR (€)</span>
+<div class="text-slate-400 flex size-7 items-center justify-center">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Language -->
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">language</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Langue</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-slate-500 text-sm">Français</span>
+<div class="text-slate-400 flex size-7 items-center justify-center">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Dark Mode Toggle -->
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">dark_mode</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Mode Sombre</p>
+</div>
+<div class="shrink-0">
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Support -->
+<div class="mt-8">
+<h3 class="text-slate-900 dark:text-white text-sm font-bold uppercase tracking-widest px-6 pb-2 pt-4 opacity-50">Support</h3>
+<div class="space-y-1 px-4">
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">help_center</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Centre d'aide</p>
+</div>
+<div class="shrink-0">
+<div class="text-slate-400 flex size-7 items-center justify-center">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 rounded-xl px-4 min-h-16 justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">mail</span>
+</div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-normal flex-1 truncate">Nous contacter</p>
+</div>
+<div class="shrink-0">
+<div class="text-slate-400 flex size-7 items-center justify-center">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Logout Section -->
+<div class="mt-12 px-4 mb-8">
+<button class="w-full flex items-center justify-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 py-4 rounded-xl font-bold transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined">logout</span>
+                    Déconnexion
+                </button>
+<p class="text-center text-slate-500 text-xs mt-6">Version 2.4.0 (Build 892)</p>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Statistiques Détaillées</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2", // Neon Blue
+                        "secondary": "#a855f7", // Neon Purple
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .chart-gradient-blue {
+            background: linear-gradient(180deg, rgba(13, 89, 242, 0.8) 0%, rgba(13, 89, 242, 0.2) 100%);
+        }
+        .chart-gradient-purple {
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.8) 0%, rgba(168, 85, 247, 0.2) 100%);
+        }
+        .donut-segment {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 25;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
+<!-- Top Navigation Bar -->
+<div class="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md">
+<div class="flex items-center p-4 pb-2 justify-between">
+<div class="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-2xl">arrow_back_ios_new</span>
+</div>
+<h2 class="text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Statistiques Détaillées</h2>
+<div class="flex w-10 items-center justify-end">
+<button class="flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Period Selector -->
+<div class="px-4 py-4">
+<div class="flex h-12 items-center justify-center rounded-xl bg-slate-200 dark:bg-[#1e2638] p-1.5">
+<label class="flex cursor-pointer h-full grow items-center justify-center rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm text-slate-500 dark:text-slate-400 has-[:checked]:text-primary font-bold text-sm transition-all">
+<span class="truncate">Semaine</span>
+<input class="hidden" name="period" type="radio" value="week"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm text-slate-500 dark:text-slate-400 has-[:checked]:text-primary font-bold text-sm transition-all">
+<span class="truncate">Mois</span>
+<input checked="" class="hidden" name="period" type="radio" value="month"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-background-dark has-[:checked]:shadow-sm text-slate-500 dark:text-slate-400 has-[:checked]:text-primary font-bold text-sm transition-all">
+<span class="truncate">Année</span>
+<input class="hidden" name="period" type="radio" value="year"/>
+</label>
+</div>
+</div>
+<!-- Comparison Chart Section -->
+<div class="px-4 pt-4">
+<div class="flex justify-between items-end mb-6">
+<div>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1">Revenus vs Dépenses</p>
+<p class="text-3xl font-bold tracking-tight">+1,420.50 €</p>
+<p class="text-[#0bda5e] text-sm font-bold flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-sm">trending_up</span>
+                    +12.4% vs mois dernier
+                </p>
+</div>
+<div class="flex gap-4 mb-2">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-primary shadow-[0_0_8px_rgba(13,89,242,0.6)]"></div>
+<span class="text-xs font-medium opacity-80">Revenu</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-secondary shadow-[0_0_8px_rgba(168,85,247,0.6)]"></div>
+<span class="text-xs font-medium opacity-80">Dépense</span>
+</div>
+</div>
+</div>
+<!-- Bar Chart Container -->
+<div class="relative h-48 w-full flex items-end justify-between px-2 gap-3 mb-10">
+<!-- Week 1 -->
+<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+<div class="flex gap-1 items-end h-[70%] w-full">
+<div class="flex-1 chart-gradient-blue rounded-t-sm shadow-[0_0_10px_rgba(13,89,242,0.15)] h-full"></div>
+<div class="flex-1 chart-gradient-purple rounded-t-sm shadow-[0_0_10px_rgba(168,85,247,0.15)] h-[60%]"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-500">SEM 01</span>
+</div>
+<!-- Week 2 -->
+<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+<div class="flex gap-1 items-end h-[90%] w-full">
+<div class="flex-1 chart-gradient-blue rounded-t-sm h-full"></div>
+<div class="flex-1 chart-gradient-purple rounded-t-sm h-[40%]"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-500">SEM 02</span>
+</div>
+<!-- Week 3 -->
+<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+<div class="flex gap-1 items-end h-[60%] w-full">
+<div class="flex-1 chart-gradient-blue rounded-t-sm h-full"></div>
+<div class="flex-1 chart-gradient-purple rounded-t-sm h-[95%]"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-500">SEM 03</span>
+</div>
+<!-- Week 4 -->
+<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+<div class="flex gap-1 items-end h-[85%] w-full relative">
+<!-- Tooltip Marker -->
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 bg-white dark:bg-slate-800 px-2 py-1 rounded-lg text-[10px] font-bold shadow-xl border border-slate-700 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                        R: 1,420€ | D: 840€
+                    </div>
+<div class="flex-1 chart-gradient-blue rounded-t-sm h-full border-t border-primary"></div>
+<div class="flex-1 chart-gradient-purple rounded-t-sm h-[55%] border-t border-secondary"></div>
+</div>
+<span class="text-[10px] font-bold text-slate-500">SEM 04</span>
+</div>
+</div>
+</div>
+<!-- Spending Breakdown (Donut Chart) -->
+<div class="bg-slate-100 dark:bg-slate-900/50 py-8 px-4 rounded-t-[2.5rem]">
+<h2 class="text-[20px] font-bold leading-tight tracking-tight mb-8 px-2">Répartition des dépenses</h2>
+<div class="flex items-center justify-between gap-8 mb-10">
+<!-- Donut SVG -->
+<div class="relative size-36 shrink-0">
+<svg class="size-full -rotate-90" viewbox="0 0 36 36">
+<circle class="text-slate-200 dark:text-slate-800" cx="18" cy="18" fill="transparent" r="15.915" stroke="currentColor" stroke-width="3"></circle>
+<!-- Segment 1: Housing (Neon Blue) -->
+<circle class="drop-shadow-[0_0_5px_rgba(13,89,242,0.4)]" cx="18" cy="18" fill="transparent" r="15.915" stroke="#0d59f2" stroke-dasharray="45 55" stroke-dashoffset="0" stroke-width="3.5"></circle>
+<!-- Segment 2: Food (Purple) -->
+<circle class="drop-shadow-[0_0_5px_rgba(168,85,247,0.4)]" cx="18" cy="18" fill="transparent" r="15.915" stroke="#a855f7" stroke-dasharray="25 75" stroke-dashoffset="-45" stroke-width="3.5"></circle>
+<!-- Segment 3: Leisure (Green) -->
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#10b981" stroke-dasharray="15 85" stroke-dashoffset="-70" stroke-width="3.5"></circle>
+<!-- Segment 4: Others (Orange) -->
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#f59e0b" stroke-dasharray="15 85" stroke-dashoffset="-85" stroke-width="3.5"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Total</span>
+<span class="text-xl font-bold">2,450€</span>
+</div>
+</div>
+<!-- Legend Grid -->
+<div class="flex-1 grid grid-cols-1 gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-2 rounded-full bg-primary"></div>
+<span class="text-xs font-medium text-slate-600 dark:text-slate-400">Logement</span>
+</div>
+<span class="text-xs font-bold">45%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-2 rounded-full bg-secondary"></div>
+<span class="text-xs font-medium text-slate-600 dark:text-slate-400">Alimentation</span>
+</div>
+<span class="text-xs font-bold">25%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-2 rounded-full bg-emerald-500"></div>
+<span class="text-xs font-medium text-slate-600 dark:text-slate-400">Loisirs</span>
+</div>
+<span class="text-xs font-bold">15%</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="size-2 rounded-full bg-amber-500"></div>
+<span class="text-xs font-medium text-slate-600 dark:text-slate-400">Autres</span>
+</div>
+<span class="text-xs font-bold">15%</span>
+</div>
+</div>
+</div>
+<!-- Top Categories List -->
+<div class="px-2">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-sm font-bold uppercase tracking-widest text-slate-500">Top Catégories</h3>
+<span class="text-primary text-xs font-bold cursor-pointer">Voir tout</span>
+</div>
+<div class="space-y-3">
+<!-- Item 1 -->
+<div class="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-[#1e2638] shadow-sm border border-slate-200/50 dark:border-slate-700/50">
+<div class="flex items-center gap-4">
+<div class="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">home</span>
+</div>
+<div>
+<p class="font-bold">Loyer &amp; Charges</p>
+<p class="text-xs text-slate-500">Logement • 3 transactions</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold">1,102.50 €</p>
+<p class="text-[10px] text-slate-400 font-medium">Stagnant</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-[#1e2638] shadow-sm border border-slate-200/50 dark:border-slate-700/50">
+<div class="flex items-center gap-4">
+<div class="size-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">restaurant</span>
+</div>
+<div>
+<p class="font-bold">Restaurants &amp; Bars</p>
+<p class="text-xs text-slate-500">Alimentation • 12 transactions</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold">412.00 €</p>
+<p class="text-[10px] text-emerald-500 font-bold">+5.2% ↑</p>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-[#1e2638] shadow-sm border border-slate-200/50 dark:border-slate-700/50">
+<div class="flex items-center gap-4">
+<div class="size-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+<span class="material-symbols-outlined">shopping_bag</span>
+</div>
+<div>
+<p class="font-bold">Shopping &amp; Mode</p>
+<p class="text-xs text-slate-500">Loisirs • 5 transactions</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold">245.80 €</p>
+<p class="text-[10px] text-red-500 font-bold">-12.8% ↓</p>
+</div>
+</div>
+</div>
+<!-- Insight Card -->
+<div class="mt-8 p-5 rounded-2xl bg-gradient-to-br from-primary to-secondary shadow-lg shadow-primary/20">
+<div class="flex items-start gap-3">
+<div class="size-8 rounded-full bg-white/20 flex items-center justify-center text-white backdrop-blur-sm shrink-0">
+<span class="material-symbols-outlined text-sm">lightbulb</span>
+</div>
+<div>
+<p class="text-white font-bold text-sm mb-1">Insight Intelligent</p>
+<p class="text-white/80 text-xs leading-relaxed">
+                            Vous avez dépensé 15% de moins en divertissement ce mois-ci. Cela vous a permis d'économiser 120€ supplémentaires.
+                        </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Padding for iOS Home Indicator -->
+<div class="h-12"></div>
+</div>
+</body></html>

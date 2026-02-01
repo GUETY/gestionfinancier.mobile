@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: "Space Grotesk", sans-serif;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white min-h-screen flex flex-col">
+<!-- Top Navigation -->
+<header class="flex items-center justify-end p-6">
+<button class="text-[#9ca6ba] text-base font-bold leading-normal tracking-wide hover:text-white transition-colors">
+            Passer
+        </button>
+</header>
+<main class="flex-grow flex flex-col items-center px-6">
+<!-- Hero Illustration -->
+<div class="w-full max-w-sm mt-4 @container">
+<div class="relative w-full aspect-square bg-gradient-to-b from-primary/10 to-transparent rounded-3xl flex items-center justify-center overflow-hidden">
+<!-- Abstract Illustration Representation -->
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-48 h-48 bg-primary/20 rounded-full blur-3xl"></div>
+</div>
+<!-- Mountain/Target Mockup using simple shapes for clean aesthetic -->
+<div class="relative flex flex-col items-center">
+<div class="w-0 h-0 border-l-[60px] border-l-transparent border-r-[60px] border-r-transparent border-b-[100px] border-b-primary/40 relative">
+<div class="absolute -top-4 -right-2 text-primary">
+<span class="material-symbols-outlined !text-4xl fill-1">flag</span>
+</div>
+</div>
+<div class="w-0 h-0 border-l-[80px] border-l-transparent border-r-[80px] border-r-transparent border-b-[120px] border-b-primary/20 -mt-16"></div>
+</div>
+<!-- Visualizing the image via data-alt as requested -->
+<div class="hidden" data-alt="Illustration of a stylized mountain peak with a glowing blue flag on top"></div>
+</div>
+</div>
+<!-- Headline -->
+<div class="mt-10">
+<h1 class="text-white tracking-tight text-[32px] font-bold leading-tight text-center px-2 font-display">
+                Atteignez vos objectifs
+            </h1>
+</div>
+<!-- Body Text -->
+<div class="mt-4 max-w-xs">
+<p class="text-white/70 text-base font-normal leading-relaxed text-center px-4">
+                Qu'il s'agisse d'un voyage ou d'un fonds d'urgence, nous vous aidons à épargner intelligemment et à suivre vos progrès en temps réel.
+            </p>
+</div>
+</main>
+<!-- Footer Actions -->
+<footer class="p-6 pb-12 flex flex-col items-center space-y-8">
+<!-- Page Indicators -->
+<div class="flex flex-row items-center justify-center gap-3">
+<div class="h-2 w-2 rounded-full bg-white/20"></div>
+<div class="h-2.5 w-6 rounded-full bg-primary"></div>
+<div class="h-2 w-2 rounded-full bg-white/20"></div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full max-w-md bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-primary/20">
+            Suivant
+        </button>
+</footer>
+<!-- iOS Home Indicator Safe Area Spacer -->
+<div class="h-2 bg-background-light dark:bg-background-dark"></div>
+</body></html>

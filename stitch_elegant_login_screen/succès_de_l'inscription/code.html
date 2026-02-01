@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Succès de l'Inscription</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Manrope', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glow-effect {
+            box-shadow: 0 0 50px 10px rgba(13, 89, 242, 0.2);
+        }
+        .gradient-bg {
+            background: radial-gradient(circle at center, #1a2235 0%, #101622 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white font-display overflow-hidden">
+<div class="relative flex h-screen w-full flex-col gradient-bg">
+<!-- Top App Bar / Safe Area -->
+<div class="flex items-center p-4 pb-2 justify-end">
+<span class="material-symbols-outlined text-white/50 cursor-pointer">close</span>
+</div>
+<!-- Hero Section: 3D Illustration Area -->
+<div class="flex flex-col items-center justify-center grow px-8 relative">
+<!-- Decorative Glow behind the image -->
+<div class="absolute w-64 h-64 bg-primary/20 rounded-full blur-[80px] -z-10"></div>
+<div class="w-full max-w-[280px] aspect-square relative flex items-center justify-center">
+<!-- Main Illustration Placeholder -->
+<div class="w-full h-full bg-center bg-no-repeat bg-contain" data-alt="3D rocket launching with floating gold coins and blue stars" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDYstVuYnwXorM1fIU4I6_PsGT4NljmaiDPMc5q0LC2gUY3QgQFYqAxzkPJmpXmR5xY1Gf6_a13Bg2BjwZPIHpk-C8_ar1jKmHpjngcQwTocEoqzh8zsEN7ZBBG1qodstaYu5EOagbQ4x9Hpsg3SatrPR2G8x5kx_MbzlZO5GrBsPK7sdMvTDdGBlC6Yma1jlqWI4WRljnwsbBh5Ld9kqp_8WsjgGUCMPeToPQxVzY8-ncR0qn9-uBkwApR_9sOw6QjRW54lJ8YUqY");'>
+</div>
+<!-- Floating Icons/Particles (Abstract representations) -->
+<div class="absolute top-0 right-0 animate-bounce">
+<span class="material-symbols-outlined text-yellow-400 text-3xl">database</span>
+</div>
+<div class="absolute bottom-10 left-0">
+<span class="material-symbols-outlined text-primary text-2xl opacity-60">star</span>
+</div>
+<div class="absolute top-1/4 left-0">
+<span class="material-symbols-outlined text-white/40 text-xl">auto_awesome</span>
+</div>
+</div>
+</div>
+<!-- Text Content Section -->
+<div class="flex flex-col items-center px-6 pb-8">
+<!-- HeadlineText Component -->
+<h1 class="text-white tracking-tight text-[32px] font-extrabold leading-tight text-center pb-3">
+                Bienvenue à bord !
+            </h1>
+<!-- BodyText Component -->
+<p class="text-white/70 text-base font-medium leading-relaxed text-center max-w-[320px]">
+                Votre compte a été créé avec succès. Commençons à transformer vos finances ensemble.
+            </p>
+</div>
+<!-- Action Section: SingleButton Component -->
+<div class="px-6 pt-4 pb-12">
+<button class="flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 bg-primary text-white text-lg font-bold leading-normal tracking-wide shadow-lg shadow-primary/30 active:scale-[0.98] transition-transform">
+<span class="truncate">Aller au Tableau de Bord</span>
+</button>
+<!-- Bottom Indicator Decoration (iOS style) -->
+<div class="mt-8 flex justify-center">
+<div class="w-32 h-1 bg-white/10 rounded-full"></div>
+</div>
+</div>
+</div>
+</body></html>

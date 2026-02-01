@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        body {
+            font-family: "Space Grotesk", sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .profile-glow {
+            box-shadow: 0 0 20px rgba(13, 89, 242, 0.3);
+        }
+        .active-currency-glow {
+            box-shadow: 0 0 15px rgba(13, 89, 242, 0.4);
+        }
+        .backdrop-blur-custom {
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white antialiased overflow-hidden">
+<div class="relative flex h-screen w-full flex-col overflow-hidden max-w-md mx-auto border-x border-white/5 shadow-2xl">
+<header class="sticky top-0 z-10 flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md p-4 justify-between border-b border-white/5">
+<div class="text-slate-900 dark:text-white flex size-10 items-center justify-center rounded-full">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Profil et Paramètres</h2>
+</header>
+<main class="flex-1 overflow-y-auto pb-10 opacity-40">
+<div class="flex p-6">
+<div class="flex w-full flex-col gap-4 items-center">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full min-h-32 w-32 border-2 border-primary profile-glow" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDPLJTjA5XiUPJm-yPxLSOu6KiVNA-YrYh1SdiKi_o4abuVpnprJAgd0YIZmTVElybclRc-5jErlI4ev5J_WNS4cJzvFCMzH7Ieu00CHPxpv57q98aB6Bstl9F5PCtPs4s_rp_Iz1oPpP998vvfaoqBY4lAP_pndVm0kYCucOBjl2VbDkZTsdbRgdB4IfUmamVH4b0tiOunrRLHe3Xuha2hoz4occU6OoujRyt5WuVUlPKX0Q6juZz85ngZcX57HO4BUr_PlYWcLIE");'></div>
+</div>
+<p class="text-slate-900 dark:text-white text-2xl font-bold">Alexandre Dupont</p>
+</div>
+</div>
+<div class="mt-4 space-y-8 px-4">
+<div class="h-16 bg-white/5 dark:bg-slate-800/40 rounded-xl"></div>
+<div class="h-16 bg-white/5 dark:bg-slate-800/40 rounded-xl"></div>
+<div class="h-16 bg-white/5 dark:bg-slate-800/40 rounded-xl"></div>
+</div>
+</main>
+<div class="absolute inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-custom p-4">
+<div class="w-full max-w-sm bg-slate-900/95 border border-white/10 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col">
+<div class="p-6 pb-2 flex justify-between items-center">
+<h2 class="text-xl font-bold tracking-tight">Sélection de la Devise</h2>
+<button class="size-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined text-sm">close</span>
+</button>
+</div>
+<div class="p-4 space-y-3">
+<div class="group relative flex items-center justify-between p-4 bg-slate-800/80 rounded-2xl border-2 border-primary active-currency-glow cursor-pointer transition-all">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
+                                €
+                            </div>
+<div>
+<p class="font-bold text-white">Euro</p>
+<p class="text-xs text-slate-400">EUR</p>
+</div>
+</div>
+<div class="size-6 bg-primary rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-base">check</span>
+</div>
+</div>
+<div class="group relative flex items-center justify-between p-4 bg-slate-800/40 hover:bg-slate-800/60 rounded-2xl border border-white/5 cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-white/5 flex items-center justify-center text-slate-300 font-bold">
+                                $
+                            </div>
+<div>
+<p class="font-bold text-white">Dollar US</p>
+<p class="text-xs text-slate-400">USD</p>
+</div>
+</div>
+<div class="size-6 border-2 border-slate-600 rounded-full"></div>
+</div>
+<div class="group relative flex items-center justify-between p-4 bg-slate-800/40 hover:bg-slate-800/60 rounded-2xl border border-white/5 cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-white/5 flex items-center justify-center text-slate-300 font-bold">
+                                £
+                            </div>
+<div>
+<p class="font-bold text-white">Livre Sterling</p>
+<p class="text-xs text-slate-400">GBP</p>
+</div>
+</div>
+<div class="size-6 border-2 border-slate-600 rounded-full"></div>
+</div>
+<div class="group relative flex items-center justify-between p-4 bg-slate-800/40 hover:bg-slate-800/60 rounded-2xl border border-white/5 cursor-pointer transition-all active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="size-10 rounded-full bg-white/5 flex items-center justify-center text-slate-300 font-bold">
+                                ¥
+                            </div>
+<div>
+<p class="font-bold text-white">Yen Japonais</p>
+<p class="text-xs text-slate-400">JPY</p>
+</div>
+</div>
+<div class="size-6 border-2 border-slate-600 rounded-full"></div>
+</div>
+</div>
+<div class="p-6 pt-2">
+<button class="w-full py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:brightness-110 active:scale-[0.98] transition-all">
+                        Confirmer
+                    </button>
+</div>
+</div>
+</div>
+</div>
+
+</body></html>

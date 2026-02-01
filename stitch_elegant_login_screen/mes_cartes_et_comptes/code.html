@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Manrope', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white min-h-screen">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-30 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md px-4 pt-12 pb-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-full bg-cover bg-center border-2 border-primary/20" data-alt="User profile picture with dark background" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCv9Z7DYWv-bkE44zx8l44RueCqUFL27iEaKDF_pnYYDXqhrd_e15iA4ngubi_DnHXm3EzZ4MwxkBu-AxL6-NXGZlbHsakzK8lBrsVT7gELk6Wrir6k1xqku0mXOgtc0iyKVkNFu4SU_ziAYRfrUSxe6nQEs-KsvalY51dY3iOsfDUd81SItpaMoRL2EApQWvWSMnkOwXVb6ib_GDy83SWdDdrdLi0P7jL2RdmrK0MmP3YPartR2ifmFquaJ_Y3urTt9N5Hv3r2frI");'>
+</div>
+<div>
+<h1 class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-widest">Bonjour, Marc</h1>
+<p class="text-lg font-bold leading-tight">Mes Cartes</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-full bg-slate-200/50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+</button>
+</div>
+</div>
+</header>
+<main class="pb-32">
+<!-- Horizontal Carousel for Cards -->
+<section class="mt-6">
+<div class="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory px-4 gap-4">
+<!-- Card 1: Electric Blue -->
+<div class="snap-center shrink-0 w-[320px] aspect-[1.586/1] rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden card-shadow bg-gradient-to-br from-blue-600 via-primary to-blue-800">
+<div class="absolute -right-10 -top-10 size-40 bg-white/10 rounded-full blur-3xl"></div>
+<div class="flex justify-between items-start z-10">
+<span class="material-symbols-outlined text-white/90 text-3xl">contactless</span>
+<div class="w-12 h-8 bg-white/20 rounded-md backdrop-blur-sm flex items-center justify-center font-bold text-[10px] text-white italic">VISA</div>
+</div>
+<div class="z-10">
+<p class="text-white/70 text-xs font-medium tracking-widest mb-1">SOLDE ACTUEL</p>
+<p class="text-white text-3xl font-extrabold tracking-tight">€4,250.00</p>
+</div>
+<div class="flex justify-between items-end z-10">
+<p class="text-white/90 font-display font-medium tracking-[0.2em]">•••• 4582</p>
+<p class="text-white/70 text-[10px]">EXP 09/27</p>
+</div>
+</div>
+<!-- Card 2: Deep Purple -->
+<div class="snap-center shrink-0 w-[320px] aspect-[1.586/1] rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden card-shadow bg-gradient-to-br from-purple-700 via-indigo-700 to-slate-900">
+<div class="absolute -left-10 -bottom-10 size-40 bg-indigo-400/20 rounded-full blur-3xl"></div>
+<div class="flex justify-between items-start z-10">
+<span class="material-symbols-outlined text-white/90 text-3xl">contactless</span>
+<div class="flex">
+<div class="size-8 rounded-full bg-red-500/80 -mr-3"></div>
+<div class="size-8 rounded-full bg-yellow-500/80"></div>
+</div>
+</div>
+<div class="z-10">
+<p class="text-white/70 text-xs font-medium tracking-widest mb-1">SOLDE ACTUEL</p>
+<p class="text-white text-3xl font-extrabold tracking-tight">€1,120.50</p>
+</div>
+<div class="flex justify-between items-end z-10">
+<p class="text-white/90 font-display font-medium tracking-[0.2em]">•••• 9012</p>
+<p class="text-white/70 text-[10px]">EXP 12/25</p>
+</div>
+</div>
+<!-- Card 3: Emerald Green -->
+<div class="snap-center shrink-0 w-[320px] aspect-[1.586/1] rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden card-shadow bg-gradient-to-br from-emerald-600 via-teal-700 to-green-900">
+<div class="flex justify-between items-start z-10">
+<span class="material-symbols-outlined text-white/90 text-3xl">contactless</span>
+<div class="w-12 h-8 bg-white/20 rounded-md backdrop-blur-sm flex items-center justify-center font-bold text-[10px] text-white italic">VISA</div>
+</div>
+<div class="z-10">
+<p class="text-white/70 text-xs font-medium tracking-widest mb-1">SOLDE ACTUEL</p>
+<p class="text-white text-3xl font-extrabold tracking-tight">€850.00</p>
+</div>
+<div class="flex justify-between items-end z-10">
+<p class="text-white/90 font-display font-medium tracking-[0.2em]">•••• 3345</p>
+<p class="text-white/70 text-[10px]">EXP 04/26</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Quick Actions -->
+<section class="mt-8 px-4 flex justify-between">
+<div class="flex flex-col items-center gap-2">
+<div class="size-12 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">ac_unit</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500 uppercase">Geler</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="size-12 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">password</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500 uppercase">Code PIN</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="size-12 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">tune</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500 uppercase">Limites</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="size-12 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<span class="text-[10px] font-bold text-slate-500 uppercase">Infos</span>
+</div>
+</section>
+<!-- Linked Accounts Section -->
+<section class="mt-10">
+<div class="flex items-center justify-between px-4 mb-4">
+<h2 class="text-xl font-bold tracking-tight">Comptes liés</h2>
+<button class="text-primary text-sm font-semibold">Voir tout</button>
+</div>
+<div class="px-4 space-y-3">
+<!-- Account: Checking -->
+<div class="flex items-center gap-4 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+<div class="size-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">account_balance</span>
+</div>
+<div class="flex-1">
+<p class="font-bold text-base">Compte Courant</p>
+<p class="text-xs text-slate-500 font-medium">Compte principal • 7482</p>
+</div>
+<div class="text-right">
+<p class="font-bold text-base">€12,450.00</p>
+<p class="text-[10px] text-emerald-500 font-bold uppercase tracking-tighter">+2.4% ce mois</p>
+</div>
+</div>
+<!-- Account: Savings -->
+<div class="flex items-center gap-4 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+<div class="size-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500">
+<span class="material-symbols-outlined">savings</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-2">
+<p class="font-bold text-base">Épargne Plaisir</p>
+<span class="px-1.5 py-0.5 rounded-full bg-purple-500/20 text-purple-500 text-[8px] font-black uppercase">85%</span>
+</div>
+<div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-2 overflow-hidden">
+<div class="h-full bg-purple-500 rounded-full" style="width: 85%"></div>
+</div>
+</div>
+<div class="text-right pl-4">
+<p class="font-bold text-base">€8,300.00</p>
+</div>
+</div>
+<!-- Account: Cash -->
+<div class="flex items-center gap-4 bg-white dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/50">
+<div class="size-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<div class="flex-1">
+<p class="font-bold text-base">Espèces</p>
+<p class="text-xs text-slate-500 font-medium">Saisie manuelle</p>
+</div>
+<div class="text-right">
+<p class="font-bold text-base">€450.00</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Insights / Mini Banner -->
+<section class="mt-8 px-4">
+<div class="w-full p-5 rounded-2xl bg-gradient-to-r from-primary to-blue-600 flex items-center gap-4">
+<div class="size-12 rounded-full bg-white/20 flex items-center justify-center text-white">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<p class="text-white font-bold text-sm">Prêt instantané éligible</p>
+<p class="text-white/70 text-xs">Débloquez jusqu'à 5 000€ en un clic.</p>
+</div>
+<span class="material-symbols-outlined text-white ml-auto">chevron_right</span>
+</div>
+</section>
+</main>
+<!-- Floating Action Button -->
+<button class="fixed bottom-24 right-6 size-16 rounded-full bg-primary text-white shadow-xl shadow-primary/40 flex items-center justify-center z-50">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<!-- Bottom Navigation Bar (iOS Style) -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-background-dark/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-6 pt-3 pb-8 z-40">
+<div class="flex justify-between items-center max-w-md mx-auto">
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="text-[10px] font-medium">Tableau</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1">credit_card</span>
+<span class="text-[10px] font-bold">Portefeuille</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined">swap_horiz</span>
+<span class="text-[10px] font-medium">Virement</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-slate-400">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-medium">Profil</span>
+</div>
+</div>
+</nav>
+</body></html>

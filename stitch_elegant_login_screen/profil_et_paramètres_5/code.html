@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        body {
+            font-family: "Space Grotesk", sans-serif;
+            min-height: max(884px, 100dvh);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .shield-glow {
+            box-shadow: 0 0 30px rgba(13, 89, 242, 0.4);
+            border: 2px solid rgba(13, 89, 242, 0.5);
+        }
+        .card-border {
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white antialiased">
+<div class="relative flex h-screen w-full flex-col overflow-x-hidden max-w-md mx-auto border-x border-white/5 shadow-2xl">
+<header class="sticky top-0 z-10 flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md p-4 justify-between border-b border-white/5">
+<div class="text-slate-900 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Sécurité et Mot de Passe</h2>
+</header>
+<main class="flex-1 overflow-y-auto pb-10">
+<div class="flex flex-col items-center justify-center p-10">
+<div class="relative flex items-center justify-center w-24 h-24 rounded-full bg-primary/10 shield-glow mb-6">
+<span class="material-symbols-outlined text-primary text-5xl">shield_lock</span>
+<div class="absolute inset-0 rounded-full animate-pulse bg-primary/5"></div>
+</div>
+<div class="text-center">
+<h3 class="text-xl font-bold mb-1">Protection active</h3>
+<p class="text-slate-400 text-sm">Votre compte est sécurisé par un cryptage de niveau bancaire.</p>
+</div>
+</div>
+<div class="px-4 space-y-3">
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 card-border rounded-xl px-4 min-h-[72px] justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">key</span>
+</div>
+<div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-tight">Changer le mot de passe</p>
+<p class="text-slate-500 text-xs mt-0.5">Dernière modification il y a 3 mois</p>
+</div>
+</div>
+<div class="shrink-0 text-slate-400">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 card-border rounded-xl px-4 min-h-[72px] justify-between">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">verified_user</span>
+</div>
+<div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-tight">Authentification à deux facteurs</p>
+<p class="text-slate-500 text-xs mt-0.5">Renforcez la sécurité de votre compte</p>
+</div>
+</div>
+<div class="shrink-0">
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 card-border rounded-xl px-4 min-h-[72px] justify-between">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">face</span>
+</div>
+<div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-tight">Verrouillage par FaceID</p>
+<p class="text-slate-500 text-xs mt-0.5">Accès rapide et sécurisé</p>
+</div>
+</div>
+<div class="shrink-0">
+<div class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-white/5 dark:bg-slate-800/40 card-border rounded-xl px-4 min-h-[72px] justify-between active:scale-[0.98] transition-all cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="text-primary flex items-center justify-center rounded-lg bg-primary/10 shrink-0 size-10">
+<span class="material-symbols-outlined">devices</span>
+</div>
+<div>
+<p class="text-slate-900 dark:text-white text-base font-medium leading-tight">Appareils connectés</p>
+<p class="text-slate-500 text-xs mt-0.5">2 appareils actifs</p>
+</div>
+</div>
+<div class="shrink-0 text-slate-400">
+<span class="material-symbols-outlined">chevron_right</span>
+</div>
+</div>
+</div>
+<div class="mt-8 px-6">
+<div class="bg-primary/5 rounded-2xl p-5 border border-primary/20">
+<div class="flex gap-3 items-start">
+<span class="material-symbols-outlined text-primary">info</span>
+<div>
+<h4 class="text-sm font-bold text-white mb-1">Conseil de sécurité</h4>
+<p class="text-xs text-slate-400 leading-relaxed">Nous vous recommandons de changer votre mot de passe tous les 6 mois pour maintenir une sécurité optimale de votre compte financier.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-12 px-4 mb-8">
+<p class="text-center text-slate-500 text-xs">Vos données sont protégées par un chiffrement AES-256 bits.</p>
+</div>
+</main>
+</div>
+
+</body></html>

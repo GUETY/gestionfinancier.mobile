@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dark Mode Dashboard - Fintech</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0ea5e9",
+                        "card-dark": "#1e293b",
+                        "background-dark": "#020617",
+                    },
+                    fontFamily: {
+                        display: ["'Plus Jakarta Sans'", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                    },
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        :root {
+            --neon-blue: #38bdf8;
+            --card-bg: #0f172a;
+        }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+        }
+        .neon-line {
+            filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8));
+        }
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-slate-100 min-h-screen">
+<div class="h-12 w-full"></div>
+<main class="px-6 pb-32">
+<header class="flex justify-between items-center mb-8">
+<div>
+<p class="text-xs font-medium text-slate-500 uppercase tracking-widest mb-1">Bienvenue</p>
+<h1 class="text-2xl font-bold tracking-tight">Jean Dupont</h1>
+</div>
+<div class="relative">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center border border-slate-700/50 shadow-xl">
+<span class="material-symbols-outlined text-slate-400">person</span>
+</div>
+<div class="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-background-dark"></div>
+</div>
+</header>
+<div class="bg-[#111827] p-8 rounded-[2.5rem] border border-slate-800 shadow-2xl mb-8 relative overflow-hidden group">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-[80px]"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-2">
+<p class="text-slate-400 text-sm font-medium">Solde Total</p>
+<span class="material-symbols-outlined text-slate-500 cursor-pointer">visibility</span>
+</div>
+<div class="flex items-baseline gap-2 mb-8">
+<h2 class="text-4xl font-bold tracking-tight">12 450,00</h2>
+<span class="text-xl font-medium text-slate-400">€</span>
+</div>
+<div class="grid grid-cols-2 gap-6 pt-6 border-t border-slate-800/50">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5 text-emerald-400">
+<span class="material-symbols-outlined text-sm">arrow_upward</span>
+<span class="text-[10px] font-bold uppercase tracking-wider">Revenus</span>
+</div>
+<p class="text-lg font-semibold">+2 500€</p>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-1.5 text-rose-400">
+<span class="material-symbols-outlined text-sm">arrow_downward</span>
+<span class="text-[10px] font-bold uppercase tracking-wider">Dépenses</span>
+</div>
+<p class="text-lg font-semibold">-1 300€</p>
+</div>
+</div>
+</div>
+</div>
+<section class="mb-10">
+<div class="flex justify-between items-center mb-5 px-1">
+<h3 class="text-lg font-bold tracking-tight">Graphique des dépenses</h3>
+<div class="bg-slate-800/50 px-3 py-1 rounded-full border border-slate-700/50">
+<span class="text-[10px] text-slate-300 font-bold uppercase tracking-wider">Hebdomadaire</span>
+</div>
+</div>
+<div class="bg-[#0f172a] p-6 rounded-[2.5rem] border border-slate-800/50 shadow-lg h-56 relative overflow-hidden">
+<svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 400 150">
+<defs>
+<linearGradient id="neonGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"></stop>
+</linearGradient>
+</defs>
+<path d="M0,120 Q50,115 80,85 T160,95 T240,45 T320,65 T400,25 L400,150 L0,150 Z" fill="url(#neonGradient)"></path>
+<path class="neon-line" d="M0,120 Q50,115 80,85 T160,95 T240,45 T320,65 T400,25" fill="none" stroke="#38bdf8" stroke-linecap="round" stroke-width="4"></path>
+<circle class="neon-line" cx="240" cy="45" fill="#38bdf8" r="5"></circle>
+<circle cx="240" cy="45" fill="#020617" r="2"></circle>
+</svg>
+<div class="absolute bottom-4 left-0 right-0 px-8 flex justify-between text-[10px] text-slate-500 font-bold tracking-widest">
+<span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span>
+</div>
+</div>
+</section>
+<section>
+<div class="flex justify-between items-center mb-5 px-1">
+<h3 class="text-lg font-bold tracking-tight">Transactions Récentes</h3>
+<button class="text-primary text-sm font-bold tracking-tight">Voir tout</button>
+</div>
+<div class="space-y-3">
+<div class="group flex items-center justify-between p-4 bg-[#0f172a] rounded-3xl border border-slate-800/50 hover:border-slate-700 transition-all duration-300">
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
+<span class="material-symbols-outlined text-amber-500 text-2xl">shopping_cart</span>
+</div>
+<div>
+<p class="font-bold text-sm tracking-tight">Supermarché Casino</p>
+<p class="text-xs text-slate-500 font-medium">14:20 • Alimentaire</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-slate-100">-50,00€</p>
+</div>
+</div>
+<div class="group flex items-center justify-between p-4 bg-[#0f172a] rounded-3xl border border-slate-800/50 hover:border-slate-700 transition-all duration-300">
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 rounded-2xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20">
+<span class="material-symbols-outlined text-sky-500 text-2xl">local_gas_station</span>
+</div>
+<div>
+<p class="font-bold text-sm tracking-tight">Total Énergie</p>
+<p class="text-xs text-slate-500 font-medium">Hier • Transport</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-slate-100">-40,00€</p>
+</div>
+</div>
+<div class="group flex items-center justify-between p-4 bg-[#0f172a] rounded-3xl border border-slate-800/50 hover:border-slate-700 transition-all duration-300">
+<div class="flex items-center gap-4">
+<div class="w-14 h-14 rounded-2xl bg-rose-500/10 flex items-center justify-center border border-rose-500/20">
+<span class="material-symbols-outlined text-rose-500 text-2xl">restaurant</span>
+</div>
+<div>
+<p class="font-bold text-sm tracking-tight">Le Petit Bistrot</p>
+<p class="text-xs text-slate-500 font-medium">Hier • Loisirs</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-bold text-slate-100">-25,00€</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<nav class="fixed bottom-6 left-6 right-6 h-20 glass-nav rounded-[2.5rem] flex items-center justify-around px-4 border border-white/5 shadow-2xl z-50">
+<a class="flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-slate-900 shadow-[0_0_20px_rgba(14,165,233,0.3)]" href="#">
+<span class="material-symbols-outlined font-bold">home</span>
+</a>
+<a class="flex items-center justify-center w-12 h-12 text-slate-500 hover:text-slate-300 transition-colors" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</a>
+<a class="flex items-center justify-center w-12 h-12 text-slate-500 hover:text-slate-300 transition-colors" href="#">
+<span class="material-symbols-outlined">analytics</span>
+</a>
+<a class="flex items-center justify-center w-12 h-12 text-slate-500 hover:text-slate-300 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+</a>
+</nav>
+
+</body></html>

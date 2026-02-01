@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#256af4",
+              "background-light": "#f5f6f8",
+              "background-dark": "#101622",
+            },
+            fontFamily: {
+              "display": ["Manrope"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .bg-glow {
+        background: radial-gradient(circle at center, rgba(37, 106, 244, 0.15) 0%, rgba(16, 22, 34, 0) 70%);
+      }
+      .ios-safe-bottom {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-white selection:bg-primary/30">
+<div class="relative flex h-screen w-full flex-col overflow-hidden">
+<!-- Top App Bar / Header -->
+<div class="flex items-center p-4 pb-2 justify-between z-10">
+<div class="text-white flex size-12 shrink-0 items-center justify-start">
+<span class="material-symbols-outlined text-[28px]">close</span>
+</div>
+<div class="flex-1 text-center">
+<span class="text-sm font-medium text-white/50 uppercase tracking-widest">Confirmation</span>
+</div>
+<div class="size-12 shrink-0"></div> <!-- Placeholder for balance -->
+</div>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col items-center justify-center px-6 relative">
+<!-- Glow Background Effect -->
+<div class="absolute inset-0 bg-glow pointer-events-none"></div>
+<!-- 3D Illustration Placeholder -->
+<div class="relative mb-8 group">
+<div class="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-75 group-hover:scale-100 transition-transform duration-700"></div>
+<div class="relative w-48 h-48 bg-center bg-no-repeat bg-contain" data-alt="3D blue shopping bag with glossy finish" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCk0pJ4i0celnCl-XPuixxNjgfxepXA0MH85bBbY4Ut8INLiQG9wgBwWia08WljW0Hl73n4kSweqdkKdDV2y9WsDcJ6Mwnd72S2NOwhITLCl5LQYfZq_1chjXVy3B4cOHWxz0B3TUiFAFJvvCoSEv7UhLht1lNMHiJL7eK-ImwV56mmb28K9CfqPFdqgq3sh7hliasJ3ypAX7jpKU8DM7B3YNTniVIn3toN0StwlfsHK1VoEIU85eP4aUjUaUbGrEhE6Wou2DK3WjA");'>
+</div>
+</div>
+<!-- Success Headline -->
+<h1 class="text-white tracking-tight text-[32px] font-bold leading-tight px-4 text-center pb-2">
+                Dépense Ajoutée !
+            </h1>
+<!-- Transaction Summary Card -->
+<div class="w-full max-w-sm mt-4 p-6 bg-white/5 dark:bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col items-center">
+<p class="text-white text-[28px] font-bold leading-tight tracking-[-0.015em] pb-1">
+                    -45.00€
+                </p>
+<div class="flex items-center gap-2 pt-1">
+<span class="material-symbols-outlined text-primary text-lg">shopping_basket</span>
+<p class="text-[#9ca6ba] text-base font-normal leading-normal">
+                        Alimentation • Aujourd'hui
+                    </p>
+</div>
+</div>
+<!-- Subtle Light Particles Decoration -->
+<div class="absolute top-1/4 left-10 w-2 h-2 bg-primary/40 rounded-full blur-[1px]"></div>
+<div class="absolute bottom-1/3 right-12 w-3 h-3 bg-primary/20 rounded-full blur-[2px]"></div>
+<div class="absolute top-1/2 right-1/4 w-1.5 h-1.5 bg-primary/30 rounded-full blur-[1px]"></div>
+</div>
+<!-- Bottom Actions -->
+<div class="px-6 pb-10 ios-safe-bottom z-10 space-y-4">
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+<span>Retour au Dashboard</span>
+<span class="material-symbols-outlined text-xl">arrow_forward</span>
+</button>
+<button class="w-full bg-transparent text-white/60 hover:text-white font-medium py-2 rounded-xl transition-colors">
+                Ajouter une autre dépense
+            </button>
+</div>
+</div>
+</body></html>

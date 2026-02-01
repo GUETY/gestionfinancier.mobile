@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                        "success-green": "#10b981",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glow-success {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark min-h-screen flex flex-col">
+<!-- Top Navigation Bar -->
+<div class="flex items-center bg-transparent p-4 pb-2 justify-between">
+<div class="text-white flex size-12 shrink-0 items-center justify-center cursor-pointer" data-icon="ArrowLeft">
+<span class="material-symbols-outlined text-white text-[24px]">arrow_back_ios_new</span>
+</div>
+<div class="w-12"></div> <!-- Spacer for centering -->
+</div>
+<!-- Main Content Area -->
+<div class="flex flex-1 flex-col items-center justify-center px-6 text-center">
+<!-- Central Success Indicator -->
+<div class="relative mb-8">
+<div class="w-24 h-24 rounded-full bg-success-green/10 border border-success-green/20 flex items-center justify-center glow-success">
+<span class="material-symbols-outlined text-success-green text-[48px] font-bold">check_circle</span>
+</div>
+</div>
+<!-- Text Content -->
+<div class="flex flex-col gap-3 max-w-[320px]">
+<h1 class="text-white text-3xl font-bold leading-tight tracking-[-0.02em]">
+                Email Envoyé !
+            </h1>
+<p class="text-slate-400 text-base font-normal leading-relaxed">
+                Un lien de réinitialisation a été envoyé à votre adresse e-mail. Veuillez vérifier votre boîte de réception.
+            </p>
+</div>
+</div>
+<!-- Action Buttons (Bottom Sticky Area) -->
+<div class="px-6 py-8 flex flex-col gap-4">
+<!-- Primary Button -->
+<div class="flex w-full">
+<button class="flex min-w-[84px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-full h-14 px-5 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors">
+<span class="truncate">Ouvrir mon application email</span>
+</button>
+</div>
+<!-- Secondary Button -->
+<div class="flex w-full">
+<button class="flex min-w-[84px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-4 bg-transparent text-slate-400 text-sm font-medium leading-normal tracking-[0.015em] hover:text-white transition-colors">
+<span class="truncate">Retour à la connexion</span>
+</button>
+</div>
+<!-- iOS Home Indicator Spacer -->
+<div class="h-6"></div>
+</div>
+</body></html>

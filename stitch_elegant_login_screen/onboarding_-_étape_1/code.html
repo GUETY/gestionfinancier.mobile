@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#0d59f2",
+              "background-light": "#f5f6f8",
+              "background-dark": "#101622",
+              "charcoal": "#111318",
+            },
+            fontFamily: {
+              "display": ["Space Grotesk", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: "Space Grotesk", sans-serif;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(13, 89, 242, 0.4);
+        }
+        .coin-glow {
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.6));
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-white antialiased">
+<div class="relative flex min-h-screen w-full flex-col bg-charcoal overflow-x-hidden">
+<!-- TopAppBar / Skip Action -->
+<div class="flex items-center bg-charcoal p-6 pb-2 justify-end">
+<button class="text-[#9ca6ba] text-base font-bold leading-normal tracking-[0.015em] hover:text-white transition-colors">
+                Passer
+            </button>
+</div>
+<!-- Illustration Section -->
+<div class="flex-grow flex flex-col justify-center px-6">
+<div class="@container">
+<div class="relative w-full aspect-square max-w-[320px] mx-auto flex items-center justify-center">
+<!-- Background Glow -->
+<div class="absolute inset-0 bg-primary/10 rounded-full blur-[60px]"></div>
+<!-- Hero Illustration Placeholder / Styled Div -->
+<div class="relative z-10 w-full h-full bg-gradient-to-br from-[#1e2330] to-[#111318] rounded-xl flex items-center justify-center overflow-hidden border border-white/5" data-alt="floating digital wallet with glowing golden coins">
+<div class="flex flex-col items-center gap-4">
+<!-- Simulated Wallet Icon -->
+<div class="relative">
+<span class="material-symbols-outlined text-primary text-[120px]" style="font-variation-settings: 'FILL' 1">account_balance_wallet</span>
+<!-- Floating Coins Icons -->
+<span class="material-symbols-outlined absolute -top-4 -right-4 text-yellow-400 text-4xl coin-glow">monetization_on</span>
+<span class="material-symbols-outlined absolute top-10 -left-6 text-yellow-300 text-3xl coin-glow">currency_bitcoin</span>
+<span class="material-symbols-outlined absolute -bottom-2 right-4 text-yellow-500 text-2xl coin-glow">potted_plant</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Content Section -->
+<div class="mt-12">
+<h1 class="text-white tracking-tight text-[32px] font-bold leading-tight text-center pb-3 px-4">
+                    Suivez vos finances
+                </h1>
+<p class="text-[#9ca6ba] text-base font-normal leading-relaxed pb-3 pt-1 px-8 text-center">
+                    Gérez vos dépenses et vos revenus en un clin d'œil grâce à un suivi automatisé et intuitif.
+                </p>
+</div>
+</div>
+<!-- Footer Section -->
+<div class="flex flex-col items-center gap-8 pb-12 pt-4 px-6">
+<!-- Page Indicators -->
+<div class="flex flex-row items-center justify-center gap-3">
+<div class="h-2 w-6 rounded-full bg-primary glow-effect"></div>
+<div class="h-2 w-2 rounded-full bg-[#3b4354]"></div>
+<div class="h-2 w-2 rounded-full bg-[#3b4354]"></div>
+</div>
+<!-- Action Button -->
+<button class="w-full max-w-sm h-14 bg-primary hover:bg-primary/90 text-white font-bold text-lg rounded-full flex items-center justify-center gap-2 glow-effect transition-all active:scale-95">
+                Suivant
+                <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<!-- iOS Home Indicator Spacing -->
+<div class="h-4"></div>
+</div>
+</body></html>

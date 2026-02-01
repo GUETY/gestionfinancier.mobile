@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Écran d'Inscription Premium</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display antialiased">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden max-w-[480px] mx-auto bg-background-light dark:bg-background-dark">
+<!-- Top App Bar -->
+<div class="flex items-center p-4 pb-2 justify-between">
+<div class="text-white flex size-12 shrink-0 items-center justify-start">
+<span class="material-symbols-outlined text-slate-900 dark:text-white cursor-pointer">arrow_back_ios</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-12">S'inscrire</h2>
+</div>
+<!-- Headline & Hero Section -->
+<div class="px-6 pt-10 pb-6 flex flex-col items-center">
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-8 border border-primary/20">
+<span class="material-symbols-outlined text-primary text-3xl">account_balance_wallet</span>
+</div>
+<h1 class="text-slate-900 dark:text-white tracking-light text-[32px] font-bold leading-tight text-center pb-3">Commencez votre voyage financier</h1>
+<p class="text-slate-600 dark:text-slate-400 text-base font-normal leading-normal text-center">Rejoignez la gestion de finance premium et prenez le contrôle de votre avenir.</p>
+</div>
+<!-- Registration Form -->
+<div class="flex flex-col gap-1 px-4">
+<!-- Nom Complet -->
+<div class="flex flex-wrap items-end gap-4 py-2">
+<label class="flex flex-col min-w-40 flex-1">
+<p class="text-slate-900 dark:text-white text-sm font-medium leading-normal pb-2 px-1">Nom complet</p>
+<div class="relative">
+<input class="form-input flex w-full min-w-0 flex-1 rounded-full text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-200 dark:border-[#314368] bg-white dark:bg-[#182234] h-14 placeholder:text-slate-400 dark:placeholder:text-[#90a4cb] px-6 text-base font-normal leading-normal" placeholder="Jean Dupont" type="text" value=""/>
+</div>
+</label>
+</div>
+<!-- Email -->
+<div class="flex flex-wrap items-end gap-4 py-2">
+<label class="flex flex-col min-w-40 flex-1">
+<p class="text-slate-900 dark:text-white text-sm font-medium leading-normal pb-2 px-1">Email</p>
+<div class="relative">
+<input class="form-input flex w-full min-w-0 flex-1 rounded-full text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-200 dark:border-[#314368] bg-white dark:bg-[#182234] h-14 placeholder:text-slate-400 dark:placeholder:text-[#90a4cb] px-6 text-base font-normal leading-normal" placeholder="nom@exemple.com" type="email" value=""/>
+</div>
+</label>
+</div>
+<!-- Mot de passe -->
+<div class="flex flex-wrap items-end gap-4 py-2">
+<label class="flex flex-col min-w-40 flex-1">
+<p class="text-slate-900 dark:text-white text-sm font-medium leading-normal pb-2 px-1">Mot de passe</p>
+<div class="relative flex items-center">
+<input class="form-input flex w-full min-w-0 flex-1 rounded-full text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-200 dark:border-[#314368] bg-white dark:bg-[#182234] h-14 placeholder:text-slate-400 dark:placeholder:text-[#90a4cb] px-6 text-base font-normal leading-normal" placeholder="••••••••" type="password" value=""/>
+<span class="material-symbols-outlined absolute right-5 text-slate-400 dark:text-[#90a4cb] cursor-pointer">visibility</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Primary Action -->
+<div class="px-4 pt-8">
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-full transition-colors shadow-lg shadow-primary/20">
+                S'inscrire
+            </button>
+</div>
+<!-- Divider -->
+<div class="flex items-center px-6 py-8">
+<div class="flex-1 border-t border-slate-200 dark:border-slate-800"></div>
+<p class="px-4 text-slate-400 text-xs font-medium uppercase tracking-wider">Ou continuer avec</p>
+<div class="flex-1 border-t border-slate-200 dark:border-slate-800"></div>
+</div>
+<!-- Social Sign-up -->
+<div class="flex justify-center gap-6 px-4 pb-10">
+<button class="flex items-center justify-center size-14 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#182234] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+<img alt="Apple logo" class="size-6 dark:invert" data-alt="Black Apple logo icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0Vn8_ILBNvKaSb9IBOcMJZJ_45vJ91l4JzariGRpifUgf2QvnJGLONJctVYjyklXRJNaPEK_OsB9ReTDAZcuXU3-URCgxVl5X0y2tcIPWIFSSBwh49Y90tARgPbNPtNVJHTXLn-4P59YxuVPBBd9hkxIoxjOpTpfdbLOgPtXzNxvH2q3kt0ZUoStBoJVRxZADu-PvGklGImXUAnKcoHWwMdu327rbiJzbENfGh5-12H1fBdz8B-NUQa9muKj_gsrCZxLMUewS3AQ"/>
+</button>
+<button class="flex items-center justify-center size-14 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#182234] hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+<img alt="Google logo" class="size-6" data-alt="Colored Google logo icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdPHsc4g42Yq6hHk8zYrXCbuCOy-QNbe0kx5SZDjWGyez4-fKFWDWfu061adkNafBk4ErlJVxnolhgcXVQUUWmzsG2oq7md9NfGTm4mgl3oTrMezq6mxdJmVmsEpaA9DmlXv0R-y6NEYNxGxLL-mjZYTGh33Fl-9vZkz1ne77NC10wcbWCSQk9Og-7XNbE3CiDMRGEBHTMrMZE2rux-vRy7ekoN7dw8PZUNDlV1Ui8IZ-Y8XUgVOQ4LfsSBVXsnbHdExlXmVFXHFo"/>
+</button>
+</div>
+<!-- Footer Navigation -->
+<div class="mt-auto pb-10 px-4 text-center">
+<p class="text-slate-500 dark:text-slate-400 text-sm">
+                Déjà un compte ? 
+                <a class="text-primary font-bold ml-1 hover:underline" href="#">Se connecter</a>
+</p>
+</div>
+<!-- Home Indicator (iOS Style) -->
+<div class="flex justify-center pb-2">
+<div class="w-32 h-1.5 bg-slate-300 dark:bg-slate-800 rounded-full"></div>
+</div>
+</div>
+</body></html>
