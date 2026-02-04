@@ -13,19 +13,77 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
   String _period = 'Mois';
   late AnimationController _barController;
   late AnimationController _donutController;
+  late AnimationController _transitionController;
+  int? _selectedBarIndex;
+
+  // Données pour chaque période
+  final Map<String, Map<String, dynamic>> _periodData = {
+    'Semaine': {
+      'labels': ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'],
+      'revenus': [0.6, 0.7, 0.9, 0.8, 0.85, 0.4, 0.3],
+      'depenses': [0.5, 0.6, 0.4, 0.7, 0.55, 0.8, 0.6],
+      'total': '+420.50 €',
+      'trend': '+8.2%',
+      'comparison': 'vs semaine dernière',
+    },
+    'Mois': {
+      'labels': ['SEM 01', 'SEM 02', 'SEM 03', 'SEM 04'],
+      'revenus': [0.7, 0.9, 0.6, 0.85],
+      'depenses': [0.5, 0.4, 0.95, 0.55],
+      'total': '+1,420.50 €',
+      'trend': '+12.4%',
+      'comparison': 'vs mois dernier',
+    },
+    'Année': {
+      'labels': ['T1', 'T2', 'T3', 'T4'],
+      'revenus': [0.65, 0.85, 0.75, 0.9],
+      'depenses': [0.7, 0.6, 0.8, 0.5],
+      'total': '+8,540.00 €',
+      'trend': '+15.8%',
+      'comparison': 'vs année dernière',
+    },
+  };
 
   @override
   void initState() {
     super.initState();
-    _barController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
-    _donutController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..forward();
+    _barController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+    _donutController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..forward();
+    _transitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
   }
 
   @override
   void dispose() {
     _barController.dispose();
     _donutController.dispose();
+    _transitionController.dispose();
     super.dispose();
+  }
+
+  void _changePeriod(String newPeriod) {
+    if (_period == newPeriod) return;
+    
+    setState(() {
+      _selectedBarIndex = null;
+    });
+    
+    _transitionController.forward(from: 0).then((_) {
+      setState(() {
+        _period = newPeriod;
+      });
+      _barController.forward(from: 0);
+      _donutController.forward(from: 0);
+      _transitionController.reverse();
+    });
   }
 
   @override
@@ -74,17 +132,17 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                     _PeriodButton(
                       label: 'Semaine',
                       selected: _period == 'Semaine',
-                      onTap: () => setState(() => _period = 'Semaine'),
+                      onTap: () => _changePeriod('Semaine'),
                     ),
                     _PeriodButton(
                       label: 'Mois',
                       selected: _period == 'Mois',
-                      onTap: () => setState(() => _period = 'Mois'),
+                      onTap: () => _changePeriod('Mois'),
                     ),
                     _PeriodButton(
                       label: 'Année',
                       selected: _period == 'Année',
-                      onTap: () => setState(() => _period = 'Année'),
+                      onTap: () => _changePeriod('Année'),
                     ),
                   ],
                 ),
@@ -109,30 +167,38 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          '+1,420.50 €',
-                          style: TextStyle(
-                            fontFamily: 'Space Grotesk',
-                            fontWeight: FontWeight.bold,
-                            fontSize: 28,
-                            color: Colors.white,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          child: Text(
+                            _periodData[_period]!['total'] as String,
+                            key: ValueKey(_period),
+                            style: const TextStyle(
+                              fontFamily: 'Space Grotesk',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 28,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          children: const [
-                            Icon(Icons.trending_up, color: Color(0xFF0bda5e), size: 16),
-                            SizedBox(width: 4),
-                            Text(
-                              '+12.4% vs mois dernier',
-                              style: TextStyle(
-                                color: Color(0xFF0bda5e),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                fontFamily: 'Space Grotesk',
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          child: Row(
+                            key: ValueKey('trend_$_period'),
+                            children: [
+                              const Icon(Icons.trending_up, color: Color(0xFF0bda5e), size: 16),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${_periodData[_period]!['trend']} ${_periodData[_period]!['comparison']}',
+                                style: const TextStyle(
+                                  color: Color(0xFF0bda5e),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  fontFamily: 'Space Grotesk',
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -152,72 +218,118 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                 child: SizedBox(
                   height: 180,
                   child: AnimatedBuilder(
-                    animation: _barController,
+                    animation: Listenable.merge([_barController, _transitionController]),
                     builder: (context, child) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: List.generate(4, (i) {
-                          // Données fictives
-                          final revenus = [0.7, 0.9, 0.6, 0.85][i] * _barController.value;
-                          final depenses = [0.5, 0.4, 0.95, 0.55][i] * _barController.value;
-                          return Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
+                      final data = _periodData[_period]!;
+                      final labels = data['labels'] as List<String>;
+                      final revenus = data['revenus'] as List<double>;
+                      final depenses = data['depenses'] as List<double>;
+                      final opacity = 1.0 - _transitionController.value;
+                      
+                      return Opacity(
+                        opacity: opacity,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: List.generate(labels.length, (i) {
+                            final revenu = revenus[i] * _barController.value;
+                            final depense = depenses[i] * _barController.value;
+                            final isSelected = _selectedBarIndex == i;
+                            
+                            return Expanded(
+                              child: GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _selectedBarIndex = isSelected ? null : i;
+                                  });
+                                },
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
                                       Expanded(
-                                        child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 500),
-                                          curve: Curves.easeOutCubic,
-                                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                                          height: 120 * revenus,
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              colors: [Color(0xFF0d59f2), Color(0x330d59f2)],
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          children: [
+                                            Expanded(
+                                              child: AnimatedContainer(
+                                                duration: const Duration(milliseconds: 300),
+                                                curve: Curves.easeOutCubic,
+                                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                                height: 120 * revenu,
+                                                decoration: BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    colors: isSelected
+                                                        ? [const Color(0xFF0d59f2), const Color(0xFF0d59f2)]
+                                                        : [const Color(0xFF0d59f2), const Color(0x330d59f2)],
+                                                    begin: Alignment.topCenter,
+                                                    end: Alignment.bottomCenter,
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  boxShadow: isSelected
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: const Color(0xFF0d59f2).withOpacity(0.5),
+                                                            blurRadius: 12,
+                                                            spreadRadius: 2,
+                                                          )
+                                                        ]
+                                                      : [],
+                                                ),
+                                              ),
                                             ),
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
+                                            Expanded(
+                                              child: AnimatedContainer(
+                                                duration: const Duration(milliseconds: 300),
+                                                curve: Curves.easeOutCubic,
+                                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                                height: 120 * depense,
+                                                decoration: BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    colors: isSelected
+                                                        ? [const Color(0xFFA855F7), const Color(0xFFA855F7)]
+                                                        : [const Color(0xFFA855F7), const Color(0x33A855F7)],
+                                                    begin: Alignment.topCenter,
+                                                    end: Alignment.bottomCenter,
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  boxShadow: isSelected
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: const Color(0xFFA855F7).withOpacity(0.5),
+                                                            blurRadius: 12,
+                                                            spreadRadius: 2,
+                                                          )
+                                                        ]
+                                                      : [],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      Expanded(
-                                        child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 500),
-                                          curve: Curves.easeOutCubic,
-                                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                                          height: 120 * depenses,
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              colors: [Color(0xFFA855F7), Color(0x33A855F7)],
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                            ),
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        labels[i],
+                                        style: TextStyle(
+                                          color: isSelected
+                                              ? Colors.white
+                                              : const Color(0xFF90a4cb),
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.bold,
+                                          fontSize: isSelected ? 12 : 11,
+                                          fontFamily: 'Space Grotesk',
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'SEM 0${i + 1}',
-                                  style: const TextStyle(
-                                    color: Color(0xFF90a4cb),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
-                                    fontFamily: 'Space Grotesk',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
+                              ),
+                            );
+                          }),
+                        ),
                       );
                     },
                   ),
@@ -603,7 +715,7 @@ class _DonutLegend extends StatelessWidget {
   }
 }
 
-class _CategoryCard extends StatelessWidget {
+class _CategoryCard extends StatefulWidget {
   final IconData icon;
   final Color color;
   final String title;
@@ -621,77 +733,103 @@ class _CategoryCard extends StatelessWidget {
     required this.trendColor,
   });
   @override
+  State<_CategoryCard> createState() => _CategoryCardState();
+}
+
+class _CategoryCardState extends State<_CategoryCard> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1e2638),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white12, width: 1),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: color, size: 28),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _isHovered ? const Color(0xFF242d42) : const Color(0xFF1e2638),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: _isHovered ? widget.color.withOpacity(0.5) : Colors.white12,
+            width: _isHovered ? 2 : 1,
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          boxShadow: _isHovered
+              ? [
+                  BoxShadow(
+                    color: widget.color.withOpacity(0.2),
+                    blurRadius: 12,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: widget.color.withOpacity(_isHovered ? 0.2 : 0.12),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(widget.icon, color: widget.color, size: 28),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      fontFamily: 'Space Grotesk',
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    widget.subtitle,
+                    style: const TextStyle(
+                      color: Color(0xFF90a4cb),
+                      fontSize: 12,
+                      fontFamily: 'Space Grotesk',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  title,
-                  style: const TextStyle(
+                  widget.amount,
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: _isHovered ? 16 : 15,
                     fontFamily: 'Space Grotesk',
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: Color(0xFF90a4cb),
+                  widget.trend,
+                  style: TextStyle(
+                    color: widget.trendColor,
+                    fontWeight: FontWeight.bold,
                     fontSize: 12,
                     fontFamily: 'Space Grotesk',
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                amount,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  fontFamily: 'Space Grotesk',
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                trend,
-                style: TextStyle(
-                  color: trendColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  fontFamily: 'Space Grotesk',
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

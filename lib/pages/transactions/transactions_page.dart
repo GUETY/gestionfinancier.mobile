@@ -6,8 +6,142 @@ import 'add_expense_page.dart';
 import 'add_income_page.dart';
 
 
-class TransactionsPage extends StatelessWidget {
+class TransactionsPage extends StatefulWidget {
   const TransactionsPage({super.key});
+
+  @override
+  State<TransactionsPage> createState() => _TransactionsPageState();
+}
+
+class _TransactionsPageState extends State<TransactionsPage> with TickerProviderStateMixin {
+  late AnimationController _animationController;
+  late List<Animation<double>> _itemAnimations;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _selectedCategory = 'Toutes';
+  
+  // Liste de toutes les transactions
+  final List<Map<String, dynamic>> _allTransactions = [
+    {
+      'icon': Icons.shopping_cart,
+      'iconBg': const Color(0xFFFFB300),
+      'title': 'Supermarché Casino',
+      'subtitle': '14:20 • Alimentaire',
+      'amount': '-50,00€',
+      'amountColor': Colors.white,
+      'category': 'Alimentaire',
+      'section': "AUJOURD'HUI",
+    },
+    {
+      'icon': Icons.payments,
+      'iconBg': const Color(0xFF10B981),
+      'title': 'Virement Salaire',
+      'subtitle': '09:00 • Revenus',
+      'amount': '+2 500,00€',
+      'amountColor': const Color(0xFF10B981),
+      'category': 'Revenus',
+      'section': "AUJOURD'HUI",
+    },
+    {
+      'icon': Icons.local_gas_station,
+      'iconBg': const Color(0xFF38BDF8),
+      'title': 'Total Énergie',
+      'subtitle': '18:45 • Transport',
+      'amount': '-40,00€',
+      'amountColor': Colors.white,
+      'category': 'Transport',
+      'section': 'HIER',
+    },
+    {
+      'icon': Icons.restaurant,
+      'iconBg': const Color(0xFFF43F5E),
+      'title': 'Le Petit Bistrot',
+      'subtitle': '12:30 • Loisirs',
+      'amount': '-25,00€',
+      'amountColor': Colors.white,
+      'category': 'Loisirs',
+      'section': 'HIER',
+    },
+    {
+      'icon': Icons.bolt,
+      'iconBg': const Color(0xFF6366F1),
+      'title': 'EDF France',
+      'subtitle': '02:15 • Factures',
+      'amount': '-85,00€',
+      'amountColor': const Color(0xFFF43F5E),
+      'category': 'Factures',
+      'section': '12 OCTOBRE',
+    },
+    {
+      'icon': Icons.subscriptions,
+      'iconBg': const Color(0xFF8B5CF6),
+      'title': 'Netflix Premium',
+      'subtitle': '00:01 • Services',
+      'amount': '-17,99€',
+      'amountColor': Colors.white,
+      'category': 'Services',
+      'section': '12 OCTOBRE',
+    },
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.toLowerCase();
+      });
+    });
+    
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+
+    // Créer des animations décalées pour 8 items (2+2+2+2)
+    _itemAnimations = List.generate(8, (index) {
+      final start = index * 0.08;
+      final end = start + 0.4;
+      return CurvedAnimation(
+        parent: _animationController,
+        curve: Interval(start, end.clamp(0.0, 1.0), curve: Curves.easeOutCubic),
+      );
+    });
+
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> get _filteredTransactions {
+    return _allTransactions.where((transaction) {
+      final matchesSearch = _searchQuery.isEmpty ||
+          transaction['title'].toString().toLowerCase().contains(_searchQuery) ||
+          transaction['category'].toString().toLowerCase().contains(_searchQuery);
+      
+      final matchesCategory = _selectedCategory == 'Toutes' ||
+          transaction['category'] == _selectedCategory;
+      
+      return matchesSearch && matchesCategory;
+    }).toList();
+  }
+
+  Map<String, List<Map<String, dynamic>>> get _groupedTransactions {
+    final grouped = <String, List<Map<String, dynamic>>>{};
+    for (var transaction in _filteredTransactions) {
+      final section = transaction['section'] as String;
+      if (!grouped.containsKey(section)) {
+        grouped[section] = [];
+      }
+      grouped[section]!.add(transaction);
+    }
+    return grouped;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +161,30 @@ class TransactionsPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 26),
-                          onPressed: () => Navigator.of(context).pop(),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1e293b),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFF334155),
+                              width: 1,
+                            ),
+                          ),
+                          child: IconButton(
+                            icon: const Icon(
+                              Icons.arrow_back,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                          ),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 12),
                         const Text(
                           'Toutes les Transactions',
                           style: TextStyle(
@@ -65,6 +218,7 @@ class TransactionsPage extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: TextField(
+                                    controller: _searchController,
                                     style: const TextStyle(
                                       fontFamily: 'Plus Jakarta Sans',
                                       color: Colors.white,
@@ -81,95 +235,107 @@ class TransactionsPage extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                if (_searchQuery.isNotEmpty)
+                                  IconButton(
+                                    icon: const Icon(Icons.clear, color: Color(0xFF64748b)),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                    },
+                                  ),
                               ],
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: const Color(0x991f2937),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: Colors.white10, width: 1),
+                        GestureDetector(
+                          onTap: () {
+                            showModalBottomSheet(
+                              context: context,
+                              backgroundColor: Colors.transparent,
+                              builder: (context) => _FilterSheet(
+                                selectedCategory: _selectedCategory,
+                                onCategorySelected: (category) {
+                                  setState(() {
+                                    _selectedCategory = category;
+                                  });
+                                  Navigator.pop(context);
+                                },
+                              ),
+                            );
+                          },
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: _selectedCategory != 'Toutes'
+                                  ? const Color(0xFF0d59f2).withOpacity(0.2)
+                                  : const Color(0x991f2937),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: _selectedCategory != 'Toutes'
+                                    ? const Color(0xFF0d59f2)
+                                    : Colors.white10,
+                                width: 1,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.tune,
+                              color: _selectedCategory != 'Toutes'
+                                  ? const Color(0xFF0d59f2)
+                                  : const Color(0xFF94a3b8),
+                            ),
                           ),
-                          child: const Icon(Icons.tune, color: Color(0xFF94a3b8)),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
                   // Transactions list
-                  _TransactionsSection(
-                    title: "AUJOURD'HUI",
-                    items: const [
-                      _TransactionItem(
-                        icon: Icons.shopping_cart,
-                        iconBg: Color(0xFFFFB300),
-                        iconColor: Color(0xFFFFB300),
-                        title: 'Supermarché Casino',
-                        subtitle: '14:20 • Alimentaire',
-                        amount: '-50,00€',
-                        amountColor: Colors.white,
+                  if (_filteredTransactions.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 64,
+                            color: const Color(0xFF64748b).withOpacity(0.5),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Aucune transaction trouvée',
+                            style: TextStyle(
+                              fontFamily: 'Plus Jakarta Sans',
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF64748b),
+                            ),
+                          ),
+                        ],
                       ),
-                      _TransactionItem(
-                        icon: Icons.payments,
-                        iconBg: Color(0xFF10B981),
-                        iconColor: Color(0xFF10B981),
-                        title: 'Virement Salaire',
-                        subtitle: '09:00 • Revenus',
-                        amount: '+2 500,00€',
-                        amountColor: Color(0xFF10B981),
-                      ),
-                    ],
-                  ),
-                  _TransactionsSection(
-                    title: 'HIER',
-                    items: const [
-                      _TransactionItem(
-                        icon: Icons.local_gas_station,
-                        iconBg: Color(0xFF38BDF8),
-                        iconColor: Color(0xFF38BDF8),
-                        title: 'Total Énergie',
-                        subtitle: '18:45 • Transport',
-                        amount: '-40,00€',
-                        amountColor: Colors.white,
-                      ),
-                      _TransactionItem(
-                        icon: Icons.restaurant,
-                        iconBg: Color(0xFFF43F5E),
-                        iconColor: Color(0xFFF43F5E),
-                        title: 'Le Petit Bistrot',
-                        subtitle: '12:30 • Loisirs',
-                        amount: '-25,00€',
-                        amountColor: Colors.white,
-                      ),
-                    ],
-                  ),
-                  _TransactionsSection(
-                    title: '12 OCTOBRE',
-                    items: const [
-                      _TransactionItem(
-                        icon: Icons.bolt,
-                        iconBg: Color(0xFF6366F1),
-                        iconColor: Color(0xFF6366F1),
-                        title: 'EDF France',
-                        subtitle: '02:15 • Factures',
-                        amount: '-85,00€',
-                        amountColor: Color(0xFFF43F5E),
-                      ),
-                      _TransactionItem(
-                        icon: Icons.subscriptions,
-                        iconBg: Color(0xFF8B5CF6),
-                        iconColor: Color(0xFF8B5CF6),
-                        title: 'Netflix Premium',
-                        subtitle: '00:01 • Services',
-                        amount: '-17,99€',
-                        amountColor: Colors.white,
-                      ),
-                    ],
-                  ),
+                    )
+                  else
+                    ..._groupedTransactions.entries.map((entry) {
+                      final section = entry.key;
+                      final transactions = entry.value;
+                      return _TransactionsSection(
+                        title: section,
+                        items: transactions.asMap().entries.map((e) {
+                          final index = e.key;
+                          final transaction = e.value;
+                          return _AnimatedTransactionItem(
+                            animation: _itemAnimations[index.clamp(0, 7)],
+                            icon: transaction['icon'] as IconData,
+                            iconBg: transaction['iconBg'] as Color,
+                            iconColor: transaction['iconBg'] as Color,
+                            title: transaction['title'] as String,
+                            subtitle: transaction['subtitle'] as String,
+                            amount: transaction['amount'] as String,
+                            amountColor: transaction['amountColor'] as Color,
+                          );
+                        }).toList(),
+                      );
+                    }).toList(),
                 ],
               ),
             ),
@@ -202,7 +368,7 @@ class TransactionsPage extends StatelessWidget {
 
 class _TransactionsSection extends StatelessWidget {
   final String title;
-  final List<_TransactionItem> items;
+  final List<Widget> items;
   const _TransactionsSection({required this.title, required this.items});
   @override
   Widget build(BuildContext context) {
@@ -228,6 +394,163 @@ class _TransactionsSection extends StatelessWidget {
           const SizedBox(height: 8),
           ...items,
         ],
+      ),
+    );
+  }
+}
+
+class _AnimatedTransactionItem extends StatefulWidget {
+  final Animation<double> animation;
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final String amount;
+  final Color amountColor;
+
+  const _AnimatedTransactionItem({
+    required this.animation,
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.amount,
+    required this.amountColor,
+  });
+
+  @override
+  State<_AnimatedTransactionItem> createState() => _AnimatedTransactionItemState();
+}
+
+class _AnimatedTransactionItemState extends State<_AnimatedTransactionItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.animation,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset((1 - widget.animation.value) * 60, 0),
+          child: Opacity(
+            opacity: widget.animation.value,
+            child: child,
+          ),
+        );
+      },
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _isHovered = true),
+        onExit: (_) => setState(() => _isHovered = false),
+        child: GestureDetector(
+          onTap: () {
+            // Navigation vers les détails de la transaction
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              transform: Matrix4.identity()
+                ..translate(0.0, _isHovered ? -4.0 : 0.0)
+                ..scale(_isHovered ? 1.02 : 1.0),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0f172a),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: _isHovered
+                      ? widget.iconBg.withOpacity(0.3)
+                      : const Color(0xFF1e293b),
+                  width: 1,
+                ),
+                boxShadow: _isHovered
+                    ? [
+                        BoxShadow(
+                          color: widget.iconBg.withOpacity(0.2),
+                          blurRadius: 20,
+                          spreadRadius: 0,
+                          offset: const Offset(0, 8),
+                        ),
+                      ]
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.10),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+              ),
+              child: Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: widget.iconBg.withOpacity(_isHovered ? 0.2 : 0.1),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: widget.iconBg.withOpacity(_isHovered ? 0.4 : 0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: Center(
+                      child: Icon(widget.icon, color: widget.iconColor, size: 28),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          style: const TextStyle(
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.subtitle,
+                          style: const TextStyle(
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
+                            color: Color(0xFF64748b),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    widget.amount,
+                    style: TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: widget.amountColor,
+                    ),
+                  ),
+                  if (_isHovered)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Icon(
+                        Icons.arrow_forward_ios,
+                        color: widget.iconBg,
+                        size: 16,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -400,6 +723,157 @@ class _TransactionsNavBar extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FilterSheet extends StatelessWidget {
+  final String selectedCategory;
+  final Function(String) onCategorySelected;
+
+  const _FilterSheet({
+    required this.selectedCategory,
+    required this.onCategorySelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = [
+      {'name': 'Toutes', 'icon': Icons.grid_view, 'color': const Color(0xFF94a3b8)},
+      {'name': 'Alimentaire', 'icon': Icons.shopping_cart, 'color': const Color(0xFFFFB300)},
+      {'name': 'Transport', 'icon': Icons.local_gas_station, 'color': const Color(0xFF38BDF8)},
+      {'name': 'Loisirs', 'icon': Icons.restaurant, 'color': const Color(0xFFF43F5E)},
+      {'name': 'Factures', 'icon': Icons.bolt, 'color': const Color(0xFF6366F1)},
+      {'name': 'Services', 'icon': Icons.subscriptions, 'color': const Color(0xFF8B5CF6)},
+      {'name': 'Revenus', 'icon': Icons.payments, 'color': const Color(0xFF10B981)},
+    ];
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0f172a),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        border: Border.all(color: const Color(0xFF1e293b)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.3),
+            blurRadius: 24,
+            offset: const Offset(0, -8),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Handle bar
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Container(
+              height: 6,
+              width: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFF334155),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          // Title
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: Row(
+              children: [
+                Icon(Icons.tune, color: Color(0xFF0d59f2), size: 28),
+                SizedBox(width: 12),
+                Text(
+                  'Filtrer par catégorie',
+                  style: TextStyle(
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          // Categories - Scrollable
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 32),
+              child: Column(
+                children: categories.map((category) {
+                  final isSelected = selectedCategory == category['name'];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => onCategorySelected(category['name'] as String),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? (category['color'] as Color).withOpacity(0.15)
+                                : const Color(0xFF1e293b).withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isSelected
+                                  ? category['color'] as Color
+                                  : const Color(0xFF334155),
+                              width: isSelected ? 2 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: (category['color'] as Color).withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  category['icon'] as IconData,
+                                  color: category['color'] as Color,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  category['name'] as String,
+                                  style: TextStyle(
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                    fontSize: 16,
+                                    color: isSelected ? Colors.white : const Color(0xFF94a3b8),
+                                  ),
+                                ),
+                              ),
+                              if (isSelected)
+                                Icon(
+                                  Icons.check_circle,
+                                  color: category['color'] as Color,
+                                  size: 24,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

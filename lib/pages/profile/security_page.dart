@@ -11,6 +11,220 @@ class SecurityPage extends StatefulWidget {
 class _SecurityPageState extends State<SecurityPage> {
   bool _twoFA = true;
   bool _faceID = true;
+  bool _isLoading = false;
+
+  Future<void> _toggle2FA(bool value) async {
+    if (value) {
+      // Activation de 2FA
+      final confirmed = await _showConfirmDialog(
+        title: 'Activer l’authentification \u00e0 deux facteurs',
+        message: 'Vous recevrez un code de vérification par SMS ou email \u00e0 chaque connexion.',
+        confirmText: 'Activer',
+        icon: Icons.verified_user,
+      );
+      if (confirmed) {
+        setState(() => _isLoading = true);
+        await Future.delayed(const Duration(milliseconds: 800));
+        setState(() {
+          _twoFA = true;
+          _isLoading = false;
+        });
+        _showSuccessSnackBar('Authentification \u00e0 deux facteurs activ\u00e9e');
+      }
+    } else {
+      // Désactivation de 2FA
+      final confirmed = await _showConfirmDialog(
+        title: 'Désactiver l’authentification \u00e0 deux facteurs',
+        message: 'Votre compte sera moins sécurisé. Voulez-vous vraiment désactiver cette fonctionnalité ?',
+        confirmText: 'Désactiver',
+        icon: Icons.warning_amber_rounded,
+        isWarning: true,
+      );
+      if (confirmed) {
+        setState(() => _isLoading = true);
+        await Future.delayed(const Duration(milliseconds: 800));
+        setState(() {
+          _twoFA = false;
+          _isLoading = false;
+        });
+        _showSuccessSnackBar('Authentification \u00e0 deux facteurs désactivée');
+      }
+    }
+  }
+
+  Future<void> _toggleFaceID(bool value) async {
+    if (value) {
+      // Activation de Face ID
+      final confirmed = await _showConfirmDialog(
+        title: 'Activer Face ID',
+        message: 'Vous pourrez déverrouiller l’application avec votre visage pour un accès rapide et sécurisé.',
+        confirmText: 'Activer',
+        icon: Icons.face,
+      );
+      if (confirmed) {
+        setState(() => _isLoading = true);
+        await Future.delayed(const Duration(milliseconds: 800));
+        setState(() {
+          _faceID = true;
+          _isLoading = false;
+        });
+        _showSuccessSnackBar('Face ID activé');
+      }
+    } else {
+      // Désactivation de Face ID
+      final confirmed = await _showConfirmDialog(
+        title: 'Désactiver Face ID',
+        message: 'Vous devrez utiliser votre mot de passe pour vous connecter.',
+        confirmText: 'Désactiver',
+        icon: Icons.face_unlock_outlined,
+        isWarning: true,
+      );
+      if (confirmed) {
+        setState(() => _isLoading = true);
+        await Future.delayed(const Duration(milliseconds: 800));
+        setState(() {
+          _faceID = false;
+          _isLoading = false;
+        });
+        _showSuccessSnackBar('Face ID désactivé');
+      }
+    }
+  }
+
+  Future<bool> _showConfirmDialog({
+    required String title,
+    required String message,
+    required String confirmText,
+    required IconData icon,
+    bool isWarning = false,
+  }) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1e2638),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        contentPadding: const EdgeInsets.all(24),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: (isWarning ? Colors.orange : const Color(0xFF0d59f2)).withOpacity(0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                color: isWarning ? Colors.orange : const Color(0xFF0d59f2),
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                fontFamily: 'Space Grotesk',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF94a3b8),
+                fontSize: 14,
+                fontFamily: 'Space Grotesk',
+              ),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    style: TextButton.styleFrom(
+                      backgroundColor: const Color(0xFF2d3748),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Annuler',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Space Grotesk',
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isWarning ? Colors.orange : const Color(0xFF0d59f2),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      confirmText,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Space Grotesk',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    return result ?? false;
+  }
+
+  void _showSuccessSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontFamily: 'Space Grotesk',
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: const Color(0xFF10b981),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +248,10 @@ class _SecurityPageState extends State<SecurityPage> {
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        child: Column(
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
           children: [
             const SizedBox(height: 24),
             // Bouclier
@@ -108,18 +324,22 @@ class _SecurityPageState extends State<SecurityPage> {
                     icon: Icons.verified_user,
                     iconBg: const Color(0xFF0d59f2),
                     title: 'Authentification à deux facteurs',
-                    subtitle: 'Renforcez la sécurité de votre compte',
+                    subtitle: _twoFA
+                        ? 'Activée - Compte sécurisé'
+                        : 'Renforcez la sécurité de votre compte',
                     value: _twoFA,
-                    onChanged: (v) => setState(() => _twoFA = v),
+                    onChanged: _isLoading ? null : (v) => _toggle2FA(v),
                   ),
                   const SizedBox(height: 12),
                   _SecuritySwitchTile(
                     icon: Icons.face,
                     iconBg: const Color(0xFF0d59f2),
                     title: 'Verrouillage par FaceID',
-                    subtitle: 'Accès rapide et sécurisé',
+                    subtitle: _faceID
+                        ? 'Activé - Accès biométrique'
+                        : 'Accès rapide et sécurisé',
                     value: _faceID,
-                    onChanged: (v) => setState(() => _faceID = v),
+                    onChanged: _isLoading ? null : (v) => _toggleFaceID(v),
                   ),
                   const SizedBox(height: 12),
                   _SecurityTile(
@@ -194,6 +414,17 @@ class _SecurityPageState extends State<SecurityPage> {
             const SizedBox(height: 24),
           ],
         ),
+      ),
+          if (_isLoading)
+            Container(
+              color: Colors.black54,
+              child: const Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0d59f2)),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -282,7 +513,7 @@ class _SecuritySwitchTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   const _SecuritySwitchTile({
     required this.icon,

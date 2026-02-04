@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class PersonalInfoPage extends StatefulWidget {
   const PersonalInfoPage({super.key});
@@ -12,6 +14,119 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   final TextEditingController _emailController = TextEditingController(text: 'alexandre.dupont@email.com');
   final TextEditingController _phoneController = TextEditingController(text: '+33 6 12 34 56 78');
   final TextEditingController _birthController = TextEditingController(text: '14 Mars 1992');
+  File? _profileImage;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage() async {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1e2638),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                color: Colors.grey[600],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const Text(
+              'Changer la photo de profil',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Space Grotesk',
+              ),
+            ),
+            const SizedBox(height: 20),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0d59f2).withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.camera_alt, color: Color(0xFF0d59f2)),
+              ),
+              title: const Text(
+                'Prendre une photo',
+                style: TextStyle(color: Colors.white, fontFamily: 'Space Grotesk'),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                final XFile? image = await _picker.pickImage(
+                  source: ImageSource.camera,
+                  imageQuality: 80,
+                );
+                if (image != null) {
+                  setState(() {
+                    _profileImage = File(image.path);
+                  });
+                }
+              },
+            ),
+            ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0d59f2).withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.photo_library, color: Color(0xFF0d59f2)),
+              ),
+              title: const Text(
+                'Choisir dans la galerie',
+                style: TextStyle(color: Colors.white, fontFamily: 'Space Grotesk'),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                final XFile? image = await _picker.pickImage(
+                  source: ImageSource.gallery,
+                  imageQuality: 80,
+                );
+                if (image != null) {
+                  setState(() {
+                    _profileImage = File(image.path);
+                  });
+                }
+              },
+            ),
+            if (_profileImage != null)
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.delete, color: Colors.red),
+                ),
+                title: const Text(
+                  'Supprimer la photo',
+                  style: TextStyle(color: Colors.white, fontFamily: 'Space Grotesk'),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() {
+                    _profileImage = null;
+                  });
+                },
+              ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,10 +171,15 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                           blurRadius: 25,
                         ),
                       ],
-                      image: const DecorationImage(
-                        image: AssetImage('assets/avatar.png'),
-                        fit: BoxFit.cover,
-                      ),
+                      image: _profileImage != null
+                          ? DecorationImage(
+                              image: FileImage(_profileImage!),
+                              fit: BoxFit.cover,
+                            )
+                          : const DecorationImage(
+                              image: AssetImage('assets/avatar.png'),
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
                   Positioned(
@@ -69,7 +189,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                       color: Colors.transparent,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(30),
-                        onTap: () {},
+                        onTap: _pickImage,
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
@@ -78,8 +198,8 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                             border: Border.all(color: Color(0xFF101622), width: 4),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
-                                blurRadius: 8,
+                                color: const Color(0xFF0d59f2).withOpacity(0.5),
+                                blurRadius: 12,
                               ),
                             ],
                           ),
@@ -92,13 +212,16 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Changer la photo',
-              style: TextStyle(
-                color: Color(0xFF0d59f2),
-                fontFamily: 'Space Grotesk',
-                fontWeight: FontWeight.w500,
-                fontSize: 15,
+            GestureDetector(
+              onTap: _pickImage,
+              child: const Text(
+                'Changer la photo',
+                style: TextStyle(
+                  color: Color(0xFF0d59f2),
+                  fontFamily: 'Space Grotesk',
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                ),
               ),
             ),
             const SizedBox(height: 28),
