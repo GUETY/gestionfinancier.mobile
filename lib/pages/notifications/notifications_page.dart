@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/notification_provider.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({Key? key}) : super(key: key);
@@ -8,110 +10,128 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
-  // Liste des notifications avec leur état
-  final List<Map<String, dynamic>> _notifications = [
-    {
-      'id': '1',
-      'section': "AUJOURD'HUI",
-      'icon': Icons.notifications_active,
-      'iconBg': const Color(0xFF0d59f2),
-      'title': 'Budget Alimentation',
-      'subtitle': 'Vous avez consommé 100% de votre budget prévu pour ce mois.',
-      'time': '10:30',
-      'unread': true,
-    },
-    {
-      'id': '2',
-      'section': "AUJOURD'HUI",
-      'icon': Icons.account_balance_wallet,
-      'iconBg': Colors.green,
-      'title': 'Virement reçu',
-      'subtitle': 'Un transfert de +1,250.00€ a été ajouté à votre compte principal.',
-      'time': '08:15',
-      'unread': false,
-    },
-    {
-      'id': '3',
-      'section': 'HIER',
-      'icon': Icons.warning,
-      'iconBg': Colors.amber,
-      'title': 'Dépassement de seuil',
-      'subtitle': 'Attention, vos dépenses de loisirs dépassent la moyenne habituelle.',
-      'time': 'Hier',
-      'unread': false,
-    },
-    {
-      'id': '4',
-      'section': 'HIER',
-      'icon': Icons.insights,
-      'iconBg': const Color(0xFF0d59f2),
-      'title': 'Rapport hebdomadaire',
-      'subtitle': 'Votre résumé financier de la semaine dernière est maintenant disponible.',
-      'time': 'Hier',
-      'unread': false,
-    },
-    {
-      'id': '5',
-      'section': 'PLUS ANCIEN',
-      'icon': Icons.verified_user,
-      'iconBg': Colors.grey,
-      'title': 'Sécurité du compte',
-      'subtitle': 'Votre mot de passe a été modifié avec succès le 12 Octobre.',
-      'time': '12/10',
-      'unread': false,
-    },
-  ];
-
-  void _deleteNotification(String id) {
-    setState(() {
-      _notifications.removeWhere((notif) => notif['id'] == id);
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Notification supprimée'),
-        backgroundColor: const Color(0xFF1e293b),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _toggleReadStatus(String id) {
-    setState(() {
-      final index = _notifications.indexWhere((notif) => notif['id'] == id);
-      if (index != -1) {
-        _notifications[index]['unread'] = !_notifications[index]['unread'];
-      }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<NotificationProvider>(context, listen: false).chargerNotifications();
     });
   }
 
-  void _markAllAsRead() {
-    setState(() {
-      for (var notification in _notifications) {
-        notification['unread'] = false;
-      }
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Toutes les notifications marquées comme lues'),
-        backgroundColor: const Color(0xFF1e293b),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  IconData _getIconFromString(String? iconName) {
+    switch (iconName) {
+      case 'warning': return Icons.warning;
+      case 'account_balance_wallet': return Icons.account_balance_wallet;
+      case 'insights': return Icons.insights;
+      case 'verified_user': return Icons.verified_user;
+      case 'celebration': return Icons.celebration;
+      case 'shopping_bag': return Icons.shopping_bag;
+      default: return Icons.notifications_active;
+    }
   }
 
-  Map<String, List<Map<String, dynamic>>> get _groupedNotifications {
+  Color _getColorFromString(String? colorName) {
+    switch (colorName) {
+      case 'green': return Colors.green;
+      case 'amber': return Colors.amber;
+      case 'grey': return Colors.grey;
+      case 'red': return const Color(0xFFF43F5E);
+      default: return const Color(0xFF0d59f2);
+    }
+  }
+
+  String _formatTimestamp(String? dateString) {
+    if (dateString == null) return 'Maintenant';
+    try {
+      final date = DateTime.parse(dateString);
+      final now = DateTime.now();
+      final diff = now.difference(date);
+
+      if (diff.inMinutes < 1) return 'Maintenant';
+      if (diff.inMinutes < 60) return '${diff.inMinutes} min';
+      if (diff.inHours < 24) return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+      if (diff.inDays == 1) return 'Hier';
+      return '${date.day}/${date.month}';
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  Future<void> _deleteNotification(String id) async {
+    final provider = Provider.of<NotificationProvider>(context, listen: false);
+    final success = await provider.supprimerNotification(id);
+    
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Notification supprimée'),
+          backgroundColor: const Color(0xFF1e293b),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Future<void> _toggleReadStatus(String id) async {
+    final provider = Provider.of<NotificationProvider>(context, listen: false);
+    await provider.marquerCommeLue(id);
+  }
+
+  Future<void> _markAllAsRead() async {
+    final provider = Provider.of<NotificationProvider>(context, listen: false);
+    await provider.marquerToutesCommeLues();
+    
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Toutes les notifications marquées comme lues'),
+          backgroundColor: const Color(0xFF1e293b),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Map<String, List<Map<String, dynamic>>> _groupNotifications(List<dynamic> notifications) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+
     final grouped = <String, List<Map<String, dynamic>>>{};
-    for (var notification in _notifications) {
-      final section = notification['section'] as String;
+
+    for (var notification in notifications) {
+      final dateString = notification['createdAt'] ?? notification['date'];
+      final date = dateString != null ? DateTime.parse(dateString) : DateTime.now();
+      final dateOnly = DateTime(date.year, date.month, date.day);
+
+      String section;
+      if (dateOnly == today) {
+        section = "AUJOURD'HUI";
+      } else if (dateOnly == yesterday) {
+        section = 'HIER';
+      } else {
+        section = 'PLUS ANCIEN';
+      }
+
       if (!grouped.containsKey(section)) {
         grouped[section] = [];
       }
-      grouped[section]!.add(notification);
+      
+      grouped[section]!.add({
+        'id': notification['_id'],
+        'icon': _getIconFromString(notification['icon']),
+        'iconBg': _getColorFromString(notification['couleur']),
+        'title': notification['titre'] ?? 'Notification',
+        'subtitle': notification['message'] ?? '',
+        'time': _formatTimestamp(dateString),
+        'unread': notification['lue'] == false,
+      });
     }
+
     return grouped;
   }
 
@@ -130,7 +150,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pushReplacementNamed('/dashboard'),
                   ),
                   const Expanded(
                     child: Text(
@@ -144,25 +164,39 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       ),
                     ),
                   ),
-                  TextButton(
-                    onPressed: _markAllAsRead,
-                    child: const Text(
-                      'Tout marquer',
-                      style: TextStyle(
-                        color: Color(0xFF0d59f2),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        fontFamily: 'Space Grotesk',
-                      ),
-                    ),
+                  Consumer<NotificationProvider>(
+                    builder: (context, provider, child) {
+                      return TextButton(
+                        onPressed: provider.nombreNonLues > 0 ? _markAllAsRead : null,
+                        child: Text(
+                          'Tout marquer',
+                          style: TextStyle(
+                            color: provider.nombreNonLues > 0 ? const Color(0xFF0d59f2) : Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            fontFamily: 'Space Grotesk',
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: _notifications.isEmpty
-                  ? Center(
+              child: Consumer<NotificationProvider>(
+                builder: (context, provider, child) {
+                  if (provider.chargement) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0d59f2)),
+                      ),
+                    );
+                  }
+
+                  if (provider.notifications.isEmpty) {
+                    return Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -183,10 +217,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           ),
                         ],
                       ),
-                    )
-                  : ListView(
+                    );
+                  }
+
+                  final grouped = _groupNotifications(provider.notifications);
+                  return RefreshIndicator(
+                    onRefresh: () => provider.chargerNotifications(),
+                    color: const Color(0xFF0d59f2),
+                    child: ListView(
                       padding: const EdgeInsets.only(bottom: 24),
-                      children: _groupedNotifications.entries.map((entry) {
+                      children: grouped.entries.map((entry) {
                         final section = entry.key;
                         final notifications = entry.value;
                         return Column(
@@ -205,6 +245,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         );
                       }).toList(),
                     ),
+                  );
+                },
+              ),
             ),
           ],
         ),

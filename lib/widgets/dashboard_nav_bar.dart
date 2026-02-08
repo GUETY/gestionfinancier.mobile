@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/notification_provider.dart';
 
 import '../pages/dashboard/dashboard_page.dart';
 import '../pages/transactions/transactions_page.dart';
@@ -46,6 +48,8 @@ class DashboardNavBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: List.generate(items.length, (i) {
             final bool isActive = selectedIndex == i;
+            final bool isNotificationIcon = i == 3; // Index de l'icône notifications
+            
             if (isActive) {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -57,51 +61,117 @@ class DashboardNavBar extends StatelessWidget {
                   color: const Color(0xFF0ea5e9),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: IconButton(
-                  icon: Icon(
-                    items[i].icon,
-                    color: const Color(0xFF020617),
-                    size: 28,
-                  ),
-                  onPressed: () {
-                    if (onItemTapped != null) {
-                      onItemTapped!(i);
-                    } else {
-                      Navigator.pushReplacement(
-                        context,
-                        PageRouteBuilder(
-                          pageBuilder: (_, __, ___) => items[i].page,
-                          transitionDuration: Duration.zero,
-                          reverseTransitionDuration: Duration.zero,
-                        ),
-                      );
-                    }
-                  },
-                  splashRadius: 28,
+                child: Stack(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        items[i].icon,
+                        color: const Color(0xFF020617),
+                        size: 28,
+                      ),
+                      onPressed: () {
+                        if (onItemTapped != null) {
+                          onItemTapped!(i);
+                        } else {
+                          Navigator.pushReplacement(
+                            context,
+                            PageRouteBuilder(
+                              pageBuilder: (_, __, ___) => items[i].page,
+                              transitionDuration: Duration.zero,
+                              reverseTransitionDuration: Duration.zero,
+                            ),
+                          );
+                        }
+                      },
+                      splashRadius: 28,
+                    ),
+                    if (isNotificationIcon)
+                      Consumer<NotificationProvider>(
+                        builder: (context, notifProvider, child) {
+                          final count = notifProvider.nombreNonLues;
+                          if (count == 0) return const SizedBox.shrink();
+                          return Positioned(
+                            right: 4,
+                            top: 4,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF43F5E),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: const Color(0xFF0ea5e9), width: 2),
+                              ),
+                              child: Text(
+                                count > 9 ? '9+' : count.toString(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
                 ),
               );
             } else {
-              return IconButton(
-                icon: Icon(
-                  items[i].icon,
-                  color: const Color(0xFF64748b),
-                  size: 28,
-                ),
-                onPressed: () {
-                  if (onItemTapped != null) {
-                    onItemTapped!(i);
-                  } else {
-                    Navigator.pushReplacement(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (_, __, ___) => items[i].page,
-                        transitionDuration: Duration.zero,
-                        reverseTransitionDuration: Duration.zero,
-                      ),
-                    );
-                  }
-                },
-                splashRadius: 28,
+              return Stack(
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      items[i].icon,
+                      color: const Color(0xFF64748b),
+                      size: 28,
+                    ),
+                    onPressed: () {
+                      if (onItemTapped != null) {
+                        onItemTapped!(i);
+                      } else {
+                        Navigator.pushReplacement(
+                          context,
+                          PageRouteBuilder(
+                            pageBuilder: (_, __, ___) => items[i].page,
+                            transitionDuration: Duration.zero,
+                            reverseTransitionDuration: Duration.zero,
+                          ),
+                        );
+                      }
+                    },
+                    splashRadius: 28,
+                  ),
+                  if (isNotificationIcon)
+                    Consumer<NotificationProvider>(
+                      builder: (context, notifProvider, child) {
+                        final count = notifProvider.nombreNonLues;
+                        if (count == 0) return const SizedBox.shrink();
+                        return Positioned(
+                          right: 8,
+                          top: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF43F5E),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: const Color(0xFF0f172a), width: 2),
+                            ),
+                            child: Text(
+                              count > 9 ? '9+' : count.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
               );
             }
           }),

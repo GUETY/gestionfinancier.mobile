@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../auth/connexion_page.dart';
 
 class LogoutSuccessPage extends StatelessWidget {
   const LogoutSuccessPage({super.key});
@@ -131,7 +132,12 @@ class LogoutSuccessPage extends StatelessWidget {
                           elevation: 4,
                         ),
                         onPressed: () {
-                          Navigator.of(context).pushReplacementNamed('/login');
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => const ConnexionPage(),
+                            ),
+                            (route) => false,
+                          );
                         },
                         child: const Text('Se reconnecter'),
                       ),

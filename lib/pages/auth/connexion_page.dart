@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../themes/couleurs.dart';
 import '../../widgets/bouton_principal.dart';
+import '../../providers/auth_provider.dart';
 import 'mot_de_passe_oublie_page.dart';
-import '../../pages/dashboard/dashboard_page.dart'; // Ajoute cet import en haut
-
+import '../../pages/dashboard/dashboard_page.dart';
 import 'inscription_page.dart';
 class ConnexionPage extends StatefulWidget {
   const ConnexionPage({super.key});
@@ -77,7 +78,26 @@ class _ConnexionPageState extends State<ConnexionPage> {
                 children: [
                   _BoutonSocial(
                     icone: Icons.g_mobiledata,
-                    onPressed: () {},
+                    onPressed: () async {
+                      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+                      final succes = await authProvider.connexionAvecGoogle();
+                      
+                      if (succes && context.mounted) {
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) => const DashboardPage(),
+                          ),
+                          (route) => false,
+                        );
+                      } else if (authProvider.erreur != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(authProvider.erreur!),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
                   ),
                   const SizedBox(width: 24),
                   _BoutonSocial(
@@ -193,14 +213,89 @@ class _ConnexionPageState extends State<ConnexionPage> {
               ),
               const SizedBox(height: 24),
               // Bouton de connexion
-              BoutonPrincipal(
-                texte: 'Se connecter',
-                icone: Icons.arrow_forward,
-                onPressed: () {
-                  // Redirige vers le tableau de bord
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (context) => const DashboardPage()),
-                    (route) => false,
+              Consumer<AuthProvider>(
+                builder: (context, authProvider, child) {
+                  if (authProvider.chargement) {
+                    return Container(
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: AppCouleurs.primaire,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                        ),
+                      ),
+                    );
+                  }
+                  
+                  return Column(
+                    children: [
+                      if (authProvider.erreur != null)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.red.withOpacity(0.3),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                color: Colors.red,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  authProvider.erreur!,
+                                  style: const TextStyle(
+                                    color: Colors.red,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      BoutonPrincipal(
+                        texte: 'Se connecter',
+                        icone: Icons.arrow_forward,
+                        onPressed: () async {
+                          final email = _emailController.text.trim();
+                          final motDePasse = _motDePasseController.text;
+
+                          if (email.isEmpty || motDePasse.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Veuillez remplir tous les champs'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+
+                          final succes = await authProvider.connexion(
+                            email: email,
+                            motDePasse: motDePasse,
+                          );
+
+                          if (succes && context.mounted) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (context) => const DashboardPage(),
+                              ),
+                              (route) => false,
+                            );
+                          }
+                        },
+                      ),
+                    ],
                   );
                 },
               ),

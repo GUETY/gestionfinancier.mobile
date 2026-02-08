@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../utils/currency_helper.dart';
+import '../../utils/localization_helper.dart';
 import '../transactions/transactions_page.dart';
 import '../profile/profile_page.dart';
 import '../stats/stats_page.dart';
@@ -23,9 +28,57 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
   late List<Animation<double>> _transactionAnimations;
   int? _selectedDayIndex;
 
+  // Méthode pour calculer les dépenses par jour de la semaine
+  List<double> _calculerDepensesParJour(List<dynamic>? transactions) {
+    if (transactions == null || transactions.isEmpty) {
+      return [0, 0, 0, 0, 0, 0, 0]; // Valeurs par défaut si pas de transactions
+    }
+
+    // Initialiser un tableau pour les 7 jours de la semaine (Lun-Dim)
+    final depensesParJour = List<double>.filled(7, 0.0);
+    
+    // Date de début de la semaine (lundi)
+    final maintenant = DateTime.now();
+    final debutSemaine = maintenant.subtract(Duration(days: maintenant.weekday - 1));
+    final debutSemaineDate = DateTime(debutSemaine.year, debutSemaine.month, debutSemaine.day);
+    
+    for (var transaction in transactions) {
+      try {
+        // Vérifier que c'est une dépense
+        final type = transaction['type']?.toString().toLowerCase();
+        if (type != 'depense') continue;
+        
+        // Récupérer la date de la transaction
+        final dateStr = transaction['date'];
+        if (dateStr == null) continue;
+        
+        final dateTransaction = DateTime.parse(dateStr);
+        final dateTransactionSansHeure = DateTime(dateTransaction.year, dateTransaction.month, dateTransaction.day);
+        
+        // Vérifier si la transaction est dans la semaine en cours
+        final differenceJours = dateTransactionSansHeure.difference(debutSemaineDate).inDays;
+        if (differenceJours >= 0 && differenceJours < 7) {
+          final montant = (transaction['montant'] ?? 0).toDouble();
+          depensesParJour[differenceJours] += montant;
+        }
+      } catch (e) {
+        // Ignorer les transactions avec des données invalides
+        continue;
+      }
+    }
+    
+    return depensesParJour;
+  }
+
   @override
   void initState() {
     super.initState();
+    
+    // Charger les données du dashboard
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<DashboardProvider>().chargerDonneesDashboard();
+    });
+    
     _eyeAnimationController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -86,49 +139,105 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF020617),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // Main content
-            SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 180),
+      body: Consumer2<DashboardProvider, AuthProvider>(
+        builder: (context, dashboardProvider, authProvider, child) {
+          // Afficher un indicateur de chargement
+          if (dashboardProvider.chargement) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF0ea5e9),
+              ),
+            );
+          }
+
+          // Afficher une erreur si présente
+          if (dashboardProvider.erreur != null) {
+            return Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.red,
+                    size: 64,
+                  ),
                   const SizedBox(height: 16),
-                  // Header
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text(
-                              'BIENVENUE',
-                              style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontWeight: FontWeight.w500,
-                                fontSize: 12,
-                                color: Color(0xFF64748b),
-                                letterSpacing: 2,
-                                height: 1.5,
-                              ),
+                  Text(
+                    'Erreur de chargement',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    dashboardProvider.erreur!,
+                    style: const TextStyle(
+                      color: Color(0xFF94a3b8),
+                      fontSize: 14,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => dashboardProvider.rafraichir(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0ea5e9),
+                    ),
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final utilisateur = authProvider.utilisateur ?? dashboardProvider.utilisateur;
+          final nomUtilisateur = utilisateur?['nom'] ?? 'Utilisateur';
+          
+          return SafeArea(
+            child: Stack(
+              children: [
+                // Main content
+                SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 180),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 16),
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'BIENVENUE',
+                                  style: TextStyle(
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                    color: Color(0xFF64748b),
+                                    letterSpacing: 2,
+                                    height: 1.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  nomUtilisateur,
+                                  style: const TextStyle(
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 26,
+                                    color: Colors.white,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Jean Dupont',
-                              style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontWeight: FontWeight.bold,
-                                fontSize: 26,
-                                color: Colors.white,
-                                height: 1.1,
-                              ),
-                            ),
-                          ],
-                        ),
                         GestureDetector(
                           onTap: () {
                             Navigator.of(context).push(
@@ -219,14 +328,19 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text(
-                                      'Solde Total',
-                                      style: TextStyle(
-                                        fontFamily: 'Plus Jakarta Sans',
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 15,
-                                        color: Color(0xFF94a3b8),
-                                      ),
+                                    Consumer<AuthProvider>(
+                                      builder: (context, authProvider, child) {
+                                        final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                                        return Text(
+                                          LocalizationHelper.t('solde_total', langue),
+                                          style: const TextStyle(
+                                            fontFamily: 'Plus Jakarta Sans',
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 15,
+                                            color: Color(0xFF94a3b8),
+                                          ),
+                                        );
+                                      },
                                     ),
                                     GestureDetector(
                                       onTap: _toggleAmountVisibility,
@@ -257,34 +371,41 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                       ),
                                     );
                                   },
-                                  child: Row(
-                                    key: ValueKey(_isAmountVisible),
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        _isAmountVisible ? '12 450,00' : '••••••',
-                                        style: TextStyle(
-                                          fontFamily: 'Plus Jakarta Sans',
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 38,
-                                          color: Colors.white,
-                                          letterSpacing: _isAmountVisible ? 0 : 4,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      const Padding(
-                                        padding: EdgeInsets.only(bottom: 4),
-                                        child: Text(
-                                          '€',
-                                          style: TextStyle(
-                                            fontFamily: 'Plus Jakarta Sans',
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 22,
-                                            color: Color(0xFF94a3b8),
+                                  child: Consumer<AuthProvider>(
+                                    builder: (context, authProvider, child) {
+                                      final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+                                      return Row(
+                                        key: ValueKey(_isAmountVisible),
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            _isAmountVisible 
+                                              ? dashboardProvider.soldeTotal.toStringAsFixed(2)
+                                              : '••••••',
+                                            style: TextStyle(
+                                              fontFamily: 'Plus Jakarta Sans',
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 38,
+                                              color: Colors.white,
+                                              letterSpacing: _isAmountVisible ? 0 : 4,
+                                            ),
                                           ),
-                                        ),
-                                      ),
-                                    ],
+                                          const SizedBox(width: 8),
+                                          Padding(
+                                            padding: const EdgeInsets.only(bottom: 4),
+                                            child: Text(
+                                              CurrencyHelper.getSymbol(devise),
+                                              style: const TextStyle(
+                                                fontFamily: 'Plus Jakarta Sans',
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 22,
+                                                color: Color(0xFF94a3b8),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   ),
                                 ),
                                 const SizedBox(height: 24),
@@ -294,21 +415,26 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          const Row(
-                                            children: [
-                                              Icon(Icons.arrow_upward, color: Color(0xFF34d399), size: 16),
-                                              SizedBox(width: 4),
-                                              Text(
-                                                'REVENUS',
-                                                style: TextStyle(
-                                                  fontFamily: 'Plus Jakarta Sans',
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 10,
-                                                  color: Color(0xFF34d399),
-                                                  letterSpacing: 1.2,
-                                                ),
-                                              ),
-                                            ],
+                                          Consumer<AuthProvider>(
+                                            builder: (context, authProvider, _) {
+                                              final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                                              return Row(
+                                                children: [
+                                                  const Icon(Icons.arrow_upward, color: Color(0xFF34d399), size: 16),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    LocalizationHelper.t('revenus', langue).toUpperCase(),
+                                                    style: const TextStyle(
+                                                      fontFamily: 'Plus Jakarta Sans',
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 10,
+                                                      color: Color(0xFF34d399),
+                                                      letterSpacing: 1.2,
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            },
                                           ),
                                           const SizedBox(height: 2),
                                           AnimatedSwitcher(
@@ -322,16 +448,23 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                                 ),
                                               );
                                             },
-                                            child: Text(
-                                              _isAmountVisible ? '+2 500€' : '••••',
-                                              key: ValueKey(_isAmountVisible),
-                                              style: TextStyle(
-                                                fontFamily: 'Plus Jakarta Sans',
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 18,
-                                                color: Colors.white,
-                                                letterSpacing: _isAmountVisible ? 0 : 2,
-                                              ),
+                                            child: Consumer<AuthProvider>(
+                                              builder: (context, authProvider, _) {
+                                                final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+                                                return Text(
+                                                  _isAmountVisible 
+                                                    ? CurrencyHelper.formatAmountWithSign(dashboardProvider.totalRevenus, devise, isExpense: false)
+                                                    : '••••',
+                                                  key: ValueKey(_isAmountVisible),
+                                                  style: TextStyle(
+                                                    fontFamily: 'Plus Jakarta Sans',
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 18,
+                                                    color: Colors.white,
+                                                    letterSpacing: _isAmountVisible ? 0 : 2,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                         ],
@@ -341,21 +474,26 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          const Row(
-                                            children: [
-                                              Icon(Icons.arrow_downward, color: Color(0xFFf43f5e), size: 16),
-                                              SizedBox(width: 4),
-                                              Text(
-                                                'DÉPENSES',
-                                                style: TextStyle(
-                                                  fontFamily: 'Plus Jakarta Sans',
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 10,
-                                                  color: Color(0xFFf43f5e),
-                                                  letterSpacing: 1.2,
-                                                ),
-                                              ),
-                                            ],
+                                          Consumer<AuthProvider>(
+                                            builder: (context, authProvider, _) {
+                                              final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                                              return Row(
+                                                children: [
+                                                  const Icon(Icons.arrow_downward, color: Color(0xFFf43f5e), size: 16),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    LocalizationHelper.t('depenses', langue).toUpperCase(),
+                                                    style: const TextStyle(
+                                                      fontFamily: 'Plus Jakarta Sans',
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 10,
+                                                      color: Color(0xFFf43f5e),
+                                                      letterSpacing: 1.2,
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            },
                                           ),
                                           const SizedBox(height: 2),
                                           AnimatedSwitcher(
@@ -369,16 +507,23 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                                 ),
                                               );
                                             },
-                                            child: Text(
-                                              _isAmountVisible ? '-1 300€' : '••••',
-                                              key: ValueKey(_isAmountVisible),
-                                              style: TextStyle(
-                                                fontFamily: 'Plus Jakarta Sans',
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 18,
-                                                color: Colors.white,
-                                                letterSpacing: _isAmountVisible ? 0 : 2,
-                                              ),
+                                            child: Consumer<AuthProvider>(
+                                              builder: (context, authProvider, _) {
+                                                final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+                                                return Text(
+                                                  _isAmountVisible 
+                                                    ? CurrencyHelper.formatAmountWithSign(dashboardProvider.totalDepenses, devise, isExpense: true)
+                                                    : '••••',
+                                                  key: ValueKey(_isAmountVisible),
+                                                  style: TextStyle(
+                                                    fontFamily: 'Plus Jakarta Sans',
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 18,
+                                                    color: Colors.white,
+                                                    letterSpacing: _isAmountVisible ? 0 : 2,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                         ],
@@ -540,10 +685,14 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             child: AnimatedBuilder(
                               animation: _chartAnimation,
                               builder: (context, child) {
+                                // Calculer les dépenses par jour depuis les transactions
+                                final depensesParJour = _calculerDepensesParJour(dashboardProvider.transactions);
+                                
                                 return CustomPaint(
                                   painter: _ExpenseChartPainter(
                                     animationValue: _chartAnimation.value,
                                     selectedDayIndex: _selectedDayIndex,
+                                    expensesData: depensesParJour,
                                   ),
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 16, left: 8, right: 8, bottom: 24),
@@ -578,14 +727,19 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Transactions Récentes',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: Colors.white,
-                          ),
+                        Consumer<AuthProvider>(
+                          builder: (context, authProvider, _) {
+                            final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                            return Text(
+                              LocalizationHelper.t('transactions_recentes', langue),
+                              style: const TextStyle(
+                                fontFamily: 'Plus Jakarta Sans',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                color: Colors.white,
+                              ),
+                            );
+                          },
                         ),
                         TextButton(
                           onPressed: () {
@@ -593,14 +747,19 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                               MaterialPageRoute(builder: (context) => const TransactionsPage()),
                             );
                           },
-                          child: const Text(
-                            'Voir tout',
-                            style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: Color(0xFF0ea5e9),
-                            ),
+                          child: Consumer<AuthProvider>(
+                            builder: (context, authProvider, _) {
+                              final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                              return Text(
+                                LocalizationHelper.t('voir_tout', langue),
+                                style: const TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: Color(0xFF0ea5e9),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -608,40 +767,70 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Column(
-                      children: [
-                        _AnimatedTransactionCard(
-                          animation: _transactionAnimations[0],
-                          icon: Icons.shopping_cart,
-                          iconBg: const Color(0xFFFFB300),
-                          iconColor: const Color(0xFFFFB300),
-                          title: 'Supermarché Casino',
-                          subtitle: '14:20 • Alimentaire',
-                          amount: '-50,00€',
+                    child: dashboardProvider.transactions == null || 
+                           dashboardProvider.transactions!.isEmpty
+                      ? Consumer<AuthProvider>(
+                          builder: (context, authProvider, _) {
+                            final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32.0),
+                                child: Text(
+                                  LocalizationHelper.t('aucune_transaction', langue),
+                                  style: const TextStyle(
+                                    color: Color(0xFF64748b),
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : Column(
+                          children: dashboardProvider.transactions!
+                              .take(3)
+                              .toList()
+                              .asMap()
+                              .entries
+                              .map((entry) {
+                            final index = entry.key;
+                            final transaction = entry.value;
+                            final animation = index < _transactionAnimations.length
+                                ? _transactionAnimations[index]
+                                : _transactionAnimations.last;
+                            
+                            final categorie = transaction['categorie'];
+                            final iconeStr = categorie?['icone'] ?? '💰';
+                            final nomCategorie = categorie?['nom'] ?? 'Autre';
+                            final montant = (transaction['montant'] ?? 0.0).toDouble();
+                            final type = transaction['type'] ?? 'depense';
+                            final description = transaction['description'] ?? 'Transaction';
+                            
+                            return Consumer<AuthProvider>(
+                              builder: (context, authProvider, _) {
+                                final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _AnimatedTransactionCard(
+                                    animation: animation,
+                                    icon: _getIconFromEmoji(iconeStr),
+                                    iconBg: type == 'revenu' 
+                                        ? const Color(0xFF34d399)
+                                        : const Color(0xFFf43f5e),
+                                    iconColor: type == 'revenu'
+                                        ? const Color(0xFF34d399)
+                                        : const Color(0xFFf43f5e),
+                                    title: description,
+                                    subtitle: '$nomCategorie',
+                                    amount: CurrencyHelper.formatAmountWithSign(montant, devise, isExpense: type == 'depense'),
+                                  ),
+                                );
+                              },
+                            );
+                          }).toList(),
                         ),
-                        const SizedBox(height: 12),
-                        _AnimatedTransactionCard(
-                          animation: _transactionAnimations[1],
-                          icon: Icons.local_gas_station,
-                          iconBg: const Color(0xFF38BDF8),
-                          iconColor: const Color(0xFF38BDF8),
-                          title: 'Total Énergie',
-                          subtitle: 'Hier • Transport',
-                          amount: '-40,00€',
-                        ),
-                        const SizedBox(height: 12),
-                        _AnimatedTransactionCard(
-                          animation: _transactionAnimations[2],
-                          icon: Icons.restaurant,
-                          iconBg: const Color(0xFFF43F5E),
-                          iconColor: const Color(0xFFF43F5E),
-                          title: 'Le Petit Bistrot',
-                          subtitle: 'Hier • Loisirs',
-                          amount: '-25,00€',
-                        ),
-                      ],
-                    ),
                   ),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -649,8 +838,49 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
             const _DashboardNavBar(),
           ],
         ),
+      );
+        },
       ),
     );
+  }
+
+  IconData _getIconFromEmoji(String emoji) {
+    switch (emoji) {
+      case '🍔':
+        return Icons.restaurant;
+      case '🚗':
+        return Icons.directions_car;
+      case '💰':
+        return Icons.monetization_on;
+      case '💼':
+        return Icons.work;
+      case '🏥':
+        return Icons.local_hospital;
+      case '📚':
+        return Icons.school;
+      case '🎮':
+        return Icons.sports_esports;
+      case '✈️':
+        return Icons.flight;
+      case '🏠':
+        return Icons.home;
+      case '💡':
+        return Icons.lightbulb;
+      case '📱':
+        return Icons.phone_android;
+      case '🎬':
+        return Icons.movie;
+      case '👕':
+        return Icons.checkroom;
+      case '🎁':
+        return Icons.card_giftcard;
+      case '💳':
+        return Icons.credit_card;
+      case '📦':
+        return Icons.inventory_2;
+      default:
+        return Icons.attach_money;
+    }
   }
 }
 
@@ -675,24 +905,32 @@ class _ChartLabel extends StatelessWidget {
 class _ExpenseChartPainter extends CustomPainter {
   final double animationValue;
   final int? selectedDayIndex;
+  final List<double> expensesData;
 
   _ExpenseChartPainter({
     required this.animationValue,
     this.selectedDayIndex,
+    required this.expensesData,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Définition des points de données pour chaque jour
-    final dataPoints = [
-      Offset(size.width * 0.07, size.height * 0.8),  // LUN
-      Offset(size.width * 0.21, size.height * 0.45), // MAR
-      Offset(size.width * 0.36, size.height * 0.55), // MER
-      Offset(size.width * 0.50, size.height * 0.15), // JEU (pic)
-      Offset(size.width * 0.64, size.height * 0.35), // VEN
-      Offset(size.width * 0.79, size.height * 0.75), // SAM
-      Offset(size.width * 0.93, size.height * 0.2),  // DIM
-    ];
+    // Calculer les points de données en fonction des dépenses réelles
+    final maxExpense = expensesData.reduce((a, b) => a > b ? a : b);
+    final minExpense = expensesData.reduce((a, b) => a < b ? a : b);
+    final expenseRange = maxExpense - minExpense;
+    
+    // Générer les points en fonction des dépenses
+    final dataPoints = <Offset>[];
+    for (int i = 0; i < expensesData.length; i++) {
+      final x = size.width * (0.07 + (i * 0.86 / 6)); // Répartir sur la largeur
+      final normalizedValue = expenseRange > 0 
+          ? (expensesData[i] - minExpense) / expenseRange 
+          : 0.5;
+      // Inverser pour que les valeurs élevées soient en haut (y petit)
+      final y = size.height * (0.8 - (normalizedValue * 0.65)); // 0.15 à 0.8
+      dataPoints.add(Offset(x, y));
+    }
 
     final paint = Paint()
       ..color = const Color(0xFF38bdf8)
@@ -761,6 +999,56 @@ class _ExpenseChartPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2;
           canvas.drawCircle(point, 16 * pointProgress, pulsePaint);
+          
+          // Afficher le montant et le jour au-dessus du point sélectionné
+          final jours = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
+          final montant = expensesData[i].toStringAsFixed(0);
+          
+          // Dessiner le fond du label (le symbole sera ajouté par Consumer)
+          final labelText = '${jours[i]} - $montant';
+          final textPainter = TextPainter(
+            text: TextSpan(
+              text: labelText,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                fontFamily: 'Plus Jakarta Sans',
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          );
+          textPainter.layout();
+          
+          // Position du label au-dessus du point
+          final labelX = point.dx - (textPainter.width / 2);
+          final labelY = point.dy - 35;
+          
+          // Dessiner le fond arrondi
+          final bgRect = RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              labelX - 8,
+              labelY - 4,
+              textPainter.width + 16,
+              textPainter.height + 8,
+            ),
+            const Radius.circular(12),
+          );
+          
+          final bgPaint = Paint()
+            ..color = const Color(0xFF1e293b)
+            ..style = PaintingStyle.fill;
+          canvas.drawRRect(bgRect, bgPaint);
+          
+          // Bordure du fond
+          final borderPaint = Paint()
+            ..color = const Color(0xFF38bdf8)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5;
+          canvas.drawRRect(bgRect, borderPaint);
+          
+          // Dessiner le texte
+          textPainter.paint(canvas, Offset(labelX, labelY));
         }
       }
     }
@@ -1088,5 +1376,44 @@ class _DashboardNavBar extends StatelessWidget {
         ),
       ),
     );
+  }
+  
+  IconData _getIconFromEmoji(String emoji) {
+    switch (emoji) {
+      case '🍔':
+        return Icons.restaurant;
+      case '🚗':
+        return Icons.directions_car;
+      case '💰':
+        return Icons.monetization_on;
+      case '💼':
+        return Icons.work;
+      case '🏥':
+        return Icons.local_hospital;
+      case '📚':
+        return Icons.school;
+      case '🎮':
+        return Icons.sports_esports;
+      case '✈️':
+        return Icons.flight;
+      case '🏠':
+        return Icons.home;
+      case '💡':
+        return Icons.lightbulb;
+      case '📱':
+        return Icons.phone_android;
+      case '🎬':
+        return Icons.movie;
+      case '👕':
+        return Icons.checkroom;
+      case '🎁':
+        return Icons.card_giftcard;
+      case '💳':
+        return Icons.credit_card;
+      case '📦':
+        return Icons.inventory_2;
+      default:
+        return Icons.attach_money;
+    }
   }
 }

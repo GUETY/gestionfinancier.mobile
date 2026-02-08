@@ -1,11 +1,207 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/api_service.dart';
+import '../../utils/currency_helper.dart';
 
-class AllSavingsProjectsPage extends StatelessWidget {
+class AllSavingsProjectsPage extends StatefulWidget {
   const AllSavingsProjectsPage({Key? key}) : super(key: key);
+
+  @override
+  State<AllSavingsProjectsPage> createState() => _AllSavingsProjectsPageState();
+}
+
+class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
+  final ApiService _apiService = ApiService();
+  List<dynamic> _objectifs = [];
+  bool _chargement = true;
+  String? _erreur;
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerObjectifs();
+  }
+
+  Future<void> _chargerObjectifs() async {
+    setState(() {
+      _chargement = true;
+      _erreur = null;
+    });
+
+    try {
+      final objectifs = await _apiService.obtenirObjectifs();
+      setState(() {
+        _objectifs = objectifs;
+        _chargement = false;
+      });
+    } catch (e) {
+      setState(() {
+        _erreur = e.toString();
+        _chargement = false;
+      });
+    }
+  }
+
+  IconData _getIconFromCategory(String? category) {
+    switch (category?.toLowerCase()) {
+      case 'voiture':
+      case 'vehicule':
+        return Icons.directions_car;
+      case 'vacances':
+      case 'voyage':
+        return Icons.beach_access;
+      case 'urgence':
+      case 'secur<unk>té':
+        return Icons.security;
+      case 'maison':
+      case 'logement':
+        return Icons.home;
+      case 'education':
+      case 'etudes':
+        return Icons.school;
+      case 'mariage':
+        return Icons.favorite;
+      case 'retraite':
+        return Icons.elderly;
+      case 'electronique':
+        return Icons.devices;
+      default:
+        return Icons.savings;
+    }
+  }
+
+  Color _getColorFromCategory(String? category) {
+    switch (category?.toLowerCase()) {
+      case 'voiture':
+      case 'vehicule':
+        return Colors.blue;
+      case 'vacances':
+      case 'voyage':
+        return Colors.teal;
+      case 'urgence':
+      case 'sécurité':
+        return const Color(0xFF0d59f2);
+      case 'maison':
+      case 'logement':
+        return Colors.orange;
+      case 'education':
+      case 'etudes':
+        return Colors.purple;
+      case 'mariage':
+        return Colors.pink;
+      case 'retraite':
+        return Colors.green;
+      case 'electronique':
+        return Colors.indigo;
+      default:
+        return const Color(0xFF0d59f2);
+    }
+  }
+
+  String _calculateDaysLeft(String? dateEcheance) {
+    if (dateEcheance == null) return 'Pas de limite';
+    try {
+      final deadline = DateTime.parse(dateEcheance);
+      final now = DateTime.now();
+      final diff = deadline.difference(now).inDays;
+      
+      if (diff < 0) return 'Échéance dépassée';
+      if (diff == 0) return 'Aujourd\'hui';
+      if (diff == 1) return '1 jour restant';
+      if (diff < 30) return '$diff jours restants';
+      if (diff < 60) return '${(diff / 30).round()} mois restant';
+      return '${(diff / 30).round()} mois restants';
+    } catch (e) {
+      return 'Date invalide';
+    }
+  }
+
+  Future<void> _ajouterContribution(String objectifId, String nom) async {
+    final controller = TextEditingController();
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF182234),
+        title: Text(
+          'Ajouter à: $nom',
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            labelText: 'Montant',
+            labelStyle: const TextStyle(color: Colors.white70),
+            suffixText: CurrencyHelper.getSymbol(devise),
+            suffixStyle: const TextStyle(color: Color(0xFF0d59f2)),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.white24),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFF0d59f2)),
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler', style: TextStyle(color: Colors.white70)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0d59f2),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () async {
+              final montant = double.tryParse(controller.text);
+              if (montant != null && montant > 0) {
+                Navigator.pop(context);
+                try {
+                  await _apiService.ajouterContributionObjectif(
+                    objectifId,
+                    montant,
+                    'Contribution manuelle',
+                  );
+                  _chargerObjectifs();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Contribution ajoutée avec succès'),
+                        backgroundColor: Color(0xFF10b981),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Erreur: $e'),
+                        backgroundColor: const Color(0xFFF43F5E),
+                      ),
+                    );
+                  }
+                }
+              }
+            },
+            child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final authProvider = Provider.of<AuthProvider>(context);
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
     
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF101622) : const Color(0xFFF5F6F8),
@@ -26,48 +222,117 @@ class AllSavingsProjectsPage extends StatelessWidget {
           ),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh, color: isDark ? Colors.white : Colors.black),
+            onPressed: _chargerObjectifs,
+          ),
+        ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildProjectCard(context,
-                title: 'Nouvelle Voiture',
-                progress: 0.65,
-                amount: '13 000 € / 20 000 €',
-                daysLeft: '45 jours restants',
-                icon: Icons.directions_car,
-                color: Colors.blue,
-              ),
-              _buildProjectCard(context,
-                title: "Vacances d'Été",
-                progress: 0.30,
-                amount: '1 500 € / 5 000 €',
-                daysLeft: '120 jours restants',
-                icon: Icons.beach_access,
-                color: Colors.teal,
-              ),
-              _buildProjectCard(context,
-                title: "Fonds d'Urgence",
-                progress: 0.90,
-                amount: '9 000 € / 10 000 €',
-                daysLeft: 'Presque fini !',
-                icon: Icons.security,
-                color: Colors.blue,
-              ),
-            ],
-          ),
-        ),
+        child: _chargement
+            ? const Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0d59f2)),
+                ),
+              )
+            : _erreur != null
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 64,
+                          color: Colors.grey.shade600,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Erreur de chargement',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ElevatedButton(
+                          onPressed: _chargerObjectifs,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0d59f2),
+                          ),
+                          child: const Text('Réessayer'),
+                        ),
+                      ],
+                    ),
+                  )
+                : _objectifs.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.savings_outlined,
+                              size: 64,
+                              color: Colors.grey.shade600,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Aucun objectif d\'épargne',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Créez votre premier objectif',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _chargerObjectifs,
+                        color: const Color(0xFF0d59f2),
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _objectifs.length,
+                          itemBuilder: (context, index) {
+                            final objectif = _objectifs[index];
+                            final montantCible = (objectif['montantCible'] as num).toDouble();
+                            final montantActuel = (objectif['montantActuel'] as num?)?.toDouble() ?? 0.0;
+                            final progress = montantCible > 0 ? montantActuel / montantCible : 0.0;
+
+                            return _buildProjectCard(
+                              context,
+                              objectifId: objectif['_id'],
+                              title: objectif['nom'] ?? 'Sans nom',
+                              progress: progress,
+                              montantActuel: montantActuel,
+                              montantCible: montantCible,
+                              devise: devise,
+                              daysLeft: _calculateDaysLeft(objectif['dateEcheance']),
+                              icon: _getIconFromCategory(objectif['categorie']),
+                              color: _getColorFromCategory(objectif['categorie']),
+                            );
+                          },
+                        ),
+                      ),
       ),
     );
   }
 
   Widget _buildProjectCard(BuildContext context, {
+    required String objectifId,
     required String title,
     required double progress,
-    required String amount,
+    required double montantActuel,
+    required double montantCible,
+    required String devise,
     required String daysLeft,
     required IconData icon,
     required Color color,
@@ -119,7 +384,7 @@ class AllSavingsProjectsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        amount,
+                        '${CurrencyHelper.formatAmount(montantActuel, devise)} / ${CurrencyHelper.formatAmount(montantCible, devise)}',
                         style: TextStyle(
                           color: isDark ? const Color(0xFF90a4cb) : Colors.grey[700],
                           fontSize: 14,
@@ -172,10 +437,10 @@ class AllSavingsProjectsPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     elevation: 0,
                   ),
-                  onPressed: () {},
-                  child: const Text(
-                    'Ajouter',
-                    style: TextStyle(
+                  onPressed: progress >= 1.0 ? null : () => _ajouterContribution(objectifId, title),
+                  child: Text(
+                    progress >= 1.0 ? 'Atteint' : 'Ajouter',
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,

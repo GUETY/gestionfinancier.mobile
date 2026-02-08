@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class LanguageSelectorModal extends StatefulWidget {
   final String selectedLanguage;
-  final void Function(String) onConfirm;
+  final Future<void> Function(String) onConfirm;
   const LanguageSelectorModal({super.key, required this.selectedLanguage, required this.onConfirm});
 
   @override
@@ -11,6 +11,7 @@ class LanguageSelectorModal extends StatefulWidget {
 
 class _LanguageSelectorModalState extends State<LanguageSelectorModal> {
   late String _selected;
+  bool _isLoading = false;
   final List<_Language> _languages = const [
     _Language('Français', 'fr', '🇫🇷'),
     _Language('English', 'en', '🇺🇸'),
@@ -61,30 +62,20 @@ class _LanguageSelectorModalState extends State<LanguageSelectorModal> {
             ..._languages.map((l) => _LanguageTile(
                   language: l,
                   selected: _selected == l.code,
-                  onTap: () => setState(() => _selected = l.code),
+                  isLoading: _isLoading,
+                  onTap: () async {
+                    if (_isLoading) return;
+                    setState(() {
+                      _selected = l.code;
+                      _isLoading = true;
+                    });
+                    await widget.onConfirm(l.code);
+                    if (mounted) {
+                      Navigator.of(context).pop();
+                    }
+                  },
                 )),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0d59f2),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  elevation: 0,
-                  shadowColor: const Color(0xFF0d59f2).withOpacity(0.2),
-                ),
-                onPressed: () {
-                  widget.onConfirm(_selected);
-                  Navigator.of(context).pop();
-                },
-                child: const Text('Confirmer', style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Space Grotesk', fontSize: 17)),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -102,8 +93,9 @@ class _Language {
 class _LanguageTile extends StatelessWidget {
   final _Language language;
   final bool selected;
+  final bool isLoading;
   final VoidCallback onTap;
-  const _LanguageTile({required this.language, required this.selected, required this.onTap});
+  const _LanguageTile({required this.language, required this.selected, required this.isLoading, required this.onTap});
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -147,17 +139,27 @@ class _LanguageTile extends StatelessWidget {
                   ),
                 ),
               ),
-              selected
-                  ? Container(
-                      width: 28,
-                      height: 28,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0d59f2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.check, color: Colors.white, size: 18),
-                    )
-                  : const SizedBox(width: 28, height: 28),
+              if (isLoading && selected)
+                const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Color(0xFF0d59f2),
+                  ),
+                )
+              else if (selected)
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF0d59f2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 18),
+                )
+              else
+                const SizedBox(width: 28, height: 28),
             ],
           ),
         ),

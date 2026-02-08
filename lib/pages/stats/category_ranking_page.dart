@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../utils/currency_helper.dart';
 
 class CategoryRankingPage extends StatefulWidget {
   const CategoryRankingPage({Key? key}) : super(key: key);
@@ -12,99 +16,138 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
   String selectedPeriod = 'Mois';
   final TextEditingController _searchController = TextEditingController();
 
-  final List<Map<String, dynamic>> categories = [
-    {
-      'rank': 1,
-      'icon': Icons.home,
-      'iconBg': Color(0xFF0d59f2).withOpacity(0.1),
-      'iconColor': Color(0xFF0d59f2),
-      'name': 'Loyer & Charges',
-      'subtitle': 'Logement • 3 transactions',
-      'amount': '1,102.50 €',
-      'variation': 'Stable',
-      'variationColor': Colors.grey,
-      'variationIcon': null,
-      'badgeColor': Colors.amber,
-    },
-    {
-      'rank': 2,
-      'icon': Icons.restaurant,
-      'iconBg': Color(0xFFA855F7).withOpacity(0.1),
-      'iconColor': Color(0xFFA855F7),
-      'name': 'Restaurants & Bars',
-      'subtitle': 'Alimentation • 12 transactions',
-      'amount': '412.00 €',
-      'variation': '+5.2%',
-      'variationColor': Colors.green,
-      'variationIcon': Icons.trending_up,
-      'badgeColor': Colors.grey,
-    },
-    {
-      'rank': 3,
-      'icon': Icons.shopping_bag,
-      'iconBg': Colors.green.withOpacity(0.1),
-      'iconColor': Colors.green,
-      'name': 'Shopping & Mode',
-      'subtitle': 'Loisirs • 5 transactions',
-      'amount': '245.80 €',
-      'variation': '-12.8%',
-      'variationColor': Colors.red,
-      'variationIcon': Icons.trending_down,
-      'badgeColor': Colors.deepOrange,
-    },
-    {
-      'rank': 4,
-      'icon': Icons.directions_car,
-      'iconBg': Colors.amber.withOpacity(0.1),
-      'iconColor': Colors.amber,
-      'name': 'Transport & Carburant',
-      'subtitle': 'Quotidien • 8 transactions',
-      'amount': '189.20 €',
-      'variation': '+2.4%',
-      'variationColor': Colors.green,
-      'variationIcon': Icons.trending_up,
-      'badgeColor': Colors.transparent,
-    },
-    {
-      'rank': 5,
-      'icon': Icons.health_and_safety,
-      'iconBg': Colors.pink.withOpacity(0.1),
-      'iconColor': Colors.pink,
-      'name': 'Santé & Bien-être',
-      'subtitle': 'Services • 2 transactions',
-      'amount': '95.00 €',
-      'variation': '-4.1%',
-      'variationColor': Colors.red,
-      'variationIcon': Icons.trending_down,
-      'badgeColor': Colors.transparent,
-    },
-    {
-      'rank': 6,
-      'icon': Icons.bolt,
-      'iconBg': Colors.cyan.withOpacity(0.1),
-      'iconColor': Colors.cyan,
-      'name': 'Abonnements',
-      'subtitle': 'Digital • 4 transactions',
-      'amount': '42.90 €',
-      'variation': 'Stable',
-      'variationColor': Colors.grey,
-      'variationIcon': null,
-      'badgeColor': Colors.transparent,
-    },
-    {
-      'rank': 7,
-      'icon': Icons.sports_esports,
-      'iconBg': Colors.indigo.withOpacity(0.1),
-      'iconColor': Colors.indigo,
-      'name': 'Jeux & Divertissement',
-      'subtitle': 'Loisirs • 1 transaction',
-      'amount': '29.99 €',
-      'variation': '-65.0%',
-      'variationColor': Colors.red,
-      'variationIcon': Icons.trending_down,
-      'badgeColor': Colors.transparent,
-    },
-  ];
+  IconData _getCategoryIcon(String categoryName) {
+    final nameLower = categoryName.toLowerCase();
+    if (nameLower.contains('logement') || nameLower.contains('loyer')) return Icons.home;
+    if (nameLower.contains('restaurant') || nameLower.contains('aliment')) return Icons.restaurant;
+    if (nameLower.contains('shopping') || nameLower.contains('mode')) return Icons.shopping_bag;
+    if (nameLower.contains('transport') || nameLower.contains('carburant')) return Icons.directions_car;
+    if (nameLower.contains('santé') || nameLower.contains('bien')) return Icons.health_and_safety;
+    if (nameLower.contains('abonnement')) return Icons.bolt;
+    if (nameLower.contains('jeu') || nameLower.contains('divertissement')) return Icons.sports_esports;
+    if (nameLower.contains('loisir')) return Icons.beach_access;
+    if (nameLower.contains('éducation')) return Icons.school;
+    return Icons.category;
+  }
+
+  Color _getCategoryColorByIndex(int index) {
+    final colors = [
+      const Color(0xFF0d59f2),
+      const Color(0xFFA855F7),
+      const Color(0xFF10b981),
+      const Color(0xFFF59E0B),
+      const Color(0xFFF43F5E),
+      const Color(0xFF38BDF8),
+      const Color(0xFF8B5CF6),
+      const Color(0xFFEC4899),
+    ];
+    return colors[index % colors.length];
+  }
+
+  List<Map<String, dynamic>> _getDynamicCategories(BuildContext context) {
+    final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final transactions = dashboardProvider.transactions ?? [];
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+
+    final now = DateTime.now();
+    DateTime startDate;
+    DateTime previousStartDate;
+    DateTime previousEndDate;
+
+    if (selectedPeriod == 'Semaine') {
+      startDate = now.subtract(Duration(days: now.weekday - 1));
+      previousStartDate = startDate.subtract(const Duration(days: 7));
+      previousEndDate = startDate;
+    } else if (selectedPeriod == 'Mois') {
+      startDate = DateTime(now.year, now.month, 1);
+      previousStartDate = DateTime(now.year, now.month - 1, 1);
+      previousEndDate = DateTime(now.year, now.month, 0);
+    } else {
+      startDate = DateTime(now.year, 1, 1);
+      previousStartDate = DateTime(now.year - 1, 1, 1);
+      previousEndDate = DateTime(now.year - 1, 12, 31);
+    }
+
+    Map<String, double> currentPeriod = {};
+    Map<String, double> previousPeriod = {};
+    Map<String, int> transactionCounts = {};
+
+    for (var transaction in transactions) {
+      if (transaction['type'] == 'depense') {
+        final date = DateTime.parse(transaction['date']);
+        
+        // Extraire le nom de la catégorie correctement
+        String categorieName = 'Autres';
+        if (transaction['categorie'] != null) {
+          if (transaction['categorie'] is Map) {
+            categorieName = transaction['categorie']['nom'] ?? 'Autres';
+          } else {
+            categorieName = transaction['categorie'].toString();
+          }
+        }
+        
+        final montant = (transaction['montant'] as num).toDouble();
+
+        if (date.isAfter(startDate.subtract(const Duration(days: 1))) && date.isBefore(now.add(const Duration(days: 1)))) {
+          currentPeriod[categorieName] = (currentPeriod[categorieName] ?? 0.0) + montant;
+          transactionCounts[categorieName] = (transactionCounts[categorieName] ?? 0) + 1;
+        } else if (date.isAfter(previousStartDate.subtract(const Duration(days: 1))) && date.isBefore(previousEndDate.add(const Duration(days: 1)))) {
+          previousPeriod[categorieName] = (previousPeriod[categorieName] ?? 0.0) + montant;
+        }
+      }
+    }
+
+    List<Map<String, dynamic>> categoryList = [];
+    currentPeriod.forEach((name, amount) {
+      final previousAmount = previousPeriod[name] ?? 0.0;
+      final count = transactionCounts[name] ?? 0;
+      String variation;
+      Color variationColor;
+      IconData? variationIcon;
+
+      if (previousAmount == 0) {
+        variation = 'Nouveau';
+        variationColor = Colors.blue;
+        variationIcon = null;
+      } else {
+        final percentChange = ((amount - previousAmount) / previousAmount) * 100;
+        if (percentChange.abs() < 2) {
+          variation = 'Stable';
+          variationColor = Colors.grey;
+          variationIcon = null;
+        } else {
+          variation = '${percentChange >= 0 ? '+' : ''}${percentChange.toStringAsFixed(1)}%';
+          variationColor = percentChange >= 0 ? Colors.green : Colors.red;
+          variationIcon = percentChange >= 0 ? Icons.trending_up : Icons.trending_down;
+        }
+      }
+
+      categoryList.add({
+        'name': name,
+        'amount': amount,
+        'amountFormatted': CurrencyHelper.formatAmount(amount, devise),
+        'count': count,
+        'variation': variation,
+        'variationColor': variationColor,
+        'variationIcon': variationIcon,
+      });
+    });
+
+    categoryList.sort((a, b) => (b['amount'] as double).compareTo(a['amount'] as double));
+
+    for (int i = 0; i < categoryList.length; i++) {
+      categoryList[i]['rank'] = i + 1;
+      final color = _getCategoryColorByIndex(i);
+      categoryList[i]['icon'] = _getCategoryIcon(categoryList[i]['name']);
+      categoryList[i]['iconBg'] = color.withOpacity(0.1);
+      categoryList[i]['iconColor'] = color;
+      categoryList[i]['subtitle'] = '${categoryList[i]['name']} • ${categoryList[i]['count']} transaction${categoryList[i]['count'] > 1 ? 's' : ''}';
+      categoryList[i]['badgeColor'] = i == 0 ? Colors.amber : (i == 1 ? Colors.grey : (i == 2 ? Colors.deepOrange : Colors.transparent));
+    }
+
+    return categoryList;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,11 +223,33 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
             ),
           ),
           SizedBox(height: 8),
-          ...categories.map((cat) => _buildCategoryCard(cat, isDark)).toList(),
+          Consumer<DashboardProvider>(
+            builder: (context, dashboardProvider, child) {
+              final categories = _getDynamicCategories(context);
+              if (categories.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Center(
+                    child: Text(
+                      'Aucune dépense disponible',
+                      style: GoogleFonts.spaceGrotesk(color: Colors.grey),
+                    ),
+                  ),
+                );
+              }
+              return Column(
+                children: categories.map((cat) => _buildCategoryCard(cat, isDark)).toList(),
+              );
+            },
+          ),
           SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _buildRecapCard(isDark),
+          Consumer<DashboardProvider>(
+            builder: (context, dashboardProvider, child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildRecapCard(isDark, context),
+              );
+            },
           ),
           SizedBox(height: 24),
         ],
@@ -300,7 +365,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  cat['amount'],
+                  cat['amountFormatted'],
                   style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 SizedBox(height: 2),
@@ -324,7 +389,14 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
     );
   }
 
-  Widget _buildRecapCard(bool isDark) {
+  Widget _buildRecapCard(bool isDark, BuildContext context) {
+    final categories = _getDynamicCategories(context);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+    
+    final totalDepenses = categories.fold<double>(0.0, (sum, cat) => sum + (cat['amount'] as double));
+    final topCategory = categories.isNotEmpty ? categories.first['name'] : 'Aucune';
+    
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -375,7 +447,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
                     Text('Total Dépenses',
                         style: GoogleFonts.spaceGrotesk(fontSize: 12, color: Colors.grey[400])),
                     SizedBox(height: 2),
-                    Text('2,117.39 €',
+                    Text(CurrencyHelper.formatAmount(totalDepenses, devise),
                         style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 20)),
                   ],
                 ),
@@ -387,7 +459,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
                     Text('Catégorie Max',
                         style: GoogleFonts.spaceGrotesk(fontSize: 12, color: Colors.grey[400])),
                     SizedBox(height: 2),
-                    Text('Loyer & Charges',
+                    Text(topCategory,
                         style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0d59f2))),
                   ],
                 ),

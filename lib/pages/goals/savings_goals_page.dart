@@ -1,15 +1,292 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../widgets/dashboard_nav_bar.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/api_service.dart';
+import '../../utils/currency_helper.dart';
 import 'all_savings_projects_page.dart';
 import 'add_savings_goal_page.dart';
 
-
-class SavingsGoalsPage extends StatelessWidget {
+class SavingsGoalsPage extends StatefulWidget {
   const SavingsGoalsPage({Key? key}) : super(key: key);
+
+  @override
+  State<SavingsGoalsPage> createState() => _SavingsGoalsPageState();
+}
+
+class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
+  final ApiService _apiService = ApiService();
+  List<dynamic> _objectifs = [];
+  bool _chargement = true;
+  String? _erreur;
+  double _totalEpargne = 0.0;
+  double _variation = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerObjectifs();
+  }
+
+  Future<void> _chargerObjectifs() async {
+    setState(() {
+      _chargement = true;
+      _erreur = null;
+    });
+
+    try {
+      final objectifs = await _apiService.obtenirObjectifs();
+      setState(() {
+        _objectifs = objectifs;
+        _calculerStatistiques();
+        _chargement = false;
+      });
+    } catch (e) {
+      setState(() {
+        _erreur = e.toString();
+        _chargement = false;
+      });
+    }
+  }
+
+  void _calculerStatistiques() {
+    _totalEpargne = 0.0;
+    double contributionsMoisActuel = 0.0;
+    double contributionsMoisPrecedent = 0.0;
+    
+    final now = DateTime.now();
+    final debutMoisActuel = DateTime(now.year, now.month, 1);
+    final debutMoisPrecedent = DateTime(now.year, now.month - 1, 1);
+    final finMoisPrecedent = DateTime(now.year, now.month, 0, 23, 59, 59);
+    
+    for (var objectif in _objectifs) {
+      final montantActuel = (objectif['montantActuel'] as num?)?.toDouble() ?? 0.0;
+      _totalEpargne += montantActuel;
+      
+      // Calculer les contributions par période à partir de l'historique
+      final historique = objectif['historique'] as List?;
+      if (historique != null) {
+        for (var contribution in historique) {
+          try {
+            final dateContribution = DateTime.parse(contribution['date']);
+            final montant = (contribution['montant'] as num?)?.toDouble() ?? 0.0;
+            
+            // Contributions du mois actuel
+            if (dateContribution.isAfter(debutMoisActuel) || 
+                dateContribution.isAtSameMomentAs(debutMoisActuel)) {
+              contributionsMoisActuel += montant;
+            }
+            // Contributions du mois précédent
+            else if (dateContribution.isAfter(debutMoisPrecedent) && 
+                     dateContribution.isBefore(finMoisPrecedent)) {
+              contributionsMoisPrecedent += montant;
+            }
+          } catch (e) {
+            // Ignorer les dates invalides
+          }
+        }
+      }
+    }
+    
+    // Calculer la variation en pourcentage
+    if (contributionsMoisPrecedent > 0) {
+      _variation = ((contributionsMoisActuel - contributionsMoisPrecedent) / contributionsMoisPrecedent) * 100;
+    } else if (contributionsMoisActuel > 0) {
+      _variation = 100.0; // 100% d'augmentation si aucune contribution le mois précédent
+    } else {
+      _variation = 0.0;
+    }
+  }
+
+  IconData _getIconFromCategory(String? category) {
+    switch (category?.toLowerCase()) {
+      case 'voiture':
+      case 'vehicule':
+        return Icons.directions_car;
+      case 'vacances':
+      case 'voyage':
+        return Icons.beach_access;
+      case 'urgence':
+      case 'sécurité':
+        return Icons.security;
+      case 'maison':
+      case 'logement':
+        return Icons.home;
+      case 'education':
+      case 'etudes':
+        return Icons.school;
+      case 'mariage':
+        return Icons.favorite;
+      case 'retraite':
+        return Icons.elderly;
+      case 'electronique':
+        return Icons.devices;
+      default:
+        return Icons.savings;
+    }
+  }
+
+  Color _getColorFromCategory(String? category) {
+    switch (category?.toLowerCase()) {
+      case 'voiture':
+      case 'vehicule':
+        return Colors.blue;
+      case 'vacances':
+      case 'voyage':
+        return Colors.teal;
+      case 'urgence':
+      case 'sécurité':
+        return const Color(0xFF0d59f2);
+      case 'maison':
+      case 'logement':
+        return Colors.orange;
+      case 'education':
+      case 'etudes':
+        return Colors.purple;
+      case 'mariage':
+        return Colors.pink;
+      case 'retraite':
+        return Colors.green;
+      case 'electronique':
+        return Colors.indigo;
+      default:
+        return const Color(0xFF0d59f2);
+    }
+  }
+
+  String _calculateDaysLeft(String? dateEcheance) {
+    if (dateEcheance == null) return 'Pas de limite';
+    try {
+      final deadline = DateTime.parse(dateEcheance);
+      final now = DateTime.now();
+      final diff = deadline.difference(now).inDays;
+      
+      if (diff < 0) return 'Échéance dépassée';
+      if (diff == 0) return 'Aujourd\'hui';
+      if (diff == 1) return '1 jour restant';
+      if (diff < 30) return '$diff jours restants';
+      if (diff < 60) return '${(diff / 30).round()} mois restant';
+      return '${(diff / 30).round()} mois restants';
+    } catch (e) {
+      return 'Date invalide';
+    }
+  }
+
+  void _naviguerVers(int index) {
+    if (index == 2) return; // Déjà sur la page objectifs
+    
+    String routeName;
+    switch (index) {
+      case 0:
+        routeName = '/dashboard';
+        break;
+      case 1:
+        routeName = '/transactions';
+        break;
+      case 3:
+        routeName = '/notifications';
+        break;
+      case 4:
+        routeName = '/stats';
+        break;
+      case 5:
+        routeName = '/profile';
+        break;
+      default:
+        return;
+    }
+    
+    Navigator.of(context).pushReplacementNamed(
+      routeName,
+    );
+  }
+
+  Future<void> _ajouterContribution(String objectifId, String nom) async {
+    final controller = TextEditingController();
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF182234),
+        title: Text(
+          'Ajouter à: $nom',
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            labelText: 'Montant',
+            labelStyle: const TextStyle(color: Colors.white70),
+            suffixText: CurrencyHelper.getSymbol(devise),
+            suffixStyle: const TextStyle(color: Color(0xFF0d59f2)),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.white24),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Color(0xFF0d59f2)),
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler', style: TextStyle(color: Colors.white70)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0d59f2),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () async {
+              final montant = double.tryParse(controller.text);
+              if (montant != null && montant > 0) {
+                Navigator.pop(context);
+                try {
+                  await _apiService.ajouterContributionObjectif(
+                    objectifId,
+                    montant,
+                    'Contribution manuelle',
+                  );
+                  _chargerObjectifs();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Contribution ajoutée avec succès'),
+                        backgroundColor: Color(0xFF10b981),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Erreur: $e'),
+                        backgroundColor: const Color(0xFFF43F5E),
+                      ),
+                    );
+                  }
+                }
+              }
+            },
+            child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final authProvider = Provider.of<AuthProvider>(context);
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+    
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF101622) : const Color(0xFFF5F6F8),
       body: SafeArea(
@@ -80,14 +357,34 @@ class SavingsGoalsPage extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: const [
-                              Text('24 500,00', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 32)),
-                              SizedBox(width: 8),
-                              Text('€', style: TextStyle(color: Colors.white70, fontSize: 20)),
-                            ],
-                          ),
+                          _chargement
+                            ? const SizedBox(
+                                height: 40,
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    CurrencyHelper.formatAmount(_totalEpargne, devise).replaceAll(CurrencyHelper.getSymbol(devise), ''),
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 32),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    CurrencyHelper.getSymbol(devise),
+                                    style: const TextStyle(color: Colors.white70, fontSize: 20),
+                                  ),
+                                ],
+                              ),
                           const SizedBox(height: 12),
                           Container(
                             decoration: BoxDecoration(
@@ -98,10 +395,13 @@ class SavingsGoalsPage extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(Icons.trending_up, color: Color(0xFF2dd4bf), size: 16),
-                                SizedBox(width: 6),
-                                Text('+12% ce mois-ci', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                              children: [
+                                const Icon(Icons.trending_up, color: Color(0xFF2dd4bf), size: 16),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _variation >= 0 ? '+${_variation.toStringAsFixed(1)}% ce mois-ci' : '${_variation.toStringAsFixed(1)}% ce mois-ci',
+                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
                               ],
                             ),
                           ),
@@ -133,37 +433,66 @@ class SavingsGoalsPage extends StatelessWidget {
                   // Goals List
                   Padding(
                     padding: const EdgeInsets.only(bottom: 24),
-                    child: Column(
-                      children: [
-                        _goalCard(context,
-                          image: 'car',
-                          title: 'Nouvelle Voiture',
-                          progress: 0.65,
-                          amount: '13 000 € / 20 000 €',
-                          daysLeft: '45 jours restants',
-                          icon: Icons.directions_car,
-                          color: Colors.blue,
-                        ),
-                        _goalCard(context,
-                          image: 'beach',
-                          title: "Vacances d'Été",
-                          progress: 0.30,
-                          amount: '1 500 € / 5 000 €',
-                          daysLeft: '120 jours restants',
-                          icon: Icons.beach_access,
-                          color: Colors.teal,
-                        ),
-                        _goalCard(context,
-                          image: 'coins',
-                          title: "Fonds d'Urgence",
-                          progress: 0.90,
-                          amount: '9 000 € / 10 000 €',
-                          daysLeft: 'Presque fini !',
-                          icon: Icons.security,
-                          color: Colors.blue,
-                        ),
-                      ],
-                    ),
+                    child: _chargement
+                        ? const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(32.0),
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0d59f2)),
+                              ),
+                            ),
+                          )
+                        : _objectifs.isEmpty
+                            ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(32.0),
+                                  child: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.savings_outlined,
+                                        size: 64,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        'Aucun objectif d\'épargne',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Créez votre premier objectif',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey.shade500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : Column(
+                                children: _objectifs.take(3).map((objectif) {
+                                  final montantCible = (objectif['montantCible'] as num).toDouble();
+                                  final montantActuel = (objectif['montantActuel'] as num?)?.toDouble() ?? 0.0;
+                                  final progress = montantCible > 0 ? montantActuel / montantCible : 0.0;
+
+                                  return _goalCard(
+                                    context,
+                                    objectifId: objectif['_id'],
+                                    title: objectif['nom'] ?? 'Sans nom',
+                                    progress: progress,
+                                    montantActuel: montantActuel,
+                                    montantCible: montantCible,
+                                    devise: devise,
+                                    daysLeft: _calculateDaysLeft(objectif['dateEcheance']),
+                                    icon: _getIconFromCategory(objectif['categorie']),
+                                    color: _getColorFromCategory(objectif['categorie']),
+                                  );
+                                }).toList(),
+                              ),
                   ),
                 ],
               ),
@@ -193,21 +522,7 @@ class SavingsGoalsPage extends StatelessWidget {
               bottom: 0,
               child: DashboardNavBar(
                 selectedIndex: 2, // 2 pour la page objectifs
-                onItemTapped: (index) {
-                  if (index == 0) {
-                    Navigator.pushReplacementNamed(context, '/dashboard');
-                  } else if (index == 1) {
-                    Navigator.pushReplacementNamed(context, '/transactions');
-                  } else if (index == 2) {
-                    // Déjà sur la page objectifs
-                  } else if (index == 3) {
-                    Navigator.pushReplacementNamed(context, '/notifications');
-                  } else if (index == 4) {
-                    Navigator.pushReplacementNamed(context, '/stats');
-                  } else if (index == 5) {
-                    Navigator.pushReplacementNamed(context, '/profile');
-                  }
-                },
+                onItemTapped: _naviguerVers,
               ),
             ),
           ],
@@ -217,10 +532,12 @@ class SavingsGoalsPage extends StatelessWidget {
   }
 
   Widget _goalCard(BuildContext context, {
-    required String image,
+    required String objectifId,
     required String title,
     required double progress,
-    required String amount,
+    required double montantActuel,
+    required double montantCible,
+    required String devise,
     required String daysLeft,
     required IconData icon,
     required Color color,
@@ -261,7 +578,10 @@ class SavingsGoalsPage extends StatelessWidget {
                 children: [
                   Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white)),
                   const SizedBox(height: 2),
-                  Text(amount, style: TextStyle(color: isDark ? const Color(0xFF90a4cb) : Colors.grey[700], fontSize: 13, fontWeight: FontWeight.w500)),
+                  Text(
+                    '${CurrencyHelper.formatAmount(montantActuel, devise)} / ${CurrencyHelper.formatAmount(montantCible, devise)}',
+                    style: TextStyle(color: isDark ? const Color(0xFF90a4cb) : Colors.grey[700], fontSize: 13, fontWeight: FontWeight.w500),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -301,8 +621,11 @@ class SavingsGoalsPage extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
                       elevation: 0,
                     ),
-                    onPressed: () {},
-                    child: const Text('Ajouter', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                    onPressed: progress >= 1.0 ? null : () => _ajouterContribution(objectifId, title),
+                    child: Text(
+                      progress >= 1.0 ? 'Atteint' : 'Ajouter',
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
                   ),
                 ),
               ],

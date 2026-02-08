@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import 'select_income_category_page.dart';
+import '../../providers/transaction_provider.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../utils/currency_helper.dart';
+import '../../utils/localization_helper.dart';
 
 class AddIncomePage extends StatefulWidget {
   const AddIncomePage({Key? key}) : super(key: key);
@@ -9,11 +16,29 @@ class AddIncomePage extends StatefulWidget {
 }
 
 class _AddIncomePageState extends State<AddIncomePage> {
-  String amount = "0.00";
+  final TextEditingController _montantController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
   String selectedCategory = "Salaire";
+  String? selectedCategoryId;
   bool isRecurring = true;
   DateTime selectedDate = DateTime.now();
   String note = "";
+
+  @override
+  void initState() {
+    super.initState();
+    // Charger les catégories
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<TransactionProvider>(context, listen: false).chargerCategories();
+    });
+  }
+
+  @override
+  void dispose() {
+    _montantController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
 
   final List<Map<String, dynamic>> categories = [
     {'name': 'Salaire', 'icon': Icons.work, 'color': const Color(0xFF00e676)},
@@ -45,31 +70,41 @@ class _AddIncomePageState extends State<AddIncomePage> {
                     icon: const Icon(Icons.close, color: Colors.white, size: 28),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const Text(
-                    'Ajouter un Revenu',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: Colors.white,
-                    ),
+                  Consumer<AuthProvider>(
+                    builder: (context, authProvider, _) {
+                      final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                      return Text(
+                        LocalizationHelper.t('ajouter_revenu', langue),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Colors.white,
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(width: 48),
                 ],
               ),
             ),
-            // Amount Display
+            // Amount Input
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               child: Column(
                 children: [
-                  const Text(
-                    'MONTANT',
-                    style: TextStyle(
-                      color: Color(0xFF90a4cb),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
+                  Consumer<AuthProvider>(
+                    builder: (context, authProvider, _) {
+                      final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                      return Text(
+                        LocalizationHelper.t('montant', langue).toUpperCase(),
+                        style: const TextStyle(
+                          color: Color(0xFF90a4cb),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.2,
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -77,22 +112,44 @@ class _AddIncomePageState extends State<AddIncomePage> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text(
-                        amount,
-                        style: const TextStyle(
-                          fontSize: 56,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                      Flexible(
+                        child: IntrinsicWidth(
+                          child: TextField(
+                            controller: _montantController,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textAlign: TextAlign.center,
+                            autofocus: true,
+                            style: const TextStyle(
+                              fontSize: 56,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: '0.00',
+                              hintStyle: TextStyle(
+                                fontSize: 56,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        '€',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF00e676),
-                        ),
+                      Consumer<AuthProvider>(
+                        builder: (context, authProvider, _) {
+                          final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+                          return Text(
+                            CurrencyHelper.getSymbol(devise),
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF00e676),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -365,27 +422,99 @@ class _AddIncomePageState extends State<AddIncomePage> {
             // Confirm Button
             Padding(
               padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00e676),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  elevation: 8,
-                  shadowColor: const Color(0xFF00e676).withOpacity(0.3),
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: () {
-                  // TODO: Sauvegarder le revenu
-                  Navigator.of(context).pop();
+              child: Consumer<TransactionProvider>(
+                builder: (context, transactionProvider, child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF00e676),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      elevation: 8,
+                      shadowColor: const Color(0xFF00e676).withOpacity(0.3),
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    onPressed: transactionProvider.chargement ? null : () async {
+                      final montant = double.tryParse(_montantController.text.replaceAll(',', '.'));
+                      
+                      if (montant == null || montant <= 0) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Veuillez entrer un montant valide'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+
+                      // Trouver l'ID de la catégorie sélectionnée
+                      String? categorieId;
+                      if (transactionProvider.categories.isNotEmpty) {
+                        final categorie = transactionProvider.categories.firstWhere(
+                          (cat) => cat['nom']?.toLowerCase() == selectedCategory.toLowerCase() ||
+                                   cat['nom']?.toLowerCase().contains(selectedCategory.toLowerCase()) == true,
+                          orElse: () => transactionProvider.categories.first,
+                        );
+                        categorieId = categorie['_id'];
+                      }
+
+                      if (categorieId == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Catégorie non trouvée'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+
+                      final succes = await transactionProvider.creerTransaction(
+                        type: 'revenu',
+                        montant: montant,
+                        categorieId: categorieId,
+                        description: note.isEmpty ? selectedCategory : note,
+                        date: selectedDate,
+                        recurrente: isRecurring,
+                      );
+
+                      if (succes && context.mounted) {
+                        // Rafraîchir le dashboard
+                        context.read<DashboardProvider>().rafraichir();
+                        
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Revenu ajouté avec succès'),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                        Navigator.of(context).pop(true); // Retourner true pour indiquer le succès
+                      } else if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(transactionProvider.erreur ?? 'Erreur lors de l\'ajout'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    child: transactionProvider.chargement
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
+                            'Confirmer',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                  );
                 },
-                child: const Text(
-                  'Confirmer',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: Colors.white,
-                  ),
-                ),
               ),
             ),
           ],

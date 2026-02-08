@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../themes/couleurs.dart';
 import '../../widgets/bouton_principal.dart';
-import 'onboarding_etape_2.dart';
 
 class OnboardingEtape1 extends StatelessWidget {
   final VoidCallback? onSuivant;

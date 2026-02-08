@@ -1,359 +1,343 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'add_asset_page.dart';
 import 'all_accounts_page.dart';
+import 'package:gestion_financier_mobile/providers/carte_provider.dart';
 
-class CardsPage extends StatelessWidget {
+class CardsPage extends StatefulWidget {
   const CardsPage({Key? key}) : super(key: key);
+
+  @override
+  State<CardsPage> createState() => _CardsPageState();
+}
+
+class _CardsPageState extends State<CardsPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Charger les cartes au démarrage
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CarteProvider>().chargerCartes();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF101622),
       body: SafeArea(
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              child: Column(
-                children: [
-                  // Header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1e293b),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFF334155),
-                              width: 1,
-                            ),
-                          ),
-                          child: IconButton(
-                            icon: const Icon(
-                              Icons.arrow_back,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            padding: EdgeInsets.zero,
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'BONJOUR, MARC',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
-                                  color: Color(0xFF64748b),
-                                  letterSpacing: 1.5,
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'Mes Cartes',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1e293b).withOpacity(0.5),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Icon(
-                            Icons.notifications_outlined,
-                            color: Color(0xFF94a3b8),
-                            size: 24,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Cards Carousel
-                  SizedBox(
-                    height: 220,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        _CardWidget(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF2563eb), Color(0xFF0d59f2), Color(0xFF1e40af)],
-                          ),
-                          balance: '€4,250.00',
-                          cardNumber: '•••• 4582',
-                          expiry: '09/27',
-                          cardType: 'VISA',
-                        ),
-                        const SizedBox(width: 16),
-                        const _CardWidget(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF7c3aed), Color(0xFF4f46e5), Color(0xFF0f172a)],
-                          ),
-                          balance: '€1,120.50',
-                          cardNumber: '•••• 9012',
-                          expiry: '12/25',
-                          cardType: 'MC',
-                          isMastercard: true,
-                        ),
-                        const SizedBox(width: 16),
-                        const _CardWidget(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF059669), Color(0xFF0d9488), Color(0xFF065f46)],
-                          ),
-                          balance: '€850.00',
-                          cardNumber: '•••• 3345',
-                          expiry: '04/26',
-                          cardType: 'VISA',
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Quick Actions
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        const _QuickActionButton(icon: Icons.ac_unit, label: 'Geler'),
-                        const _QuickActionButton(icon: Icons.password, label: 'Code PIN'),
-                        const _QuickActionButton(icon: Icons.tune, label: 'Limites'),
-                        const _QuickActionButton(icon: Icons.analytics, label: 'Infos'),
-                      ],
-                    ),
-                  ),
-
-                  // Linked Accounts
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Consumer<CarteProvider>(
+          builder: (context, carteProvider, child) {
+            return Stack(
+              children: [
+                SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                        child: Row(
                           children: [
-                            const Text(
-                              'Comptes liés',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1e293b),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: const Color(0xFF334155),
+                                  width: 1,
+                                ),
+                              ),
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_back,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                },
                               ),
                             ),
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  PageRouteBuilder(
-                                    pageBuilder: (context, animation, secondaryAnimation) =>
-                                        const AllAccountsPage(),
-                                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                      const begin = Offset(1.0, 0.0);
-                                      const end = Offset.zero;
-                                      const curve = Curves.easeInOut;
-                                      var tween = Tween(begin: begin, end: end).chain(
-                                        CurveTween(curve: curve),
-                                      );
-                                      return SlideTransition(
-                                        position: animation.drive(tween),
-                                        child: child,
-                                      );
-                                    },
-                                  ),
-                                );
-                              },
-                              child: const Text(
-                                'Voir tout',
-                                style: TextStyle(
-                                  color: Color(0xFF0d59f2),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            const SizedBox(width: 16),
+                            const Text(
+                              'Mes cartes',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        const _AccountCardWidget(
-                          icon: Icons.account_balance,
-                          iconColor: Color(0xFF0d59f2),
-                          title: 'Compte Courant',
-                          subtitle: 'Compte principal • 7482',
-                          amount: '€12,450.00',
-                          change: '+2.4% ce mois',
-                        ),
-                        const SizedBox(height: 12),
-                        const _AccountCardWidget(
-                          icon: Icons.savings,
-                          iconColor: Color(0xFFa855f7),
-                          title: 'Épargne Plaisir',
-                          subtitle: null,
-                          amount: '€8,300.00',
-                          change: null,
-                          progress: 0.85,
-                        ),
-                        const SizedBox(height: 12),
-                        const _AccountCardWidget(
-                          icon: Icons.payments,
-                          iconColor: Color(0xFF10b981),
-                          title: 'Espèces',
-                          subtitle: 'Saisie manuelle',
-                          amount: '€450.00',
-                          change: null,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Instant Loan Banner
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF0d59f2), Color(0xFF2563eb)],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              shape: BoxShape.circle,
+
+                      // Cards Carousel
+                      if (carteProvider.cartes.isNotEmpty)
+                        _buildCardsCarousel(carteProvider.cartes)
+                      else
+                        const Padding(
+                          padding: EdgeInsets.all(32),
+                          child: Text(
+                            'Aucune carte trouvée. Ajoutez votre première carte.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 16,
                             ),
-                            child: const Icon(
-                              Icons.bolt,
-                              color: Colors.white,
-                              size: 24,
-                            ),
+                            textAlign: TextAlign.center,
                           ),
-                          const SizedBox(width: 16),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+
+                      const SizedBox(height: 32),
+
+                      // Quick Actions
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Actions rapides',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                Text(
-                                  'Prêt instantané éligible',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                _QuickActionButton(
+                                  icon: Icons.add_card,
+                                  label: 'Ajouter\nune carte',
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      PageRouteBuilder(
+                                        opaque: false,
+                                        barrierColor: Colors.black.withOpacity(0.5),
+                                        pageBuilder: (context, animation, secondaryAnimation) {
+                                          return FadeTransition(
+                                            opacity: animation,
+                                            child: const AddAssetPage(),
+                                          );
+                                        },
+                                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                          return SlideTransition(
+                                            position: Tween<Offset>(
+                                              begin: const Offset(0, 1),
+                                              end: Offset.zero,
+                                            ).animate(CurvedAnimation(
+                                              parent: animation,
+                                              curve: Curves.easeOutCubic,
+                                            )),
+                                            child: child,
+                                          );
+                                        },
+                                        transitionDuration: const Duration(milliseconds: 400),
+                                      ),
+                                    ).then((_) {
+                                      // Rafraîchir les cartes après ajout
+                                      context.read<CarteProvider>().chargerCartes();
+                                    });
+                                  },
                                 ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Débloquez jusqu\'à 5 000€ en un clic.',
-                                  style: TextStyle(
-                                    color: Color(0xFFe0e7ff),
-                                    fontSize: 12,
-                                  ),
+                                _QuickActionButton(
+                                  icon: Icons.account_balance_wallet,
+                                  label: 'Tous les\ncomptes',
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => const AllAccountsPage(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                _QuickActionButton(
+                                  icon: Icons.bar_chart,
+                                  label: 'Statistiques',
+                                  onTap: () {
+                                    // TODO: Navigate to statistics page
+                                  },
+                                ),
+                                _QuickActionButton(
+                                  icon: Icons.settings,
+                                  label: 'Paramètres',
+                                  onTap: () {
+                                    // TODO: Navigate to settings page
+                                  },
                                 ),
                               ],
                             ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right,
-                            color: Colors.white,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 100),
-                ],
-              ),
-            ),
 
-            // Floating Action Button
-            Positioned(
-              bottom: 96,
-              right: 24,
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0d59f2),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0d59f2).withOpacity(0.4),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.add,
-                    color: Colors.white,
-                    size: 32,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      PageRouteBuilder(
-                        opaque: false,
-                        barrierColor: Colors.black.withOpacity(0.5),
-                        pageBuilder: (context, animation, secondaryAnimation) {
-                          return FadeTransition(
-                            opacity: animation,
-                            child: const AddAssetPage(),
-                          );
-                        },
-                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                          return SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0, 1),
-                              end: Offset.zero,
-                            ).animate(CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOutCubic,
-                            )),
-                            child: child,
-                          );
-                        },
-                        transitionDuration: const Duration(milliseconds: 400),
+                      const SizedBox(height: 32),
+
+                      // Recent Transactions or Account Cards
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Comptes récents',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            if (carteProvider.cartes.isNotEmpty)
+                              ...carteProvider.cartes.take(3).map((carte) {
+                                final Map<String, dynamic> m = carte as Map<String, dynamic>;
+                                final String title = (m['nom'] as String?) ?? 'Carte';
+                                final String rawNumber = (m['numero'] as String?) ?? '';
+                                final String subtitle = (rawNumber.isNotEmpty
+                                  ? rawNumber.replaceAllMapped(RegExp(r'.{4}'), (match) => '${match.group(0)} ').trim()
+                                  : '**** **** **** ****');
+                                final String amount = '${((m['solde'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)} €';
+
+                                return _AccountCardWidget(
+                                  icon: Icons.credit_card,
+                                  iconColor: const Color(0xFF0d59f2),
+                                  title: title,
+                                  subtitle: subtitle,
+                                  rawNumber: rawNumber,
+                                  amount: amount,
+                                  change: null,
+                                  progress: null,
+                                );
+                              })
+                            else
+                              const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(32),
+                                  child: Text(
+                                    'Aucun compte trouvé',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    );
-                  },
+
+                      const SizedBox(height: 100),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+
+                // Floating Action Button
+                Positioned(
+                  bottom: 96,
+                  right: 24,
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0d59f2),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0d59f2).withOpacity(0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          PageRouteBuilder(
+                            opaque: false,
+                            barrierColor: Colors.black.withOpacity(0.5),
+                            pageBuilder: (context, animation, secondaryAnimation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: const AddAssetPage(),
+                              );
+                            },
+                            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                              return SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 1),
+                                  end: Offset.zero,
+                                ).animate(CurvedAnimation(
+                                  parent: animation,
+                                  curve: Curves.easeOutCubic,
+                                )),
+                                child: child,
+                              );
+                            },
+                            transitionDuration: const Duration(milliseconds: 400),
+                          ),
+                        ).then((_) {
+                          // Rafraîchir les cartes après ajout
+                          context.read<CarteProvider>().chargerCartes();
+                        });
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
+      ),
+    );
+  }
+
+  Widget _buildCardsCarousel(List<dynamic> cartes) {
+    return SizedBox(
+      height: 220,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: cartes.length,
+        itemBuilder: (context, index) {
+          final carte = cartes[index];
+          final Map<String, dynamic> m = carte as Map<String, dynamic>;
+          return Container(
+            width: 320,
+            margin: const EdgeInsets.only(right: 16),
+              child: _CardWidget(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              balance: '${((m['solde'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)} €',
+              cardNumber: (m['numero'] as String?) ?? '**** **** **** ****',
+              holderName: (m['nom'] as String?) ?? 'Titulaire',
+              expiry: (m['dateExpiration'] as String?) ?? (m['expiration'] as String?) ?? 'MM/YY',
+              cardType: (m['type'] as String?) ?? 'Carte',
+              isMastercard: ((m['type'] as String?)?.toLowerCase() ?? '') == 'mastercard',
+            ),
+          );
+        },
       ),
     );
   }
 }
 
 // Widget pour les cartes bancaires
-class _CardWidget extends StatelessWidget {
+class _CardWidget extends StatefulWidget {
   final Gradient gradient;
   final String balance;
   final String cardNumber;
+  final String holderName;
   final String expiry;
   final String cardType;
   final bool isMastercard;
@@ -362,127 +346,179 @@ class _CardWidget extends StatelessWidget {
     required this.gradient,
     required this.balance,
     required this.cardNumber,
+    required this.holderName,
     required this.expiry,
     required this.cardType,
     this.isMastercard = false,
   });
 
   @override
+  State<_CardWidget> createState() => _CardWidgetState();
+}
+
+class _CardWidgetState extends State<_CardWidget> {
+  bool _masked = true;
+
+  String _formattedNumber(String num) {
+    final cleaned = num.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.length <= 4) return cleaned;
+    final groups = <String>[];
+    for (var i = 0; i < cleaned.length; i += 4) {
+      groups.add(cleaned.substring(i, (i + 4).clamp(0, cleaned.length)));
+    }
+    return groups.join(' ');
+  }
+
+  String _maskedNumber(String num) {
+    final cleaned = num.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.length <= 4) return '****';
+    final last4 = cleaned.substring(cleaned.length - 4);
+    final maskedGroups = List.filled((cleaned.length - 4) ~/ 4 + ((cleaned.length - 4) % 4 == 0 ? 0 : 1), '****', growable: true);
+    maskedGroups.add(last4);
+    return maskedGroups.join(' ');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final displayNumber = _masked ? _maskedNumber(widget.cardNumber) : _formattedNumber(widget.cardNumber);
+
     return Container(
       width: 320,
       height: 200,
-      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(16),
+        gradient: widget.gradient,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.3),
-            blurRadius: 25,
-            offset: const Offset(0, 10),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Icon(
-                Icons.contactless,
-                color: Color(0xFFe0e7ff),
-                size: 30,
-              ),
-              if (isMastercard)
+          // Card Content
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top row: card type + eye button
                 Row(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFef4444).withOpacity(0.8),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    Transform.translate(
-                      offset: const Offset(-12, 0),
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFfbbf24).withOpacity(0.8),
-                          shape: BoxShape.circle,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.cardType,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.holderName,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        if (widget.isMastercard)
+                          Container(
+                            width: 36,
+                            height: 20,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.all(Radius.circular(4)),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(width: 10, height: 10, decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)),
+                                const SizedBox(width: 4),
+                                Container(width: 10, height: 10, decoration: const BoxDecoration(color: Colors.orange, shape: BoxShape.circle)),
+                              ],
+                            ),
+                          ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          onPressed: () => setState(() => _masked = !_masked),
+                          icon: Icon(_masked ? Icons.visibility_off : Icons.visibility, color: Colors.white),
+                        ),
+                      ],
                     ),
                   ],
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(6),
+                ),
+                const Spacer(),
+                // Card Number
+                Text(
+                  displayNumber,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 2,
                   ),
-                  child: Text(
-                    cardType,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      fontStyle: FontStyle.italic,
+                ),
+                const SizedBox(height: 12),
+                // Expiry and Balance
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'EXP',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          widget.expiry,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text(
+                          'SOLDE',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          widget.balance,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'SOLDE ACTUEL',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                balance,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                cardNumber,
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.9),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 2,
-                ),
-              ),
-              Text(
-                'EXP $expiry',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
-                  fontSize: 10,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -494,50 +530,60 @@ class _CardWidget extends StatelessWidget {
 class _QuickActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
+  final VoidCallback onTap;
 
   const _QuickActionButton({
     required this.icon,
     required this.label,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1e293b),
-            borderRadius: BorderRadius.circular(12),
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1e293b),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: const Color(0xFF334155),
+                width: 1,
+              ),
+            ),
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 28,
+            ),
           ),
-          child: Icon(
-            icon,
-            color: const Color(0xFF0d59f2),
-            size: 24,
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Color(0xFF64748b),
-            fontSize: 10,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-// Widget pour les cartes de comptes
-class _AccountCardWidget extends StatelessWidget {
+// Widget pour les cartes de compte
+class _AccountCardWidget extends StatefulWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String? subtitle;
+  final String subtitle;
+  final String rawNumber;
   final String amount;
   final String? change;
   final double? progress;
@@ -546,21 +592,55 @@ class _AccountCardWidget extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.title,
-    this.subtitle,
+    required this.subtitle,
+    required this.rawNumber,
     required this.amount,
     this.change,
     this.progress,
   });
 
   @override
+  State<_AccountCardWidget> createState() => _AccountCardWidgetState();
+}
+
+class _AccountCardWidgetState extends State<_AccountCardWidget> {
+  bool _masked = true;
+
+  String _formattedNumber(String num) {
+    final cleaned = num.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.isEmpty) return widget.subtitle;
+    final groups = <String>[];
+    for (var i = 0; i < cleaned.length; i += 4) {
+      groups.add(cleaned.substring(i, (i + 4).clamp(0, cleaned.length)));
+    }
+    return groups.join(' ');
+  }
+
+  String _maskedNumber(String num) {
+    final cleaned = num.replaceAll(RegExp(r'\s+'), '');
+    if (cleaned.isEmpty) return widget.subtitle;
+    if (cleaned.length <= 4) return '****';
+    final last4 = cleaned.substring(cleaned.length - 4);
+    final maskedCount = ((cleaned.length - 4) / 4).ceil();
+    final parts = List.filled(maskedCount, '****', growable: true);
+    parts.add(last4);
+    return parts.join(' ');
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final display = widget.rawNumber.isNotEmpty
+        ? (_masked ? _maskedNumber(widget.rawNumber) : _formattedNumber(widget.rawNumber))
+        : widget.subtitle;
+
     return Container(
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1e293b).withOpacity(0.5),
+        color: const Color(0xFF1e293b),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF334155).withOpacity(0.5),
+          color: const Color(0xFF334155),
           width: 1,
         ),
       ),
@@ -570,12 +650,12 @@ class _AccountCardWidget extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
+              color: widget.iconColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              icon,
-              color: iconColor,
+              widget.icon,
+              color: widget.iconColor,
               size: 24,
             ),
           ),
@@ -584,78 +664,45 @@ class _AccountCardWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (progress != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFa855f7).withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${(progress! * 100).toInt()}%',
-                          style: const TextStyle(
-                            color: Color(0xFFa855f7),
-                            fontSize: 8,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                Text(
+                  widget.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle!,
-                    style: const TextStyle(
-                      color: Color(0xFF64748b),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  display,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
                   ),
-                ],
-                if (progress != null) ...[
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      backgroundColor: const Color(0xFF334155),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFa855f7)),
-                      minHeight: 6,
-                    ),
-                  ),
-                ],
+                ),
               ],
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: () => setState(() => _masked = !_masked),
+            icon: Icon(_masked ? Icons.visibility_off : Icons.visibility, color: Colors.white70, size: 20),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                amount,
+                widget.amount,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              if (change != null) ...[
+              if (widget.change != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  change!,
+                  widget.change!,
                   style: const TextStyle(
                     color: Color(0xFF10b981),
                     fontSize: 10,

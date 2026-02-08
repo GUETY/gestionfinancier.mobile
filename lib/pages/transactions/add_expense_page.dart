@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/transaction_provider.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../utils/currency_helper.dart';
+import '../../utils/localization_helper.dart';
 import 'select_category_page.dart';
 
 class AddExpensePage extends StatefulWidget {
@@ -9,11 +15,40 @@ class AddExpensePage extends StatefulWidget {
 }
 
 class _AddExpensePageState extends State<AddExpensePage> {
-  String amount = "42.50";
+  final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _noteController = TextEditingController();
+  String? selectedCategoryId;
   String selectedCategory = "Nourriture";
   bool isRecurring = true;
   DateTime selectedDate = DateTime.now();
-  String note = "";
+  List<dynamic> apiCategories = [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _chargerCategories();
+    });
+  }
+
+  Future<void> _chargerCategories() async {
+    final transactionProvider = context.read<TransactionProvider>();
+    await transactionProvider.chargerCategories();
+    setState(() {
+      apiCategories = transactionProvider.categories;
+      if (apiCategories.isNotEmpty) {
+        selectedCategoryId = apiCategories[0]['_id'];
+        selectedCategory = apiCategories[0]['nom'];
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
 
   final List<Map<String, dynamic>> categories = [
     {'name': 'Nourriture', 'icon': Icons.restaurant, 'color': const Color(0xFF0d59f2)},
@@ -57,31 +92,41 @@ class _AddExpensePageState extends State<AddExpensePage> {
                     icon: const Icon(Icons.close, color: Colors.white, size: 28),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const Text(
-                    'Ajouter une Dépense',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: Colors.white,
-                    ),
+                  Consumer<AuthProvider>(
+                    builder: (context, authProvider, _) {
+                      final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                      return Text(
+                        LocalizationHelper.t('ajouter_depense', langue),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Colors.white,
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(width: 48),
                 ],
               ),
             ),
-            // Amount Display
+            // Amount Input
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               child: Column(
                 children: [
-                  const Text(
-                    'MONTANT',
-                    style: TextStyle(
-                      color: Color(0xFF90a4cb),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.2,
-                    ),
+                  Consumer<AuthProvider>(
+                    builder: (context, authProvider, _) {
+                      final langue = authProvider.utilisateur?['langue'] ?? 'fr';
+                      return Text(
+                        LocalizationHelper.t('montant', langue).toUpperCase(),
+                        style: const TextStyle(
+                          color: Color(0xFF90a4cb),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.2,
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -89,22 +134,44 @@ class _AddExpensePageState extends State<AddExpensePage> {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text(
-                        amount,
-                        style: const TextStyle(
-                          fontSize: 56,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                      Flexible(
+                        child: IntrinsicWidth(
+                          child: TextField(
+                            controller: _amountController,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            textAlign: TextAlign.center,
+                            autofocus: true,
+                            style: const TextStyle(
+                              fontSize: 56,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              hintText: '0.00',
+                              hintStyle: TextStyle(
+                                fontSize: 56,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        '€',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF0d59f2),
-                        ),
+                      Consumer<AuthProvider>(
+                        builder: (context, authProvider, _) {
+                          final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+                          return Text(
+                            CurrencyHelper.getSymbol(devise),
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF0d59f2),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -181,7 +248,15 @@ class _AddExpensePageState extends State<AddExpensePage> {
                         final isSelected = selectedCategory == category['name'];
                         return GestureDetector(
                           onTap: () {
-                            setState(() => selectedCategory = category['name']);
+                            setState(() {
+                              selectedCategory = category['name'];
+                              // Trouver la catégorie API correspondante
+                              final apiCategory = apiCategories.firstWhere(
+                                (cat) => cat['nom']?.toString().toLowerCase().contains(category['name'].toString().toLowerCase()) ?? false,
+                                orElse: () => apiCategories.isNotEmpty ? apiCategories[0] : {},
+                              );
+                              selectedCategoryId = apiCategory['_id'];
+                            });
                           },
                           child: Container(
                             decoration: BoxDecoration(
@@ -313,7 +388,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: TextField(
-                              onChanged: (value) => setState(() => note = value),
+                              controller: _noteController,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w500,
@@ -377,27 +452,87 @@ class _AddExpensePageState extends State<AddExpensePage> {
             // Confirm Button
             Padding(
               padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0d59f2),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  elevation: 8,
-                  shadowColor: const Color(0xFF0d59f2).withOpacity(0.3),
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: () {
-                  // TODO: Sauvegarder la dépense
-                  Navigator.of(context).pop();
+              child: Consumer<TransactionProvider>(
+                builder: (context, transactionProvider, child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0d59f2),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      elevation: 8,
+                      shadowColor: const Color(0xFF0d59f2).withOpacity(0.3),
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                    onPressed: transactionProvider.chargement ? null : () async {
+                      if (selectedCategoryId == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Veuillez sélectionner une catégorie'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+
+                      final montant = double.tryParse(_amountController.text);
+                      if (montant == null || montant <= 0) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Veuillez entrer un montant valide'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+
+                      final succes = await transactionProvider.creerTransaction(
+                        type: 'depense',
+                        montant: montant,
+                        categorieId: selectedCategoryId!,
+                        description: _noteController.text.isEmpty ? 'Dépense' : _noteController.text,
+                        date: selectedDate,
+                        recurrente: isRecurring,
+                      );
+
+                      if (succes && context.mounted) {
+                        // Rafraîchir le dashboard
+                        context.read<DashboardProvider>().rafraichir();
+                        
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Dépense ajoutée avec succès'),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                        Navigator.of(context).pop(true); // Retourner true pour indiquer le succès
+                      } else if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(transactionProvider.erreur ?? 'Erreur lors de l\'ajout'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    child: transactionProvider.chargement
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text(
+                            'Confirmer',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                  );
                 },
-                child: const Text(
-                  'Confirmer',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: Colors.white,
-                  ),
-                ),
               ),
             ),
           ],

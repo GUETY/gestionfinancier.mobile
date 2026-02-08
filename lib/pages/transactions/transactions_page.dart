@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../dashboard/dashboard_page.dart';
 import '../notifications/notifications_page.dart';
 import '../goals/savings_goals_page.dart';
 import 'add_expense_page.dart';
 import 'add_income_page.dart';
+import '../../providers/transaction_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../utils/currency_helper.dart';
+import '../../utils/localization_helper.dart';
 
 
 class TransactionsPage extends StatefulWidget {
@@ -19,70 +25,6 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedCategory = 'Toutes';
-  
-  // Liste de toutes les transactions
-  final List<Map<String, dynamic>> _allTransactions = [
-    {
-      'icon': Icons.shopping_cart,
-      'iconBg': const Color(0xFFFFB300),
-      'title': 'Supermarché Casino',
-      'subtitle': '14:20 • Alimentaire',
-      'amount': '-50,00€',
-      'amountColor': Colors.white,
-      'category': 'Alimentaire',
-      'section': "AUJOURD'HUI",
-    },
-    {
-      'icon': Icons.payments,
-      'iconBg': const Color(0xFF10B981),
-      'title': 'Virement Salaire',
-      'subtitle': '09:00 • Revenus',
-      'amount': '+2 500,00€',
-      'amountColor': const Color(0xFF10B981),
-      'category': 'Revenus',
-      'section': "AUJOURD'HUI",
-    },
-    {
-      'icon': Icons.local_gas_station,
-      'iconBg': const Color(0xFF38BDF8),
-      'title': 'Total Énergie',
-      'subtitle': '18:45 • Transport',
-      'amount': '-40,00€',
-      'amountColor': Colors.white,
-      'category': 'Transport',
-      'section': 'HIER',
-    },
-    {
-      'icon': Icons.restaurant,
-      'iconBg': const Color(0xFFF43F5E),
-      'title': 'Le Petit Bistrot',
-      'subtitle': '12:30 • Loisirs',
-      'amount': '-25,00€',
-      'amountColor': Colors.white,
-      'category': 'Loisirs',
-      'section': 'HIER',
-    },
-    {
-      'icon': Icons.bolt,
-      'iconBg': const Color(0xFF6366F1),
-      'title': 'EDF France',
-      'subtitle': '02:15 • Factures',
-      'amount': '-85,00€',
-      'amountColor': const Color(0xFFF43F5E),
-      'category': 'Factures',
-      'section': '12 OCTOBRE',
-    },
-    {
-      'icon': Icons.subscriptions,
-      'iconBg': const Color(0xFF8B5CF6),
-      'title': 'Netflix Premium',
-      'subtitle': '00:01 • Services',
-      'amount': '-17,99€',
-      'amountColor': Colors.white,
-      'category': 'Services',
-      'section': '12 OCTOBRE',
-    },
-  ];
 
   @override
   void initState() {
@@ -91,6 +33,12 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();
       });
+    });
+    
+    // Charger les transactions au démarrage
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<TransactionProvider>(context, listen: false).chargerTransactions();
+      Provider.of<TransactionProvider>(context, listen: false).chargerCategories();
     });
     
     _animationController = AnimationController(
@@ -118,8 +66,86 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
     super.dispose();
   }
 
-  List<Map<String, dynamic>> get _filteredTransactions {
-    return _allTransactions.where((transaction) {
+  // Convertir les transactions API en format d'affichage
+  List<Map<String, dynamic>> _formatTransactions(List<dynamic> transactions) {
+    final authProvider = context.read<AuthProvider>();
+    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
+    
+    return transactions.map((t) {
+      final type = t['type']?.toLowerCase() ?? 'depense';
+      final montant = (t['montant'] ?? 0).toDouble();
+      final categorie = t['categorie'] ?? {};
+      final categorieNom = categorie['nom'] ?? 'Autre';
+      final date = t['date'] != null ? DateTime.parse(t['date']) : DateTime.now();
+      
+      return {
+        'id': t['_id'],
+        'icon': _getCategoryIcon(categorieNom),
+        'iconBg': _getCategoryColor(categorieNom),
+        'title': t['description'] ?? categorieNom,
+        'subtitle': '${DateFormat('HH:mm').format(date)} • $categorieNom',
+        'amount': CurrencyHelper.formatAmountWithSign(montant, devise, isExpense: type == 'depense'),
+        'amountColor': type == 'revenu' ? const Color(0xFF10B981) : Colors.white,
+        'category': categorieNom,
+        'section': _getDateSection(date),
+        'date': date,
+      };
+    }).toList();
+  }
+
+  String _getDateSection(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final transactionDate = DateTime(date.year, date.month, date.day);
+
+    if (transactionDate == today) {
+      return "AUJOURD'HUI";
+    } else if (transactionDate == yesterday) {
+      return 'HIER';
+    } else {
+      return DateFormat('d MMMM', 'fr_FR').format(date).toUpperCase();
+    }
+  }
+
+  IconData _getCategoryIcon(String category) {
+    final categoryLower = category.toLowerCase();
+    if (categoryLower.contains('alimentaire') || categoryLower.contains('supermarché')) {
+      return Icons.shopping_cart;
+    } else if (categoryLower.contains('transport') || categoryLower.contains('essence')) {
+      return Icons.local_gas_station;
+    } else if (categoryLower.contains('restaurant') || categoryLower.contains('loisir')) {
+      return Icons.restaurant;
+    } else if (categoryLower.contains('facture') || categoryLower.contains('électricité')) {
+      return Icons.bolt;
+    } else if (categoryLower.contains('service') || categoryLower.contains('abonnement')) {
+      return Icons.subscriptions;
+    } else if (categoryLower.contains('revenu') || categoryLower.contains('salaire')) {
+      return Icons.payments;
+    } else if (categoryLower.contains('santé')) {
+      return Icons.medical_services;
+    } else if (categoryLower.contains('shopping') || categoryLower.contains('vêtement')) {
+      return Icons.shopping_bag;
+    }
+    return Icons.receipt;
+  }
+
+  Color _getCategoryColor(String category) {
+    final categoryLower = category.toLowerCase();
+    if (categoryLower.contains('alimentaire')) return const Color(0xFFFFB300);
+    if (categoryLower.contains('transport')) return const Color(0xFF38BDF8);
+    if (categoryLower.contains('restaurant') || categoryLower.contains('loisir')) return const Color(0xFFF43F5E);
+    if (categoryLower.contains('facture')) return const Color(0xFF6366F1);
+    if (categoryLower.contains('service')) return const Color(0xFF8B5CF6);
+    if (categoryLower.contains('revenu')) return const Color(0xFF10B981);
+    if (categoryLower.contains('santé')) return const Color(0xFFEC4899);
+    if (categoryLower.contains('shopping')) return const Color(0xFFF59E0B);
+    return const Color(0xFF64748B);
+  }
+
+  List<Map<String, dynamic>> _getFilteredTransactions(List<dynamic> transactions) {
+    final formatted = _formatTransactions(transactions);
+    return formatted.where((transaction) {
       final matchesSearch = _searchQuery.isEmpty ||
           transaction['title'].toString().toLowerCase().contains(_searchQuery) ||
           transaction['category'].toString().toLowerCase().contains(_searchQuery);
@@ -131,9 +157,9 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
     }).toList();
   }
 
-  Map<String, List<Map<String, dynamic>>> get _groupedTransactions {
+  Map<String, List<Map<String, dynamic>>> _groupTransactions(List<Map<String, dynamic>> transactions) {
     final grouped = <String, List<Map<String, dynamic>>>{};
-    for (var transaction in _filteredTransactions) {
+    for (var transaction in transactions) {
       final section = transaction['section'] as String;
       if (!grouped.containsKey(section)) {
         grouped[section] = [];
@@ -180,7 +206,7 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
                             ),
                             padding: EdgeInsets.zero,
                             onPressed: () {
-                              Navigator.pop(context);
+                              Navigator.of(context).pushReplacementNamed('/dashboard');
                             },
                           ),
                         ),
@@ -291,51 +317,107 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
                   ),
                   const SizedBox(height: 24),
                   // Transactions list
-                  if (_filteredTransactions.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.search_off,
-                            size: 64,
-                            color: const Color(0xFF64748b).withOpacity(0.5),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Aucune transaction trouvée',
-                            style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF64748b),
+                  Consumer<TransactionProvider>(
+                    builder: (context, transactionProvider, child) {
+                      if (transactionProvider.chargement) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(32),
+                            child: CircularProgressIndicator(
+                              color: Color(0xFF0d59f2),
                             ),
                           ),
-                        ],
-                      ),
-                    )
-                  else
-                    ..._groupedTransactions.entries.map((entry) {
-                      final section = entry.key;
-                      final transactions = entry.value;
-                      return _TransactionsSection(
-                        title: section,
-                        items: transactions.asMap().entries.map((e) {
-                          final index = e.key;
-                          final transaction = e.value;
-                          return _AnimatedTransactionItem(
-                            animation: _itemAnimations[index.clamp(0, 7)],
-                            icon: transaction['icon'] as IconData,
-                            iconBg: transaction['iconBg'] as Color,
-                            iconColor: transaction['iconBg'] as Color,
-                            title: transaction['title'] as String,
-                            subtitle: transaction['subtitle'] as String,
-                            amount: transaction['amount'] as String,
-                            amountColor: transaction['amountColor'] as Color,
+                        );
+                      }
+
+                      if (transactionProvider.erreur != null) {
+                        return Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 64,
+                                color: Colors.red.withOpacity(0.5),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                transactionProvider.erreur!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 16,
+                                  color: Colors.red,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      final filteredTransactions = _getFilteredTransactions(transactionProvider.transactions);
+                      final groupedTransactions = _groupTransactions(filteredTransactions);
+
+                      if (filteredTransactions.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.receipt_long_outlined,
+                                size: 64,
+                                color: const Color(0xFF64748b).withOpacity(0.5),
+                              ),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Aucune transaction',
+                                style: TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF64748b),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Commencez par ajouter vos premi\u00e8res transactions',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 14,
+                                  color: const Color(0xFF64748b).withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      return Column(
+                        children: groupedTransactions.entries.map((entry) {
+                          final section = entry.key;
+                          final transactions = entry.value;
+                          return _TransactionsSection(
+                            title: section,
+                            items: transactions.asMap().entries.map((e) {
+                              final index = e.key;
+                              final transaction = e.value;
+                              return _AnimatedTransactionItem(
+                                animation: _itemAnimations[index.clamp(0, 7)],
+                                icon: transaction['icon'] as IconData,
+                                iconBg: transaction['iconBg'] as Color,
+                                iconColor: transaction['iconBg'] as Color,
+                                title: transaction['title'] as String,
+                                subtitle: transaction['subtitle'] as String,
+                                amount: transaction['amount'] as String,
+                                amountColor: transaction['amountColor'] as Color,
+                              );
+                            }).toList(),
                           );
                         }).toList(),
                       );
-                    }).toList(),
+                    },
+                  ),
                 ],
               ),
             ),
@@ -650,6 +732,34 @@ class _TransactionItem extends StatelessWidget {
 }
 class _TransactionsNavBar extends StatelessWidget {
   const _TransactionsNavBar();
+
+  void _naviguerVers(BuildContext context, int index) {
+    if (index == 1) return; // Déjà sur la page transactions
+    
+    String routeName;
+    switch (index) {
+      case 0:
+        routeName = '/dashboard';
+        break;
+      case 2:
+        routeName = '/goals';
+        break;
+      case 3:
+        routeName = '/notifications';
+        break;
+      case 4:
+        routeName = '/stats';
+        break;
+      case 5:
+        routeName = '/profile';
+        break;
+      default:
+        return;
+    }
+    
+    Navigator.of(context).pushReplacementNamed(routeName);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Positioned(
@@ -675,12 +785,7 @@ class _TransactionsNavBar extends StatelessWidget {
           children: [
             IconButton(
               icon: const Icon(Icons.home, color: Color(0xFF64748b), size: 28),
-              onPressed: () {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => const DashboardPage()),
-                  (route) => false,
-                );
-              },
+              onPressed: () => _naviguerVers(context, 0),
             ),
             Container(
               width: 56,
@@ -698,28 +803,20 @@ class _TransactionsNavBar extends StatelessWidget {
               child: const Icon(Icons.account_balance_wallet, color: Color(0xFF020617), size: 28),
             ),
             IconButton(
-              icon: const Icon(Icons.track_changes, color: Color(0xFF0d59f2), size: 28),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const SavingsGoalsPage()),
-                );
-              },
+              icon: const Icon(Icons.track_changes, color: Color(0xFF64748b), size: 28),
+              onPressed: () => _naviguerVers(context, 2),
             ),
             IconButton(
               icon: const Icon(Icons.notifications, color: Color(0xFF64748b), size: 28),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const NotificationsPage()),
-                );
-              },
+              onPressed: () => _naviguerVers(context, 3),
             ),
             IconButton(
               icon: const Icon(Icons.analytics, color: Color(0xFF64748b), size: 28),
-              onPressed: () {},
+              onPressed: () => _naviguerVers(context, 4),
             ),
             IconButton(
               icon: const Icon(Icons.settings, color: Color(0xFF64748b), size: 28),
-              onPressed: () {},
+              onPressed: () => _naviguerVers(context, 5),
             ),
           ],
         ),
@@ -943,9 +1040,9 @@ class _QuickActionsSheet extends StatelessWidget {
                       color: const Color(0xFF0d59f2),
                       icon: Icons.shopping_bag,
                       label: "Dépense",
-                      onTap: () {
+                      onTap: () async {
                         Navigator.of(context).pop();
-                        Navigator.of(context).push(
+                        final result = await Navigator.of(context).push(
                           PageRouteBuilder(
                             pageBuilder: (context, animation, secondaryAnimation) {
                               return const AddExpensePage();
@@ -962,15 +1059,19 @@ class _QuickActionsSheet extends StatelessWidget {
                             transitionDuration: const Duration(milliseconds: 350),
                           ),
                         );
+                        // Recharger les transactions après ajout
+                        if (result == true && context.mounted) {
+                          Provider.of<TransactionProvider>(context, listen: false).chargerTransactions();
+                        }
                       },
                     ),
                     _ActionButton(
                       color: const Color(0xFF00e676),
                       icon: Icons.account_balance_wallet,
                       label: "Revenu",
-                      onTap: () {
+                      onTap: () async {
                         Navigator.of(context).pop();
-                        Navigator.of(context).push(
+                        final result = await Navigator.of(context).push(
                           PageRouteBuilder(
                             pageBuilder: (context, animation, secondaryAnimation) {
                               return const AddIncomePage();
@@ -987,6 +1088,10 @@ class _QuickActionsSheet extends StatelessWidget {
                             transitionDuration: const Duration(milliseconds: 350),
                           ),
                         );
+                        // Recharger les transactions après ajout
+                        if (result == true && context.mounted) {
+                          Provider.of<TransactionProvider>(context, listen: false).chargerTransactions();
+                        }
                       },
                     ),
                     _ActionButton(

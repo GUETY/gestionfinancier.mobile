@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:gestion_financier_mobile/providers/carte_provider.dart';
 
 class AddCardPage extends StatefulWidget {
   const AddCardPage({Key? key}) : super(key: key);
@@ -227,14 +229,50 @@ class _AddCardPageState extends State<AddCardPage> {
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: () {
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Carte ajoutée avec succès !'),
-                              backgroundColor: Color(0xFF10b981),
-                            ),
+                        onTap: () async {
+                          final carteProvider = context.read<CarteProvider>();
+                          final nom = _nameController.text.trim();
+                          final numero = _numberController.text.replaceAll(' ', '');
+                          final expiry = _expiryController.text.trim();
+                          final cvv = _cvvController.text.trim();
+                          final cartePrincipale = _isDefaultCard;
+
+                          // Formatage date expiration
+                          String? dateExpiration;
+                          if (expiry.length == 5 && expiry.contains('/')) {
+                            final parts = expiry.split('/');
+                            final mois = int.tryParse(parts[0]);
+                            final annee = int.tryParse(parts[1]);
+                            if (mois != null && annee != null) {
+                              dateExpiration = DateTime(2000 + annee, mois).toIso8601String();
+                            }
+                          }
+
+                          final success = await carteProvider.creerCarte(
+                            type: 'carte_debit',
+                            nom: nom,
+                            numero: numero,
+                            solde: 0,
+                            couleur: '#2563eb',
+                            cartePrincipale: cartePrincipale,
                           );
+
+                          if (success) {
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Carte ajoutée avec succès !'),
+                                backgroundColor: Color(0xFF10b981),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Erreur lors de l\'ajout : ${carteProvider.erreur}'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
                         },
                         borderRadius: BorderRadius.circular(28),
                         child: const Center(

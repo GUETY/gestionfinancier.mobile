@@ -1,5 +1,7 @@
 // lib/pages/auth/inscription_page.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 import 'connexion_page.dart';
 import 'succes_inscription_page.dart';
 
@@ -12,10 +14,20 @@ class InscriptionPage extends StatefulWidget {
 
 class _InscriptionPageState extends State<InscriptionPage> {
   bool _obscure = true;
+  final _nomController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _motDePasseController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nomController.dispose();
+    _emailController.dispose();
+    _motDePasseController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: const Color(0xFF101622),
       body: SafeArea(
@@ -116,6 +128,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                       ),
                     ),
                     _ChampSaisie(
+                      controller: _nomController,
                       hint: "Jean Dupont",
                       obscure: false,
                     ),
@@ -133,6 +146,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                       ),
                     ),
                     _ChampSaisie(
+                      controller: _emailController,
                       hint: "nom@exemple.com",
                       obscure: false,
                     ),
@@ -150,6 +164,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                       ),
                     ),
                     _ChampSaisie(
+                      controller: _motDePasseController,
                       hint: "••••••••",
                       obscure: _obscure,
                       suffix: IconButton(
@@ -166,32 +181,115 @@ class _InscriptionPageState extends State<InscriptionPage> {
               // Primary Action
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0d59f2),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(32),
-                      ),
-                      elevation: 4,
-                      textStyle: const TextStyle(
-                        fontFamily: 'SpaceGrotesk',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const SuccesInscriptionPage(),
+                child: Consumer<AuthProvider>(
+                  builder: (context, authProvider, child) {
+                    if (authProvider.chargement) {
+                      return Container(
+                        width: double.infinity,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0d59f2),
+                          borderRadius: BorderRadius.circular(32),
+                        ),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                          ),
                         ),
                       );
-                    },
-                    child: const Text("S'inscrire"),
-                  ),
+                    }
+
+                    return Column(
+                      children: [
+                        if (authProvider.erreur != null)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.red.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.red.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.error_outline,
+                                  color: Colors.red,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    authProvider.erreur!,
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0d59f2),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(32),
+                              ),
+                              elevation: 4,
+                              textStyle: const TextStyle(
+                                fontFamily: 'SpaceGrotesk',
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                            onPressed: () async {
+                              final nomComplet = _nomController.text.trim();
+                              final email = _emailController.text.trim();
+                              final motDePasse = _motDePasseController.text;
+
+                              if (nomComplet.isEmpty || email.isEmpty || motDePasse.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Veuillez remplir tous les champs'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+
+                              // Diviser le nom complet en prénom et nom
+                              final parts = nomComplet.split(' ');
+                              final prenom = parts.isNotEmpty ? parts.first : nomComplet;
+                              final nom = parts.length > 1 ? parts.sublist(1).join(' ') : nomComplet;
+
+                              final succes = await authProvider.inscription(
+                                nom: nom,
+                                prenom: prenom,
+                                email: email,
+                                motDePasse: motDePasse,
+                              );
+
+                              if (succes && context.mounted) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const SuccesInscriptionPage(),
+                                  ),
+                                );
+                              }
+                            },
+                            child: const Text("S'inscrire"),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
               // Divider
@@ -295,14 +393,21 @@ class _InscriptionPageState extends State<InscriptionPage> {
 }
 
 class _ChampSaisie extends StatelessWidget {
+  final TextEditingController? controller;
   final String hint;
   final bool obscure;
   final Widget? suffix;
-  const _ChampSaisie({required this.hint, this.obscure = false, this.suffix});
+  const _ChampSaisie({
+    this.controller,
+    required this.hint,
+    this.obscure = false,
+    this.suffix,
+  });
 
   @override
   Widget build(BuildContext context) {
     return TextField(
+      controller: controller,
       obscureText: obscure,
       style: const TextStyle(
         fontFamily: 'SpaceGrotesk',
