@@ -214,6 +214,11 @@ notificationSchema.statics.creerAlerteBudget = async function(utilisateurId, bud
  * Méthode statique pour créer une notification d'objectif atteint
  */
 notificationSchema.statics.creerObjectifAtteint = async function(utilisateurId, objectif) {
+  console.log('[Notification] Création notification objectif atteint', {
+    utilisateur: utilisateurId,
+    objectifId: objectif._id,
+    nom: objectif.nom
+  });
   return await this.create({
     utilisateur: utilisateurId,
     type: 'objectif_atteint',
@@ -238,12 +243,14 @@ notificationSchema.statics.creerObjectifAtteint = async function(utilisateurId, 
  * Hook pré-sauvegarde : Définir la date d'envoi si la notification est envoyée
  */
 notificationSchema.pre('save', function(next) {
-  if (this.envoye.app || this.envoye.email || this.envoye.push) {
-    if (!this.dateEnvoi) {
-      this.dateEnvoi = new Date();
+  if (typeof next === 'function') {
+    if (this.envoye && (this.envoye.app || this.envoye.email || this.envoye.push)) {
+      if (!this.dateEnvoi) {
+        this.dateEnvoi = new Date();
+      }
     }
+    next();
   }
-  next();
 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

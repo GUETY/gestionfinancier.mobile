@@ -43,7 +43,7 @@ class DashboardProvider with ChangeNotifier {
       final results = await Future.wait([
         _apiService.obtenirProfil(),
         _apiService.obtenirStatistiques(),
-        _apiService.obtenirTransactions(limite: 50),
+        _apiService.obtenirTransactions(limite: 10), // Limite réduite pour accélérer
         _apiService.obtenirCategories(),
       ]);
 

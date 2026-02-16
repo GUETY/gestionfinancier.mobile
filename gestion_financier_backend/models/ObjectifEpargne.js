@@ -84,8 +84,21 @@ const objectifEpargneSchema = new mongoose.Schema({
   // Catégorie d'objectif
   categorie: {
     type: String,
-    enum: ['vacances', 'voiture', 'maison', 'education', 'retraite', 'urgence', 'mariage', 'electronique', 'autre'],
-    default: 'autre'
+    enum: [
+      'Voiture',
+      'Vacances',
+      'Urgence',
+      'Maison',
+      'Education',
+      'Mariage',
+      'Retraite',
+      'Electronique',
+      'Santé',
+      'Business',
+      'Sport',
+      'Autre'
+    ],
+    default: 'Autre'
   },
   
   // Apparence
@@ -264,20 +277,18 @@ objectifEpargneSchema.methods.calculerProchainPrelevement = function() {
   return prochaineDate;
 };
 
+
 /**
- * Hook pré-sauvegarde : Valider les dates
+ * Hook pré-sauvegarde : Valider les dates (version async/throw)
  */
-objectifEpargneSchema.pre('save', function(next) {
+objectifEpargneSchema.pre('save', async function() {
   if (this.dateDebut >= this.dateEcheance) {
-    return next(new Error('La date d\'échéance doit être postérieure à la date de début'));
+    throw new Error('La date d\'échéance doit être postérieure à la date de début');
   }
-  
   // Calculer le prochain prélèvement si l'épargne automatique est active
   if (this.epargneAutomatique.active && !this.epargneAutomatique.prochainPrelevement) {
     this.calculerProchainPrelevement();
   }
-  
-  next();
 });
 
 module.exports = mongoose.model('ObjectifEpargne', objectifEpargneSchema);

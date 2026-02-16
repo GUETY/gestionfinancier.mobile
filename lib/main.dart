@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:uni_links/uni_links.dart';
+import 'dart:async';
+import 'pages/auth/nouveau_mot_de_passe_page.dart';
 import 'themes/theme_app.dart';
 import 'pages/onboarding/onboarding_pageview.dart';
 import 'pages/dashboard/dashboard_page.dart';
@@ -13,8 +16,12 @@ import 'providers/dashboard_provider.dart';
 import 'providers/transaction_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/carte_provider.dart';
+import 'utils/notification_helper.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Initialisation notifications locales
+  NotificationHelper.init();
   runApp(
     MultiProvider(
       providers: [
@@ -29,8 +36,41 @@ void main() {
   );
 }
 
-class MonApp extends StatelessWidget {
+
+class MonApp extends StatefulWidget {
   const MonApp({super.key});
+
+  @override
+  State<MonApp> createState() => _MonAppState();
+}
+
+class _MonAppState extends State<MonApp> {
+  StreamSubscription? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = uriLinkStream.listen((Uri? uri) {
+      debugPrint('[DEEP LINK] Lien reçu : ' + (uri?.toString() ?? 'null'));
+      if (uri != null && uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'reset-password') {
+        final token = uri.pathSegments.length > 1 ? uri.pathSegments[1] : '';
+        debugPrint('[DEEP LINK] Token extrait : $token');
+        if (token.isNotEmpty) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => NouveauMotDePassePage(token: token),
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -33,6 +33,9 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
     {'nom': 'Mariage', 'icone': Icons.favorite, 'couleur': Colors.pink},
     {'nom': 'Retraite', 'icone': Icons.elderly, 'couleur': Colors.green},
     {'nom': 'Electronique', 'icone': Icons.devices, 'couleur': Colors.indigo},
+    {'nom': 'Santé', 'icone': Icons.health_and_safety, 'couleur': Colors.redAccent},
+    {'nom': 'Business', 'icone': Icons.business_center, 'couleur': Colors.brown},
+    {'nom': 'Sport', 'icone': Icons.sports_soccer, 'couleur': Colors.lightGreen},
     {'nom': 'Autre', 'icone': Icons.savings, 'couleur': const Color(0xFF0d59f2)},
   ];
 
@@ -45,6 +48,15 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
   }
 
   Future<void> _creerObjectif() async {
+        if (_dateEcheance == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Veuillez sélectionner une date d\'échéance'),
+              backgroundColor: Color(0xFFF43F5E),
+            ),
+          );
+          return;
+        }
     if (_nomController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

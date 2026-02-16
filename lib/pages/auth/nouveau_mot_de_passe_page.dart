@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+
+import '../../services/api_service.dart';
 import 'succes_reinitialisation_page.dart';
 
+
 class NouveauMotDePassePage extends StatefulWidget {
-  const NouveauMotDePassePage({super.key});
+  final String token;
+  const NouveauMotDePassePage({super.key, required this.token});
 
   @override
   State<NouveauMotDePassePage> createState() => _NouveauMotDePassePageState();
 }
 
 class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
+  bool _loading = false;
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
@@ -49,7 +54,6 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
       );
       return;
     }
-
     if (!_doPasswordsMatch) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -59,17 +63,25 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
       );
       return;
     }
-
-    // TODO: Implémenter la logique de réinitialisation du mot de passe
-    // await AuthService.resetPassword(_passwordController.text);
-    
-    // Naviguer vers la page de succès
-    if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const SuccesReinitialisationPage(),
-        ),
+    setState(() => _loading = true);
+    try {
+      await ApiService().reinitialiserMotDePasse(
+        token: widget.token,
+        nouveauMotDePasse: _passwordController.text,
       );
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => const SuccesReinitialisationPage(),
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur : ${e.toString()}'), backgroundColor: const Color(0xFFef4444)),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -338,24 +350,30 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
                         elevation: 8,
                         shadowColor: const Color(0xFF0d59f2).withOpacity(0.25),
                       ),
-                      onPressed: _isPasswordValid && _doPasswordsMatch
+                      onPressed: _isPasswordValid && _doPasswordsMatch && !_loading
                           ? _resetPassword
                           : null,
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Réinitialiser',
-                            style: TextStyle(
-                              fontFamily: 'SpaceGrotesk',
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                      child: _loading
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: const [
+                                Text(
+                                  'Réinitialiser',
+                                  style: TextStyle(
+                                    fontFamily: 'SpaceGrotesk',
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Icon(Icons.verified_user, size: 20),
+                              ],
                             ),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(Icons.verified_user, size: 20),
-                        ],
-                      ),
                     ),
                   ),
                   const SizedBox(height: 24),

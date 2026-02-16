@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../services/api_service.dart';
+import '../utils/notification_helper.dart' as notifHelper;
+
 
 class NotificationProvider with ChangeNotifier {
   final ApiService _apiService = ApiService();
@@ -22,7 +24,21 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      _notifications = await _apiService.obtenirNotifications();
+      final notifs = await _apiService.obtenirNotifications();
+      // Détecter si une notification d'objectif atteint non lue vient d'arriver
+      final nouvelles = notifs.where((n) => n['type'] == 'objectif_atteint' && n['lue'] == false).toList();
+      if (nouvelles.isNotEmpty) {
+        // Import dynamique pour éviter erreur d'import cyclique
+        // ignore: import_of_legacy_library_into_null_safe
+        // ignore: unused_import
+        for (var n in nouvelles) {
+          notifHelper.NotificationHelper.showNotification(
+            title: n['titre'] ?? 'Objectif atteint',
+            body: n['message'] ?? '',
+          );
+        }
+      }
+      _notifications = notifs;
       _chargement = false;
       notifyListeners();
     } catch (e) {

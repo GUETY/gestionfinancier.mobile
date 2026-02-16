@@ -6,19 +6,13 @@ class EmailEnvoyePage extends StatelessWidget {
   const EmailEnvoyePage({super.key});
 
   Future<void> _openMailApp(BuildContext context) async {
-    final Uri emailLaunchUri = Uri(
-      scheme: 'mailto',
-    );
+    // Ouvre la boîte mail native de l'utilisateur
+    final Uri emailLaunchUri = Uri(scheme: 'mailto');
     if (await canLaunchUrl(emailLaunchUri)) {
       await launchUrl(emailLaunchUri);
-    }
-    
-    // Naviguer automatiquement vers la page nouveau mot de passe
-    if (context.mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const NouveauMotDePassePage(),
-        ),
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir l’application email.')),
       );
     }
   }
@@ -77,7 +71,7 @@ class EmailEnvoyePage extends StatelessWidget {
                     const SizedBox(height: 32),
                     // Text Content
                     const Text(
-                      'Email Envoyé !',
+                      'Email envoyé !',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'SpaceGrotesk',
@@ -91,7 +85,7 @@ class EmailEnvoyePage extends StatelessWidget {
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
-                        "Un lien de réinitialisation a été envoyé à votre adresse e-mail. Veuillez vérifier votre boîte de réception.",
+                        "Un lien de réinitialisation a été envoyé à votre adresse e-mail.\n\nCliquez sur 'Ouvrir mon application email' pour accéder à votre boîte de réception.\n\nDans l'email, cliquez sur le lien de réinitialisation : l'application s'ouvrira automatiquement sur la page de création du nouveau mot de passe.",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'SpaceGrotesk',
@@ -133,6 +127,17 @@ class EmailEnvoyePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  const Text(
+                    "Si le bouton ne fonctionne pas, ouvrez manuellement votre application mail (Gmail, Outlook, etc.) et vérifiez votre boîte de réception.\n\nCliquez sur le lien reçu pour revenir dans l'application.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFF90a4cb),
+                      fontFamily: 'SpaceGrotesk',
+                      fontWeight: FontWeight.w400,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () => Navigator.of(context).popUntil((route) => route.isFirst),
                     child: const Padding(

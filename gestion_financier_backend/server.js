@@ -42,6 +42,49 @@ app.get('/', (req, res) => {
   });
 });
 
+
+// Route pour la réinitialisation du mot de passe via lien web
+app.get('/reset-password/:token', (req, res) => {
+  const { token } = req.params;
+  res.send(`
+    <html lang="fr">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Redirection vers l’application</title>
+        <script>
+          // Redirige automatiquement vers le deep link mobile
+          window.onload = function() {
+            window.location.href = 'gestionfinancier://reset-password/${token}';
+            setTimeout(function() {
+              document.getElementById('manual-link').style.display = 'block';
+            }, 2000);
+          }
+        </script>
+        <style>
+          body { font-family: Arial, sans-serif; background: #101622; color: #fff; text-align: center; padding: 40px; }
+          .container { background: #181e2c; border-radius: 12px; padding: 32px; max-width: 400px; margin: 40px auto; box-shadow: 0 8px 32px #0003; }
+          .token { color: #0d59f2; word-break: break-all; }
+          a { color: #0d59f2; text-decoration: underline; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <h2>Redirection vers l’application mobile…</h2>
+          <p>Si rien ne se passe, cliquez sur le lien ci-dessous ou copiez-le dans l’application mobile :</p>
+          <div id="manual-link" style="display:none; margin-top:24px;">
+            <a href="gestionfinancier://reset-password/${token}">
+              gestionfinancier://reset-password/<span class="token">${token}</span>
+            </a>
+          </div>
+          <hr style="margin:32px 0; border:0; border-top:1px solid #222;">
+          <p style="font-size:13px; color:#90a4cb;">Sécurité renforcée — Gestion Financière</p>
+        </div>
+      </body>
+    </html>
+  `);
+});
+
 // Routes de l'API
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/auth', require('./routes/googleAuth'));

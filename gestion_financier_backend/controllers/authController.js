@@ -208,14 +208,25 @@ const motDePasseOublie = async (req, res) => {
     
     await utilisateur.save();
     
-    // TODO: Envoyer l'email avec le token
-    // Pour l'instant, on renvoie juste le token (À SUPPRIMER EN PRODUCTION)
-    
+    // Envoi de l'email avec le lien de réinitialisation
+    const sendEmail = require('../utils/sendEmail');
+    const resetUrl = `${process.env.BASE_URL}/reset-password/${tokenReset}`;
+    await sendEmail({
+      to: utilisateur.email,
+      subject: 'Réinitialisation de votre mot de passe',
+      html: `
+        <p>Bonjour,</p>
+        <p>Vous avez demandé à réinitialiser votre mot de passe.</p>
+        <p>Cliquez sur le lien ci-dessous pour choisir un nouveau mot de passe :</p>
+        <a href="${resetUrl}">${resetUrl}</a>
+        <p>Ce lien expire dans 10 minutes.</p>
+        <p>Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.</p>
+      `
+    });
+
     res.status(200).json({
       succes: true,
-      message: 'Email de réinitialisation envoyé',
-      // À SUPPRIMER EN PRODUCTION:
-      tokenReset // Uniquement pour le développement
+      message: 'Email de réinitialisation envoyé'
     });
   } catch (error) {
     res.status(500).json({

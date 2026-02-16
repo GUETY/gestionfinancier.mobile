@@ -2,8 +2,24 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_config.dart';
-
+  
 class ApiService {
+  /// Réinitialiser le mot de passe avec le token reçu par email
+  Future<void> reinitialiserMotDePasse({required String token, required String nouveauMotDePasse}) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/reinitialiser-mot-de-passe/$token');
+    final headers = await _getHeaders();
+    final body = json.encode({'nouveauMotDePasse': nouveauMotDePasse});
+    final response = await http.post(url, headers: headers, body: body).timeout(ApiConfig.timeout);
+    _handleResponse(response);
+  }
+  /// Demander la réinitialisation du mot de passe (envoi d'email)
+  Future<Map<String, dynamic>> demanderReinitialisationMotDePasse(String email) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/mot-de-passe-oublie');
+    final headers = await _getHeaders();
+    final body = json.encode({'email': email});
+    final response = await http.post(url, headers: headers, body: body).timeout(ApiConfig.timeout);
+    return _handleResponse(response);
+  }
   // Récupérer le token stocké
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
@@ -457,7 +473,11 @@ class ApiService {
         await http.get(url, headers: headers).timeout(ApiConfig.timeout);
 
     final data = _handleResponse(response);
-    return data['objectifs'] ?? [];
+    // Robustesse : accepte plusieurs formats de réponse
+    if (data is List) return data;
+    if (data['objectifs'] != null) return data['objectifs'];
+    if (data['data'] != null && data['data'] is List) return data['data'];
+    return [];
   }
 
   /// Créer un nouvel objectif d'épargne
@@ -497,7 +517,7 @@ class ApiService {
     String? note,
   ) async {
     final url = Uri.parse(
-        '${ApiConfig.baseUrl}${ApiConfig.objectifs}/$objectifId/contribution');
+      '${ApiConfig.baseUrl}${ApiConfig.objectifs}/$objectifId/contributions');
     final headers = await _getHeaders(requiresAuth: true);
 
     final body = json.encode({

@@ -21,6 +21,6 @@ class ApiConfig {
   // Endpoints spécifiques
   static const String statistiques = '/api/transactions/statistiques/resume';
   
-  // Timeout augmenté
-  static const Duration timeout = Duration(seconds: 120);
+  // Timeout réduit pour plus de réactivité
+  static const Duration timeout = Duration(seconds: 15);
 }

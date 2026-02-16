@@ -246,7 +246,6 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
             onPressed: () async {
               final montant = double.tryParse(controller.text);
               if (montant != null && montant > 0) {
-                Navigator.pop(context);
                 try {
                   await _apiService.ajouterContributionObjectif(
                     objectifId,
@@ -272,6 +271,7 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
                     );
                   }
                 }
+                Navigator.pop(context);
               }
             },
             child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
@@ -474,7 +474,7 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
                                 ),
                               )
                             : Column(
-                                children: _objectifs.take(3).map((objectif) {
+                              children: _objectifs.take(5).map((objectif) {
                                   final montantCible = (objectif['montantCible'] as num).toDouble();
                                   final montantActuel = (objectif['montantActuel'] as num?)?.toDouble() ?? 0.0;
                                   final progress = montantCible > 0 ? montantActuel / montantCible : 0.0;

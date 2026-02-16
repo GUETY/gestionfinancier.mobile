@@ -7,20 +7,23 @@ const { ObjectifEpargne, Notification } = require('../models');
  */
 const creerObjectif = async (req, res) => {
   try {
+    console.log('➡️ [Objectif] Données reçues :', req.body);
     req.body.utilisateur = req.utilisateur.id;
-    
+    console.log('➡️ [Objectif] Données avec utilisateur :', req.body);
     const objectif = await ObjectifEpargne.create(req.body);
-    
+    console.log('✅ [Objectif] Objectif créé :', objectif._id);
     res.status(201).json({
       succes: true,
-      message: 'Objectif d\'épargne créé avec succès',
+      message: "Objectif d'épargne créé avec succès",
       objectif
     });
   } catch (error) {
+    console.error('❌ [Objectif] Erreur création objectif :', error);
     res.status(500).json({
       succes: false,
-      message: 'Erreur lors de la création de l\'objectif',
-      erreur: error.message
+      message: "Erreur lors de la création de l'objectif",
+      erreur: error.message,
+      stack: error.stack
     });
   }
 };
@@ -170,30 +173,46 @@ const ajouterContribution = async (req, res) => {
       _id: req.params.id,
       utilisateur: req.utilisateur.id
     });
-    
+
     if (!objectif) {
       return res.status(404).json({
         succes: false,
         message: 'Objectif non trouvé'
       });
     }
-    
-    const { montant, type, note } = req.body;
-    
+
+
+    let { montant, type, note } = req.body;
+    if (!type) type = 'ajout';
+
+    console.log('➡️ [Contribution] Avant ajout:', {
+      montantActuel: objectif.montantActuel,
+      contributions: objectif.contributions.length,
+      type
+    });
+
     objectif.ajouterContribution(montant, type, note);
+
+    console.log('✅ [Contribution] Après ajout:', {
+      montantActuel: objectif.montantActuel,
+      contributions: objectif.contributions.length,
+      type
+    });
+
     await objectif.save();
-    
+
     // Créer une notification si l'objectif est atteint
     if (objectif.statut === 'atteint') {
       await Notification.creerObjectifAtteint(req.utilisateur.id, objectif);
     }
-    
+
     res.status(200).json({
       succes: true,
       message: 'Contribution ajoutée avec succès',
       objectif
     });
   } catch (error) {
+    console.error('❌ [Contribution] Erreur:', error);
     res.status(500).json({
       succes: false,
       message: 'Erreur lors de l\'ajout de la contribution',

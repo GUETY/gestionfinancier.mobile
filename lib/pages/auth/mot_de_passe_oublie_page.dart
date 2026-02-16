@@ -1,8 +1,44 @@
 import 'email_envoye_page.dart';
 import 'package:flutter/material.dart';
 
-class MotDePasseOubliePage extends StatelessWidget {
+
+import '../../services/api_service.dart';
+
+class MotDePasseOubliePage extends StatefulWidget {
   const MotDePasseOubliePage({super.key});
+
+  @override
+  State<MotDePasseOubliePage> createState() => _MotDePasseOubliePageState();
+}
+
+class _MotDePasseOubliePageState extends State<MotDePasseOubliePage> {
+  final TextEditingController _emailController = TextEditingController();
+  bool _loading = false;
+
+  Future<void> _envoyerLien() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Veuillez entrer un email valide'), backgroundColor: Color(0xFFef4444)),
+      );
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await ApiService().demanderReinitialisationMotDePasse(email);
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => const EmailEnvoyePage()),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur : ${e.toString()}'), backgroundColor: const Color(0xFFef4444)),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +47,6 @@ class MotDePasseOubliePage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Navigation Bar
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
               child: Row(
@@ -32,7 +67,7 @@ class MotDePasseOubliePage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 48), // Pour équilibrer l'icône retour
+                  const SizedBox(width: 48),
                 ],
               ),
             ),
@@ -43,7 +78,6 @@ class MotDePasseOubliePage extends StatelessWidget {
                   child: Column(
                     children: [
                       const SizedBox(height: 32),
-                      // Animated Shield/Lock Icon with Glow
                       Center(
                         child: Stack(
                           alignment: Alignment.center,
@@ -85,7 +119,6 @@ class MotDePasseOubliePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      // Headline Section
                       const Text(
                         'Mot de passe oublié ?',
                         textAlign: TextAlign.center,
@@ -109,7 +142,6 @@ class MotDePasseOubliePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      // Form Section
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
@@ -120,15 +152,50 @@ class MotDePasseOubliePage extends StatelessWidget {
                               fontFamily: 'SpaceGrotesk',
                               fontWeight: FontWeight.w600,
                               fontSize: 13,
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white,
                               letterSpacing: 1.2,
                             ),
                           ),
                         ),
                       ),
-                      _ChampEmail(),
+                      Container(
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1b2333),
+                          borderRadius: BorderRadius.circular(32),
+                          border: Border.all(color: const Color(0xFF3b4354)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: Icon(Icons.mail_outline, color: Color(0x66FFFFFF), size: 22),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                controller: _emailController,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'SpaceGrotesk',
+                                  fontSize: 16,
+                                ),
+                                decoration: const InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: 'votre@email.com',
+                                  hintStyle: TextStyle(
+                                    color: Color(0x669ca6ba),
+                                    fontFamily: 'SpaceGrotesk',
+                                    fontSize: 16,
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 0),
+                                ),
+                                keyboardType: TextInputType.emailAddress,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 24),
-                      // Primary Action Button
                       SizedBox(
                         width: double.infinity,
                         height: 56,
@@ -147,25 +214,24 @@ class MotDePasseOubliePage extends StatelessWidget {
                               fontSize: 18,
                             ),
                           ),
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => const EmailEnvoyePage(),
-                              ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Text('Envoyer le lien'),
-                              SizedBox(width: 8),
-                              Icon(Icons.send, size: 22),
-                            ],
-                          ),
+                          onPressed: _loading ? null : _envoyerLien,
+                          child: _loading
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: const [
+                                    Text('Envoyer le lien'),
+                                    SizedBox(width: 8),
+                                    Icon(Icons.send, size: 22),
+                                  ],
+                                ),
                         ),
                       ),
                       const SizedBox(height: 40),
-                      // Optional Help Card
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
@@ -217,7 +283,6 @@ class MotDePasseOubliePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      // Bottom Navigation Link
                       GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
                         child: Padding(

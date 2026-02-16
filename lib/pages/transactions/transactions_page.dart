@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import '../dashboard/dashboard_page.dart';
 import '../notifications/notifications_page.dart';
 import '../goals/savings_goals_page.dart';
@@ -29,6 +30,8 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
   @override
   void initState() {
     super.initState();
+    // Initialiser le formatage des dates pour la locale française
+    initializeDateFormatting('fr_FR', null);
     _searchController.addListener(() {
       setState(() {
         _searchQuery = _searchController.text.toLowerCase();

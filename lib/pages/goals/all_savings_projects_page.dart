@@ -124,75 +124,101 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF182234),
-        title: Text(
-          'Ajouter à: $nom',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            labelText: 'Montant',
-            labelStyle: const TextStyle(color: Colors.white70),
-            suffixText: CurrencyHelper.getSymbol(devise),
-            suffixStyle: const TextStyle(color: Color(0xFF0d59f2)),
-            enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.white24),
-              borderRadius: BorderRadius.circular(12),
+      barrierDismissible: false,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setStateDialog) {
+          bool loading = false;
+          return AlertDialog(
+            backgroundColor: const Color(0xFF182234),
+            title: Text(
+              'Ajouter à: $nom',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Color(0xFF0d59f2)),
-              borderRadius: BorderRadius.circular(12),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: controller,
+                  keyboardType: TextInputType.number,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    labelText: 'Montant',
+                    labelStyle: const TextStyle(color: Colors.white70),
+                    suffixText: CurrencyHelper.getSymbol(devise),
+                    suffixStyle: const TextStyle(color: Color(0xFF0d59f2)),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: const BorderSide(color: Colors.white24),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: const BorderSide(color: Color(0xFF0d59f2)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                if (loading)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16.0),
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0d59f2)),
+                    ),
+                  ),
+              ],
             ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler', style: TextStyle(color: Colors.white70)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0d59f2),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            onPressed: () async {
-              final montant = double.tryParse(controller.text);
-              if (montant != null && montant > 0) {
-                Navigator.pop(context);
-                try {
-                  await _apiService.ajouterContributionObjectif(
-                    objectifId,
-                    montant,
-                    'Contribution manuelle',
-                  );
-                  _chargerObjectifs();
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Contribution ajoutée avec succès'),
-                        backgroundColor: Color(0xFF10b981),
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Erreur: $e'),
-                        backgroundColor: const Color(0xFFF43F5E),
-                      ),
-                    );
-                  }
-                }
-              }
-            },
-            child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Annuler', style: TextStyle(color: Colors.white70)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0d59f2),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: loading
+                    ? null
+                    : () async {
+                        final montant = double.tryParse(controller.text);
+                        if (montant != null && montant > 0) {
+                          setStateDialog(() => loading = true);
+                          try {
+                            await _apiService.ajouterContributionObjectif(
+                              objectifId,
+                              montant,
+                              'Contribution manuelle',
+                            );
+                            if (mounted) {
+                              Navigator.pop(context);
+                              setState(() => _chargement = true);
+                              await _chargerObjectifs();
+                              setState(() => _chargement = false);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Contribution ajoutée avec succès'),
+                                  backgroundColor: Color(0xFF10b981),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            setStateDialog(() => loading = false);
+                            if (mounted) {
+                              Navigator.pop(context);
+                              await Future.delayed(const Duration(milliseconds: 300));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Erreur lors de l\'ajout : $e'),
+                                  backgroundColor: const Color(0xFFF43F5E),
+                                ),
+                              );
+                            }
+                          }
+                        }
+                      },
+                child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

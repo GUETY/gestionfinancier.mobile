@@ -38,10 +38,13 @@ dependencies:
   shared_preferences: ^2.5.4  # Pour sauvegarder le token
   provider: ^6.1.5+1  # Gestion d'état
   google_sign_in: ^6.2.1  # Connexion Google
+  flutter_local_notifications: ^20.0.0
+  uni_links: ^0.5.1
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:
