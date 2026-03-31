@@ -211,7 +211,6 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
   }
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: const Color(0xFF101622),
       body: SafeArea(

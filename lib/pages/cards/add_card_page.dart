@@ -233,20 +233,7 @@ class _AddCardPageState extends State<AddCardPage> {
                           final carteProvider = context.read<CarteProvider>();
                           final nom = _nameController.text.trim();
                           final numero = _numberController.text.replaceAll(' ', '');
-                          final expiry = _expiryController.text.trim();
-                          final cvv = _cvvController.text.trim();
                           final cartePrincipale = _isDefaultCard;
-
-                          // Formatage date expiration
-                          String? dateExpiration;
-                          if (expiry.length == 5 && expiry.contains('/')) {
-                            final parts = expiry.split('/');
-                            final mois = int.tryParse(parts[0]);
-                            final annee = int.tryParse(parts[1]);
-                            if (mois != null && annee != null) {
-                              dateExpiration = DateTime(2000 + annee, mois).toIso8601String();
-                            }
-                          }
 
                           final success = await carteProvider.creerCarte(
                             type: 'carte_debit',

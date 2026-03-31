@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'dart:math' as math;
 import 'package:gestion_financier_mobile/pages/dashboard/dashboard_page.dart'; // Ajoute cet import en haut
+import '../../widgets/status_animation_dialog.dart';
 
 class SuccesReinitialisationPage extends StatefulWidget {
   const SuccesReinitialisationPage({super.key});
@@ -14,6 +14,23 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
+
+  void _showStatusDialog(String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succes !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -216,12 +233,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
                               child: GestureDetector(
                                 onTap: () {
                                   // TODO: Implémenter l'ouverture du support
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Contacter le support'),
-                                      duration: Duration(seconds: 2),
-                                    ),
-                                  );
+                                  _showStatusDialog('Contacter le support');
                                 },
                                 child: const Text(
                                   'Contacter le support',
@@ -250,7 +262,6 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
   }
 
   List<Widget> _buildBackgroundParticles() {
-    final random = math.Random(42); // Seed fixe pour des positions cohérentes
     final particles = <Widget>[];
 
     // Positions fixes pour les particules

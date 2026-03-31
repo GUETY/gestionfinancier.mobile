@@ -18,7 +18,6 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
   final ApiService _apiService = ApiService();
   List<dynamic> _objectifs = [];
   bool _chargement = true;
-  String? _erreur;
   double _totalEpargne = 0.0;
   double _variation = 0.0;
 
@@ -31,7 +30,6 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
   Future<void> _chargerObjectifs() async {
     setState(() {
       _chargement = true;
-      _erreur = null;
     });
 
     try {
@@ -43,7 +41,6 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
       });
     } catch (e) {
       setState(() {
-        _erreur = e.toString();
         _chargement = false;
       });
     }

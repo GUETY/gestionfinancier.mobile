@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../themes/couleurs.dart';
 import '../../widgets/bouton_principal.dart';
+import '../../widgets/status_animation_dialog.dart';
 import '../../providers/auth_provider.dart';
 import 'mot_de_passe_oublie_page.dart';
 import '../../pages/dashboard/dashboard_page.dart';
@@ -17,6 +18,23 @@ class _ConnexionPageState extends State<ConnexionPage> {
   bool _motDePasseVisible = false;
   final _emailController = TextEditingController();
   final _motDePasseController = TextEditingController();
+
+  void _showStatusDialog(String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succes !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -90,12 +108,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                           (route) => false,
                         );
                       } else if (authProvider.erreur != null && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(authProvider.erreur!),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
+                        _showStatusDialog(authProvider.erreur!, isError: true);
                       }
                     },
                   ),
@@ -232,37 +245,6 @@ class _ConnexionPageState extends State<ConnexionPage> {
                   
                   return Column(
                     children: [
-                      if (authProvider.erreur != null)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.red.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Colors.red.withOpacity(0.3),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.error_outline,
-                                color: Colors.red,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  authProvider.erreur!,
-                                  style: const TextStyle(
-                                    color: Colors.red,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       BoutonPrincipal(
                         texte: 'Se connecter',
                         icone: Icons.arrow_forward,
@@ -271,12 +253,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                           final motDePasse = _motDePasseController.text;
 
                           if (email.isEmpty || motDePasse.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Veuillez remplir tous les champs'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
+                            _showStatusDialog('Veuillez remplir tous les champs', isError: true);
                             return;
                           }
 
@@ -292,6 +269,8 @@ class _ConnexionPageState extends State<ConnexionPage> {
                               ),
                               (route) => false,
                             );
+                          } else if (authProvider.erreur != null && context.mounted) {
+                            _showStatusDialog(authProvider.erreur!, isError: true);
                           }
                         },
                       ),

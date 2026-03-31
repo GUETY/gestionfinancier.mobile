@@ -240,6 +240,35 @@ notificationSchema.statics.creerObjectifAtteint = async function(utilisateurId, 
 };
 
 /**
+ * Méthode statique pour créer une notification liée à une transaction
+ */
+notificationSchema.statics.creerNotificationTransaction = async function(utilisateurId, transaction) {
+  const estDepense = transaction.type === 'depense';
+  const signe = estDepense ? '-' : '+';
+  const devise = transaction.devise || 'XAF';
+  const nomCategorie = transaction.categorie?.nom || 'Categorie';
+
+  return await this.create({
+    utilisateur: utilisateurId,
+    type: 'transaction',
+    titre: estDepense ? 'Nouvelle depense ajoutee' : 'Nouveau revenu ajoute',
+    message: `${signe}${transaction.montant} ${devise} - ${nomCategorie}`,
+    icone: transaction.categorie?.icone || (estDepense ? 'shopping_bag' : 'account_balance_wallet'),
+    couleur: transaction.categorie?.couleur || (estDepense ? '#F43F5E' : '#22C55E'),
+    priorite: 'normale',
+    reference: {
+      type: 'transaction',
+      id: transaction._id
+    },
+    action: {
+      type: 'navigation',
+      destination: '/transactions',
+      donnees: { transactionId: transaction._id }
+    }
+  });
+};
+
+/**
  * Hook pré-sauvegarde : Définir la date d'envoi si la notification est envoyée
  */
 notificationSchema.pre('save', function(next) {

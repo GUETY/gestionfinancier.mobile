@@ -21,6 +21,9 @@ const creerTransaction = async (req, res) => {
     console.log('➡️ Population des références...');
     await transaction.populate('categorie carte');
     console.log('✅ Références populées');
+
+    // Créer une notification à chaque nouvelle transaction (revenu ou dépense)
+    const notificationTransaction = await Notification.creerNotificationTransaction(req.utilisateur.id, transaction);
     
     // Mettre à jour le budget associé si existe
     if (transaction.type === 'depense' && transaction.budget) {
@@ -49,7 +52,8 @@ const creerTransaction = async (req, res) => {
     res.status(201).json({
       succes: true,
       message: 'Transaction créée avec succès',
-      transaction
+      transaction,
+      notification: notificationTransaction
     });
   } catch (error) {
     console.error('❌ Erreur dans creerTransaction:', error);

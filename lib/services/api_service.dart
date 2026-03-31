@@ -1,9 +1,43 @@
 import 'dart:convert';
+import 'dart:async';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_config.dart';
   
 class ApiService {
+  Future<http.Response> _postWithFallback({
+    required String path,
+    required Map<String, String> headers,
+    required String body,
+  }) async {
+    final candidates = <String>{
+      ApiConfig.baseUrl,
+      ...ApiConfig.fallbackBaseUrls,
+    }.toList();
+
+    Exception? lastError;
+
+    for (final baseUrl in candidates) {
+      final url = Uri.parse('$baseUrl$path');
+      try {
+        print('🌐 Tentative API: $url');
+        final response = await http
+            .post(url, headers: headers, body: body)
+            .timeout(ApiConfig.timeout);
+        return response;
+      } on TimeoutException {
+        lastError = Exception('Timeout sur $baseUrl');
+        print('⏱️ Timeout sur $baseUrl');
+      } on SocketException {
+        lastError = Exception('Serveur injoignable sur $baseUrl');
+        print('📡 Serveur injoignable sur $baseUrl');
+      }
+    }
+
+    throw lastError ?? Exception('Aucun serveur backend joignable');
+  }
+
   /// Réinitialiser le mot de passe avec le token reçu par email
   Future<void> reinitialiserMotDePasse({required String token, required String nouveauMotDePasse}) async {
     final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/reinitialiser-mot-de-passe/$token');
@@ -136,6 +170,53 @@ class ApiService {
     await _deleteToken();
   }
 
+  /// Envoyer un message de contact au support
+  Future<Map<String, dynamic>> envoyerMessageContact({
+    required String sujet,
+    required String message,
+  }) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/support/contact');
+    final headers = await _getHeaders(requiresAuth: true);
+
+    final body = json.encode({
+      'sujet': sujet,
+      'message': message,
+    });
+
+    final response = await http
+        .post(url, headers: headers, body: body)
+        .timeout(ApiConfig.timeout);
+
+    return _handleResponse(response);
+  }
+
+  /// Modifier le mot de passe de l'utilisateur connecté
+  Future<Map<String, dynamic>> modifierMotDePasse({
+    required String motDePasseActuel,
+    required String nouveauMotDePasse,
+  }) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/modifier-mot-de-passe');
+    final headers = await _getHeaders(requiresAuth: true);
+
+    final body = json.encode({
+      'motDePasseActuel': motDePasseActuel,
+      'nouveauMotDePasse': nouveauMotDePasse,
+    });
+
+    final response = await http
+        .put(url, headers: headers, body: body)
+        .timeout(ApiConfig.timeout);
+
+    final data = _handleResponse(response);
+
+    // Mettre à jour le token JWT renvoyé par le backend
+    if (data['token'] != null) {
+      await _saveToken(data['token']);
+    }
+
+    return data;
+  }
+
   /// Connexion avec Google
   Future<Map<String, dynamic>> connexionGoogle({
     required String idToken,
@@ -144,8 +225,6 @@ class ApiService {
     String? photoUrl,
   }) async {
     try {
-      final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/google');
-      print('🌐 Connexion Google - URL: $url');
       final headers = await _getHeaders();
 
       final body = json.encode({
@@ -156,9 +235,11 @@ class ApiService {
       });
 
       print('📤 Envoi de la requête Google...');
-      final response = await http
-          .post(url, headers: headers, body: body)
-          .timeout(ApiConfig.timeout);
+      final response = await _postWithFallback(
+        path: '/api/auth/google',
+        headers: headers,
+        body: body,
+      );
 
       print('✅ Réponse reçue - Status: ${response.statusCode}');
       final data = _handleResponse(response);
@@ -170,8 +251,52 @@ class ApiService {
 
       print('🎉 Connexion Google réussie!');
       return data;
+    } on TimeoutException {
+      // Gérer proprement le timeout pour éviter le message brut TimeoutException
+      print('⏱️ Timeout connexion Google (> ${ApiConfig.timeout.inSeconds}s)');
+      throw Exception(
+        'Le serveur ne répond pas à temps. Vérifiez que le backend est lancé puis réessayez.',
+      );
     } catch (e) {
       print('❌ Erreur connexion Google: $e');
+      throw Exception(
+        'Impossible de joindre le serveur de connexion Google. Vérifiez l\'URL API et votre réseau.',
+      );
+    }
+  }
+
+  /// Connexion avec Facebook
+  Future<Map<String, dynamic>> connexionFacebook({
+    required String accessToken,
+    required String email,
+    required String nom,
+    String? photoUrl,
+  }) async {
+    try {
+      final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/facebook');
+      print('🌐 Connexion Facebook - URL: $url');
+      final headers = await _getHeaders();
+
+      final body = json.encode({
+        'accessToken': accessToken,
+        'email': email,
+        'nom': nom,
+        'photoUrl': photoUrl,
+      });
+
+      final response = await http
+          .post(url, headers: headers, body: body)
+          .timeout(ApiConfig.timeout);
+
+      final data = _handleResponse(response);
+
+      if (data['token'] != null) {
+        await _saveToken(data['token']);
+      }
+
+      return data;
+    } catch (e) {
+      print('❌ Erreur connexion Facebook: $e');
       rethrow;
     }
   }
@@ -385,7 +510,7 @@ class ApiService {
   /// Marquer une notification comme lue
   Future<void> marquerNotificationLue(String id) async {
     final url =
-        Uri.parse('${ApiConfig.baseUrl}${ApiConfig.notifications}/$id/lire');
+        Uri.parse('${ApiConfig.baseUrl}${ApiConfig.notifications}/$id/lue');
     final headers = await _getHeaders(requiresAuth: true);
 
     final response =

@@ -1,10 +1,16 @@
 import 'package:flutter/foundation.dart';
 import '../services/api_service.dart';
 import '../services/google_sign_in_service.dart';
+import '../services/facebook_auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   final ApiService _apiService = ApiService();
   final GoogleSignInService _googleSignInService = GoogleSignInService();
+  final FacebookAuthService _facebookAuthService = FacebookAuthService();
+  AuthProvider() {
+    // Initialiser GoogleSignIn au démarrage (non-bloquant)
+    _googleSignInService.initialize();
+  }
   
   Map<String, dynamic>? _utilisateur;
   bool _estConnecte = false;
@@ -104,6 +110,7 @@ class AuthProvider extends ChangeNotifier {
   Future<void> deconnexion() async {
     await _apiService.deconnexion();
     await _googleSignInService.signOut();
+    await _facebookAuthService.signOut();
     _utilisateur = null;
     _estConnecte = false;
     notifyListeners();
@@ -142,6 +149,55 @@ class AuthProvider extends ChangeNotifier {
         email: googleAccount.email,
         nom: googleAccount.displayName ?? '',
         photoUrl: googleAccount.photoUrl,
+      );
+
+      _utilisateur = response['utilisateur'];
+      _estConnecte = true;
+      _chargement = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _erreur = e.toString().replaceAll('Exception: ', '');
+      _chargement = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Connexion avec Facebook
+  Future<bool> connexionAvecFacebook() async {
+    _chargement = true;
+    _erreur = null;
+    notifyListeners();
+
+    try {
+      final fbUser = await _facebookAuthService.signIn();
+
+      if (fbUser == null) {
+        _erreur = 'Connexion Facebook annulée';
+        _chargement = false;
+        notifyListeners();
+        return false;
+      }
+
+      final accessToken = fbUser['accessToken'] as String?;
+      final email = fbUser['email'] as String? ?? '';
+      final name = fbUser['name'] as String? ?? '';
+      final photo = (fbUser['picture'] is Map) ? (fbUser['picture']['data']?['url'] as String?) : null;
+
+      if (accessToken == null) {
+        _erreur = 'Impossible de récupérer le token Facebook';
+        _chargement = false;
+        notifyListeners();
+        return false;
+      }
+
+      // Envoyer le token Facebook au backend pour authentification
+      final response = await _apiService.connexionFacebook(
+        accessToken: accessToken,
+        email: email,
+        nom: name,
+        photoUrl: photo,
       );
 
       _utilisateur = response['utilisateur'];

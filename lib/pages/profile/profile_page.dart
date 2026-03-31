@@ -14,6 +14,9 @@ import 'language_selector_modal.dart';
 import 'personal_info_page.dart';
 import 'security_page.dart';
 import 'logout_success_page.dart';
+import 'contact_page.dart';
+import 'help_center_page.dart';
+import 'widgets/status_animation_dialog.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -29,7 +32,23 @@ class _ProfilePageState extends State<ProfilePage> {
   Uint8List? _profileImage;
   final ImagePicker _picker = ImagePicker();
   final ApiService _apiService = ApiService();
-  bool _isUploading = false;
+
+  void _showStatusDialog(String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succès !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -118,24 +137,17 @@ class _ProfilePageState extends State<ProfilePage> {
         
         // Mettre à jour le provider en arrière-plan
         context.read<AuthProvider>().verifierConnexion();
+        if (mounted) {
+          _showStatusDialog('Devise mise à jour avec succès');
+        }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Erreur: ${response.statusCode}'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          _showStatusDialog('Erreur: ${response.statusCode}', isError: true);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showStatusDialog('Erreur: ${e.toString()}', isError: true);
       }
     }
   }
@@ -167,24 +179,17 @@ class _ProfilePageState extends State<ProfilePage> {
         
         // Mettre à jour le provider en arrière-plan
         context.read<AuthProvider>().verifierConnexion();
+        if (mounted) {
+          _showStatusDialog('Langue mise à jour avec succès');
+        }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Erreur: ${response.statusCode}'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          _showStatusDialog('Erreur: ${response.statusCode}', isError: true);
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showStatusDialog('Erreur: ${e.toString()}', isError: true);
       }
     }
   }
@@ -197,12 +202,7 @@ class _ProfilePageState extends State<ProfilePage> {
       if (token == null) {
         print('❌ Token manquant');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Vous devez être connecté'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          _showStatusDialog('Vous devez être connecté', isError: true);
         }
         return;
       }
@@ -232,14 +232,8 @@ class _ProfilePageState extends State<ProfilePage> {
           setState(() {
             _theme = themeMode;
           });
-          
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Thème changé en ${themeMode == "sombre" ? "mode sombre" : "mode clair"}'),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 2),
-            ),
-          );
+
+          _showStatusDialog('Thème changé en ${themeMode == "sombre" ? "mode sombre" : "mode clair"}');
         }
         
         // Mettre à jour le provider en arrière-plan
@@ -247,34 +241,18 @@ class _ProfilePageState extends State<ProfilePage> {
       } else {
         print('❌ Erreur HTTP: ${response.statusCode}');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Erreur ${response.statusCode}: ${response.body}'),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 4),
-            ),
-          );
+          _showStatusDialog('Erreur ${response.statusCode}: ${response.body}', isError: true);
         }
       }
     } catch (e) {
       print('❌ Exception lors du changement de thème: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur: ${e.toString()}'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        _showStatusDialog('Erreur: ${e.toString()}', isError: true);
       }
     }
   }
 
   Future<void> _uploadPhoto(Uint8List imageBytes) async {
-    setState(() {
-      _isUploading = true;
-    });
-
     try {
       final token = await _apiService.getToken();
       if (token == null) {
@@ -300,42 +278,18 @@ class _ProfilePageState extends State<ProfilePage> {
         // Mettre à jour le provider
         if (mounted) {
           await context.read<AuthProvider>().verifierConnexion();
-          
+
           // Recharger les données depuis le provider
           await _loadUserData();
-          
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Photo de profil mise à jour avec succès',
-                style: TextStyle(fontFamily: 'Space Grotesk'),
-              ),
-              backgroundColor: Colors.green,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
+
+          _showStatusDialog('Photo de profil mise à jour avec succès');
         }
       } else {
         throw Exception('Erreur lors de la mise à jour');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Erreur: ${e.toString()}',
-              style: const TextStyle(fontFamily: 'Space Grotesk'),
-            ),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isUploading = false;
-        });
+        _showStatusDialog('Erreur: ${e.toString()}', isError: true);
       }
     }
   }
@@ -501,7 +455,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       final nom = utilisateur?['nom'] ?? '';
                       final prenom = utilisateur?['prenom'] ?? '';
                       final nomComplet = '$prenom $nom'.trim();
-                      final email = utilisateur?['email'] ?? 'Email non disponible';
                       
                       return Column(
                         children: [
@@ -715,12 +668,20 @@ class _ProfilePageState extends State<ProfilePage> {
                   _ProfileTile(
                     icon: Icons.help_center,
                     label: "Centre d'aide",
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (context) => const HelpCenterPage()),
+                      );
+                    },
                   ),
                   _ProfileTile(
                     icon: Icons.mail,
                     label: 'Nous contacter',
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (context) => const ContactPage()),
+                      );
+                    },
                   ),
                   // Déconnexion
                   const SizedBox(height: 32),

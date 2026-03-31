@@ -8,11 +8,13 @@ class TransactionProvider with ChangeNotifier {
   String? _erreur;
   List<dynamic> _transactions = [];
   List<dynamic> _categories = [];
+  Map<String, dynamic>? _derniereNotificationCreee;
 
   bool get chargement => _chargement;
   String? get erreur => _erreur;
   List<dynamic> get transactions => _transactions;
   List<dynamic> get categories => _categories;
+  Map<String, dynamic>? get derniereNotificationCreee => _derniereNotificationCreee;
 
   Future<void> chargerTransactions({
     String? type,
@@ -45,9 +47,9 @@ class TransactionProvider with ChangeNotifier {
     }
   }
 
-  Future<void> chargerCategories() async {
+  Future<void> chargerCategories({String? type}) async {
     try {
-      _categories = await _apiService.obtenirCategories();
+      _categories = await _apiService.obtenirCategories(type: type);
       notifyListeners();
     } catch (e) {
       _erreur = e.toString();
@@ -69,7 +71,7 @@ class TransactionProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      await _apiService.creerTransaction(
+      final response = await _apiService.creerTransaction(
         type: type,
         montant: montant,
         categorieId: categorieId,
@@ -78,6 +80,8 @@ class TransactionProvider with ChangeNotifier {
         methodePaiement: methodePaiement,
         recurrente: recurrente,
       );
+
+      _derniereNotificationCreee = response['notification'] as Map<String, dynamic>?;
 
       _chargement = false;
       notifyListeners();

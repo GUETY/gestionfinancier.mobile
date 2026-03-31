@@ -26,7 +26,6 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final transactions = dashboardProvider.transactions ?? [];
     final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
-    final langue = authProvider.utilisateur?['langue'] ?? 'fr';
 
     // Calculer les données pour la semaine
     final now = DateTime.now();
@@ -91,7 +90,6 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
     final monthTotal = monthRevenus.reduce((a, b) => a + b) - monthDepenses.reduce((a, b) => a + b);
     
     // Calculer les données pour l'année (par trimestre)
-    final startOfYear = DateTime(now.year, 1, 1);
     List<double> yearRevenus = List.filled(4, 0.0);
     List<double> yearDepenses = List.filled(4, 0.0);
     double maxYearAmount = 1.0;
@@ -119,7 +117,6 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
     final yearTotal = yearRevenus.reduce((a, b) => a + b) - yearDepenses.reduce((a, b) => a + b);
 
     // Calcul des tendances
-    final lastWeek = now.subtract(const Duration(days: 7));
     final lastMonth = DateTime(now.year, now.month - 1, now.day);
     final lastYear = DateTime(now.year - 1, now.month, now.day);
 
@@ -406,9 +403,8 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final dashboardProvider = Provider.of<DashboardProvider>(context);
+    context.watch<DashboardProvider>();
     final authProvider = Provider.of<AuthProvider>(context);
-    final devise = authProvider.utilisateur?['devise'] ?? 'XOF';
     final langue = authProvider.utilisateur?['langue'] ?? 'fr';
     
     return Scaffold(

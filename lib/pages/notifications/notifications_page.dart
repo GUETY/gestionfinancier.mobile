@@ -22,7 +22,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
     switch (iconName) {
       case 'warning': return Icons.warning;
       case 'account_balance_wallet': return Icons.account_balance_wallet;
+      case 'wallet': return Icons.account_balance_wallet;
       case 'insights': return Icons.insights;
+      case 'trending_up': return Icons.trending_up;
+      case 'trending_down': return Icons.trending_down;
+      case 'payments': return Icons.payments;
       case 'verified_user': return Icons.verified_user;
       case 'celebration': return Icons.celebration;
       case 'shopping_bag': return Icons.shopping_bag;
@@ -31,6 +35,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Color _getColorFromString(String? colorName) {
+    if (colorName != null && colorName.startsWith('#')) {
+      final hex = colorName.replaceFirst('#', '');
+      final normalized = hex.length == 6 ? 'FF$hex' : hex;
+      final colorInt = int.tryParse(normalized, radix: 16);
+      if (colorInt != null) {
+        return Color(colorInt);
+      }
+    }
+
     switch (colorName) {
       case 'green': return Colors.green;
       case 'amber': return Colors.amber;
@@ -123,7 +136,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
       
       grouped[section]!.add({
         'id': notification['_id'],
-        'icon': _getIconFromString(notification['icon']),
+        'iconRaw': notification['icone'],
+        'icon': _getIconFromString(notification['icone']),
         'iconBg': _getColorFromString(notification['couleur']),
         'title': notification['titre'] ?? 'Notification',
         'subtitle': notification['message'] ?? '',
@@ -294,6 +308,11 @@ class _SwipeableNotificationCardState extends State<_SwipeableNotificationCard> 
   double _dragExtent = 0;
   bool _isHovered = false;
 
+  bool _isEmoji(String? value) {
+    if (value == null || value.isEmpty) return false;
+    return value.runes.any((r) => r > 255);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -414,11 +433,18 @@ class _SwipeableNotificationCardState extends State<_SwipeableNotificationCard> 
                       color: (notification['iconBg'] as Color).withOpacity(0.15),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(
-                      notification['icon'] as IconData,
-                      color: notification['iconBg'] as Color,
-                      size: 28,
-                    ),
+                    child: _isEmoji(notification['iconRaw'] as String?)
+                        ? Center(
+                            child: Text(
+                              notification['iconRaw'] as String,
+                              style: const TextStyle(fontSize: 24),
+                            ),
+                          )
+                        : Icon(
+                            notification['icon'] as IconData,
+                            color: notification['iconBg'] as Color,
+                            size: 28,
+                          ),
                   ),
                   title: Row(
                     children: [

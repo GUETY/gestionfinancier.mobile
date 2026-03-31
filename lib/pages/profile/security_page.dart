@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'change_password_page.dart';
+import 'widgets/status_animation_dialog.dart';
 
 class SecurityPage extends StatefulWidget {
   const SecurityPage({super.key});
@@ -199,30 +200,18 @@ class _SecurityPageState extends State<SecurityPage> {
   }
 
   void _showSuccessSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle, color: Colors.white),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(
-                  fontFamily: 'Space Grotesk',
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF10b981),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        duration: const Duration(seconds: 2),
-      ),
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: 'Succès !',
+          message: message,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
     );
   }
 

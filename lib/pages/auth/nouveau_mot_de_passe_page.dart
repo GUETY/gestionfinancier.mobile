@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/api_service.dart';
+import '../../widgets/status_animation_dialog.dart';
 import 'succes_reinitialisation_page.dart';
 
 
@@ -30,6 +31,23 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
   bool get _doPasswordsMatch => _passwordController.text == _confirmPasswordController.text && 
                                  _passwordController.text.isNotEmpty;
 
+  void _showStatusDialog(String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succes !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,21 +64,11 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
 
   Future<void> _resetPassword() async {
     if (!_isPasswordValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez respecter tous les critères de sécurité'),
-          backgroundColor: Color(0xFFef4444),
-        ),
-      );
+      _showStatusDialog('Veuillez respecter tous les critères de sécurité', isError: true);
       return;
     }
     if (!_doPasswordsMatch) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Les mots de passe ne correspondent pas'),
-          backgroundColor: Color(0xFFef4444),
-        ),
-      );
+      _showStatusDialog('Les mots de passe ne correspondent pas', isError: true);
       return;
     }
     setState(() => _loading = true);
@@ -77,9 +85,7 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur : ${e.toString()}'), backgroundColor: const Color(0xFFef4444)),
-      );
+      _showStatusDialog('Erreur : ${e.toString()}', isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

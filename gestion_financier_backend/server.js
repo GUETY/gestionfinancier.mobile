@@ -1,12 +1,13 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
 const dotenv = require('dotenv');
 const { Categorie } = require('./models');
 const { gestionnaireErreur, routeNonTrouvee } = require('./middleware/erreur');
 
-// Charger les variables d'environnement
-dotenv.config();
+// Charger les variables d'environnement (toujours depuis le dossier backend)
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 
@@ -95,6 +96,7 @@ app.use('/api/cartes', require('./routes/carteRoutes'));
 app.use('/api/objectifs', require('./routes/objectifEpargneRoutes'));
 app.use('/api/categories', require('./routes/categorieRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use('/api/support', require('./routes/supportRoutes'));
 
 // Middleware de gestion des erreurs (doit être après les routes)
 app.use(routeNonTrouvee);
@@ -115,7 +117,7 @@ const connectDB = async () => {
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Serveur démarré sur le port ${PORT}`);
       console.log(`📡 API disponible sur http://localhost:${PORT}`);
-      console.log(`📱 API accessible depuis mobile sur http://192.168.1.106:${PORT}`);
+      console.log(`📱 API accessible depuis mobile sur http://192.168.1.75:${PORT}`);
     });
   } catch (error) {
     console.error('❌ Erreur de connexion à MongoDB:', error.message);

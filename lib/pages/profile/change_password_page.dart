@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
+import 'widgets/status_animation_dialog.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -11,15 +13,115 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   final TextEditingController _currentController = TextEditingController();
   final TextEditingController _newController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
+  final ApiService _apiService = ApiService();
 
   bool _showCurrent = false;
   bool _showNew = false;
   bool _showConfirm = false;
+  bool _loading = false;
 
   bool get has8 => _newController.text.length >= 8;
   bool get hasDigit => RegExp(r'[0-9]').hasMatch(_newController.text);
   bool get hasSpecial => RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(_newController.text);
   bool get hasUpperLower => RegExp(r'(?=.*[a-z])(?=.*[A-Z])').hasMatch(_newController.text);
+
+  bool get _isPasswordStrong => has8 && hasDigit && hasSpecial && hasUpperLower;
+
+  @override
+  void initState() {
+    super.initState();
+    _newController.addListener(_onPasswordFieldsChanged);
+    _confirmController.addListener(_onPasswordFieldsChanged);
+  }
+
+  @override
+  void dispose() {
+    _newController.removeListener(_onPasswordFieldsChanged);
+    _confirmController.removeListener(_onPasswordFieldsChanged);
+    _currentController.dispose();
+    _newController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _onPasswordFieldsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _mettreAJourMotDePasse() async {
+    final motDePasseActuel = _currentController.text.trim();
+    final nouveauMotDePasse = _newController.text.trim();
+    final confirmation = _confirmController.text.trim();
+
+    if (motDePasseActuel.isEmpty || nouveauMotDePasse.isEmpty || confirmation.isEmpty) {
+      _showStatusDialog('Veuillez remplir tous les champs', isError: true);
+      return;
+    }
+
+    if (!_isPasswordStrong) {
+      _showStatusDialog(
+        'Le nouveau mot de passe ne respecte pas les critères de sécurité',
+        isError: true,
+      );
+      return;
+    }
+
+    if (nouveauMotDePasse != confirmation) {
+      _showStatusDialog('La confirmation du mot de passe ne correspond pas', isError: true);
+      return;
+    }
+
+    if (motDePasseActuel == nouveauMotDePasse) {
+      _showStatusDialog('Le nouveau mot de passe doit être différent de l\'ancien', isError: true);
+      return;
+    }
+
+    setState(() => _loading = true);
+
+    try {
+      await _apiService.modifierMotDePasse(
+        motDePasseActuel: motDePasseActuel,
+        nouveauMotDePasse: nouveauMotDePasse,
+      );
+
+      if (!mounted) return;
+      _showStatusDialog(
+        'Mot de passe mis à jour avec succès',
+        onClosed: () {
+          Navigator.of(context).pop();
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      _showStatusDialog(e.toString().replaceAll('Exception: ', ''), isError: true);
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  void _showStatusDialog(
+    String message, {
+    bool isError = false,
+    VoidCallback? onClosed,
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succès !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+            onClosed?.call();
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +162,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               const SizedBox(height: 18),
               _PasswordField(
                 label: 'Nouveau mot de passe',
-                icon: Icons.smoking_rooms, // vaping_rooms n'existe pas
+                icon: Icons.lock_reset,
                 controller: _newController,
                 show: _showNew,
                 onToggle: () => setState(() => _showNew = !_showNew),
@@ -120,8 +222,17 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     elevation: 4,
                     shadowColor: const Color(0xFF0d59f2),
                   ),
-                  onPressed: () {},
-                  child: const Text('Mettre à jour le mot de passe'),
+                  onPressed: _loading ? null : _mettreAJourMotDePasse,
+                  child: _loading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Mettre à jour le mot de passe'),
                 ),
               ),
               const SizedBox(height: 18),

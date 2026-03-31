@@ -55,6 +55,25 @@
 			<key>CFBundleURLName</key>
 			<string>com.example.gestionfinancier</string>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb4224039621178290</string>
+			</array>
+			<key>CFBundleURLName</key>
+			<string>facebook</string>
+		</dict>
+	</array>
+	<key>FacebookAppID</key>
+	<string>4224039621178290</string>
+	<key>FacebookDisplayName</key>
+	<string>Gestion Financier Mobile</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fbapi</string>
+		<string>fb-messenger-api</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
 	</array>
 </dict>
 </plist>

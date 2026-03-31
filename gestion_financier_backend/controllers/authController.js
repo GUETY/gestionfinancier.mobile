@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { Utilisateur, Categorie } = require('../models');
+const sendEmail = require('../utils/sendEmail');
 
 /**
  * Générer un token JWT
@@ -43,6 +44,33 @@ const inscription = async (req, res) => {
     
     // Créer les catégories par défaut pour l'utilisateur (si elles n'existent pas)
     await Categorie.creerCategoriesParDefaut();
+
+    // Envoi d'un email de bienvenue (best-effort: ne bloque pas l'inscription en cas d'erreur SMTP)
+    try {
+      const prenomAffiche = utilisateur.prenom || utilisateur.nom || 'Utilisateur';
+      await sendEmail({
+        to: utilisateur.email,
+        subject: 'Bienvenue sur Gestion Financier',
+        html: `
+          <div style="font-family: Arial, sans-serif; background:#f6f8fc; padding:24px;">
+            <div style="max-width:560px; margin:0 auto; background:#ffffff; border-radius:12px; padding:24px; border:1px solid #e5e7eb;">
+              <h2 style="margin:0 0 12px 0; color:#0d59f2;">Félicitations ${prenomAffiche} !</h2>
+              <p style="margin:0 0 12px 0; color:#111827; line-height:1.6;">
+                Votre inscription sur <strong>Gestion Financier</strong> est réussie.
+              </p>
+              <p style="margin:0 0 12px 0; color:#111827; line-height:1.6;">
+                Vous pouvez maintenant suivre vos revenus, vos dépenses, vos budgets et vos objectifs d'épargne en toute simplicité.
+              </p>
+              <p style="margin:16px 0 0 0; color:#6b7280; font-size:13px;">
+                Merci pour votre confiance et bienvenue dans l'application.
+              </p>
+            </div>
+          </div>
+        `
+      });
+    } catch (mailError) {
+      console.error('⚠️ Email de bienvenue non envoyé:', mailError.message);
+    }
     
     res.status(201).json({
       succes: true,
@@ -101,6 +129,23 @@ const connexion = async (req, res) => {
     
     console.log('✅ Utilisateur trouvé:', utilisateur.email);
     
+    // Si le compte est lié à Google sans mot de passe local,
+    // on initialise un mot de passe applicatif avec la saisie actuelle.
+    if (!utilisateur.motDePasse && utilisateur.googleId) {
+      utilisateur.motDePasse = motDePasse;
+      utilisateur.derniereConnexion = new Date();
+      await utilisateur.save();
+
+      const token = genererToken(utilisateur._id);
+
+      return res.status(200).json({
+        succes: true,
+        message: 'Connexion réussie',
+        token,
+        utilisateur: utilisateur.obtenirProfilPublic()
+      });
+    }
+
     // Vérifier le mot de passe
     const motDePasseValide = await utilisateur.comparerMotDePasse(motDePasse);
     
@@ -184,33 +229,42 @@ const obtenirProfil = async (req, res) => {
 const motDePasseOublie = async (req, res) => {
   try {
     const { email } = req.body;
-    
-    const utilisateur = await Utilisateur.findOne({ email });
-    
+    const emailNormalise = (email || '').toString().trim().toLowerCase();
+
+    if (!emailNormalise) {
+      return res.status(400).json({
+        succes: false,
+        message: 'Veuillez renseigner un email valide.'
+      });
+    }
+
+    const utilisateur = await Utilisateur.findOne({ email: emailNormalise });
+
     if (!utilisateur) {
       return res.status(404).json({
         succes: false,
-        message: 'Aucun compte avec cet email'
+        message: 'Aucun compte trouvé avec cet email.'
       });
     }
-    
+
     // Générer un token de réinitialisation
     const tokenReset = crypto.randomBytes(32).toString('hex');
-    
+
     // Hasher le token et le sauvegarder
     utilisateur.tokenResetMotDePasse = crypto
       .createHash('sha256')
       .update(tokenReset)
       .digest('hex');
-    
+
     // Définir l'expiration (10 minutes)
     utilisateur.dateExpirationTokenReset = Date.now() + 10 * 60 * 1000;
-    
+
     await utilisateur.save();
-    
+
     // Envoi de l'email avec le lien de réinitialisation
     const sendEmail = require('../utils/sendEmail');
-    const resetUrl = `${process.env.BASE_URL}/reset-password/${tokenReset}`;
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const resetUrl = `${baseUrl}/reset-password/${tokenReset}`;
     await sendEmail({
       to: utilisateur.email,
       subject: 'Réinitialisation de votre mot de passe',
@@ -226,7 +280,7 @@ const motDePasseOublie = async (req, res) => {
 
     res.status(200).json({
       succes: true,
-      message: 'Email de réinitialisation envoyé'
+      message: 'Email de réinitialisation envoyé.'
     });
   } catch (error) {
     res.status(500).json({

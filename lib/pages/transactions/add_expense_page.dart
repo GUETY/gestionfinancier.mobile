@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../utils/currency_helper.dart';
 import '../../utils/localization_helper.dart';
 import 'select_category_page.dart';
@@ -23,6 +24,94 @@ class _AddExpensePageState extends State<AddExpensePage> {
   DateTime selectedDate = DateTime.now();
   List<dynamic> apiCategories = [];
 
+  String _normalizeText(String value) {
+    final lower = value.toLowerCase().trim();
+    return lower
+        .replaceAll('é', 'e')
+        .replaceAll('è', 'e')
+        .replaceAll('ê', 'e')
+        .replaceAll('ë', 'e')
+        .replaceAll('à', 'a')
+        .replaceAll('â', 'a')
+        .replaceAll('ä', 'a')
+        .replaceAll('î', 'i')
+        .replaceAll('ï', 'i')
+        .replaceAll('ô', 'o')
+        .replaceAll('ö', 'o')
+        .replaceAll('ù', 'u')
+        .replaceAll('û', 'u')
+        .replaceAll('ü', 'u')
+        .replaceAll('ç', 'c');
+  }
+
+  String _canonicalCategoryName(String value) {
+    final normalized = _normalizeText(value);
+
+    if (normalized.contains('nourrit') || normalized.contains('aliment') || normalized.contains('course')) {
+      return 'alimentation';
+    }
+    if (normalized.contains('transport') || normalized.contains('deplacement') || normalized.contains('carburant')) {
+      return 'transport';
+    }
+    if (normalized.contains('shop') || normalized.contains('achat') || normalized.contains('boutique')) {
+      return 'shopping';
+    }
+    if (normalized.contains('sante') || normalized.contains('medical') || normalized.contains('medec')) {
+      return 'sante';
+    }
+    if (normalized.contains('loisir') || normalized.contains('divert')) {
+      return 'loisir';
+    }
+    if (normalized.contains('education') || normalized.contains('etude') || normalized.contains('scolar')) {
+      return 'education';
+    }
+    if (normalized.contains('voyage') || normalized.contains('vacance')) {
+      return 'voyage';
+    }
+    if (normalized.contains('loyer') || normalized.contains('logement') || normalized.contains('maison')) {
+      return 'logement';
+    }
+
+    return normalized;
+  }
+
+  String? _findCategoryIdByName(String uiCategoryName) {
+    if (apiCategories.isEmpty) return null;
+
+    final target = _canonicalCategoryName(uiCategoryName);
+
+    dynamic match;
+
+    for (final cat in apiCategories) {
+      final nom = (cat['nom'] ?? '').toString();
+      if (nom.isEmpty) continue;
+
+      final candidate = _canonicalCategoryName(nom);
+      if (candidate == target) {
+        match = cat;
+        break;
+      }
+    }
+
+    if (match == null) {
+      for (final cat in apiCategories) {
+        final nom = (cat['nom'] ?? '').toString();
+        if (nom.isEmpty) continue;
+
+        final candidate = _normalizeText(nom);
+        final normalizedTarget = _normalizeText(uiCategoryName);
+        if (candidate == normalizedTarget ||
+            candidate.contains(normalizedTarget) ||
+            normalizedTarget.contains(candidate)) {
+          match = cat;
+          break;
+        }
+      }
+    }
+
+    return (match != null ? match['_id'] : null) as String?;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -33,12 +122,16 @@ class _AddExpensePageState extends State<AddExpensePage> {
 
   Future<void> _chargerCategories() async {
     final transactionProvider = context.read<TransactionProvider>();
-    await transactionProvider.chargerCategories();
+    await transactionProvider.chargerCategories(type: 'depense');
     setState(() {
       apiCategories = transactionProvider.categories;
       if (apiCategories.isNotEmpty) {
-        selectedCategoryId = apiCategories[0]['_id'];
-        selectedCategory = apiCategories[0]['nom'];
+        selectedCategoryId = _findCategoryIdByName(selectedCategory) ?? apiCategories[0]['_id'];
+        final selectedApiCategory = apiCategories.firstWhere(
+          (cat) => cat['_id'] == selectedCategoryId,
+          orElse: () => apiCategories[0],
+        );
+        selectedCategory = selectedApiCategory['nom'] ?? selectedCategory;
       }
     });
   }
@@ -218,7 +311,10 @@ class _AddExpensePageState extends State<AddExpensePage> {
                               ),
                             );
                             if (result != null) {
-                              setState(() => selectedCategory = result);
+                              setState(() {
+                                selectedCategory = result;
+                                selectedCategoryId = _findCategoryIdByName(result);
+                              });
                             }
                           },
                           child: const Text(
@@ -250,12 +346,7 @@ class _AddExpensePageState extends State<AddExpensePage> {
                           onTap: () {
                             setState(() {
                               selectedCategory = category['name'];
-                              // Trouver la catégorie API correspondante
-                              final apiCategory = apiCategories.firstWhere(
-                                (cat) => cat['nom']?.toString().toLowerCase().contains(category['name'].toString().toLowerCase()) ?? false,
-                                orElse: () => apiCategories.isNotEmpty ? apiCategories[0] : {},
-                              );
-                              selectedCategoryId = apiCategory['_id'];
+                              selectedCategoryId = _findCategoryIdByName(category['name']);
                             });
                           },
                           child: Container(
@@ -497,6 +588,13 @@ class _AddExpensePageState extends State<AddExpensePage> {
                       if (succes && context.mounted) {
                         // Rafraîchir le dashboard
                         context.read<DashboardProvider>().rafraichir();
+
+                        final nouvelleNotif = transactionProvider.derniereNotificationCreee;
+                        if (nouvelleNotif != null) {
+                          context.read<NotificationProvider>().ajouterNotificationLocale(nouvelleNotif);
+                        } else {
+                          context.read<NotificationProvider>().chargerNotifications();
+                        }
                         
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(

@@ -127,7 +127,7 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setStateDialog) {
-          bool loading = false;
+          final loading = ValueNotifier<bool>(false);
           return AlertDialog(
             backgroundColor: const Color(0xFF182234),
             title: Text(
@@ -156,7 +156,7 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
                     ),
                   ),
                 ),
-                if (loading)
+                if (loading.value)
                   const Padding(
                     padding: EdgeInsets.only(top: 16.0),
                     child: CircularProgressIndicator(
@@ -175,12 +175,12 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
                   backgroundColor: const Color(0xFF0d59f2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-                onPressed: loading
+                onPressed: loading.value
                     ? null
                     : () async {
                         final montant = double.tryParse(controller.text);
                         if (montant != null && montant > 0) {
-                          setStateDialog(() => loading = true);
+                          setStateDialog(() => loading.value = true);
                           try {
                             await _apiService.ajouterContributionObjectif(
                               objectifId,
@@ -200,7 +200,7 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
                               );
                             }
                           } catch (e) {
-                            setStateDialog(() => loading = false);
+                            setStateDialog(() => loading.value = false);
                             if (mounted) {
                               Navigator.pop(context);
                               await Future.delayed(const Duration(milliseconds: 300));

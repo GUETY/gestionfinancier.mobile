@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'nouveau_mot_de_passe_page.dart';
+import '../../widgets/status_animation_dialog.dart';
 
 class EmailEnvoyePage extends StatelessWidget {
   const EmailEnvoyePage({super.key});
+
+  void _showStatusDialog(BuildContext context, String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succes !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
 
   Future<void> _openMailApp(BuildContext context) async {
     // Ouvre la boîte mail native de l'utilisateur
@@ -11,9 +28,7 @@ class EmailEnvoyePage extends StatelessWidget {
     if (await canLaunchUrl(emailLaunchUri)) {
       await launchUrl(emailLaunchUri);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Impossible d’ouvrir l’application email.')),
-      );
+      _showStatusDialog(context, 'Impossible d’ouvrir l’application email.', isError: true);
     }
   }
 

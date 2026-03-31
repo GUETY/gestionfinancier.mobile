@@ -1,9 +1,11 @@
 // lib/pages/auth/inscription_page.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../widgets/status_animation_dialog.dart';
 import '../../providers/auth_provider.dart';
 import 'connexion_page.dart';
 import 'succes_inscription_page.dart';
+import '../dashboard/dashboard_page.dart';
 
 class InscriptionPage extends StatefulWidget {
   const InscriptionPage({super.key});
@@ -17,6 +19,23 @@ class _InscriptionPageState extends State<InscriptionPage> {
   final _nomController = TextEditingController();
   final _emailController = TextEditingController();
   final _motDePasseController = TextEditingController();
+
+  void _showStatusDialog(String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succes !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -201,37 +220,6 @@ class _InscriptionPageState extends State<InscriptionPage> {
 
                     return Column(
                       children: [
-                        if (authProvider.erreur != null)
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.red.withOpacity(0.3),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.error_outline,
-                                  color: Colors.red,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    authProvider.erreur!,
-                                    style: const TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
@@ -255,12 +243,7 @@ class _InscriptionPageState extends State<InscriptionPage> {
                               final motDePasse = _motDePasseController.text;
 
                               if (nomComplet.isEmpty || email.isEmpty || motDePasse.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Veuillez remplir tous les champs'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                _showStatusDialog('Veuillez remplir tous les champs', isError: true);
                                 return;
                               }
 
@@ -282,6 +265,8 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                     builder: (context) => const SuccesInscriptionPage(),
                                   ),
                                 );
+                              } else if (authProvider.erreur != null && context.mounted) {
+                                _showStatusDialog(authProvider.erreur!, isError: true);
                               }
                             },
                             child: const Text("S'inscrire"),
@@ -338,7 +323,21 @@ class _InscriptionPageState extends State<InscriptionPage> {
                     const SizedBox(width: 24),
                     _SocialIcon(
                       icon: Icons.g_mobiledata,
-                      onTap: () {},
+                      onTap: () async {
+                        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+                        final succes = await authProvider.connexionAvecGoogle();
+
+                        if (succes && context.mounted) {
+                          Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (context) => const DashboardPage(),
+                            ),
+                            (route) => false,
+                          );
+                        } else if (authProvider.erreur != null && context.mounted) {
+                          _showStatusDialog(authProvider.erreur!, isError: true);
+                        }
+                      },
                     ),
                   ],
                 ),

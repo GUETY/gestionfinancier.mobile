@@ -1,7 +1,10 @@
+// ignore_for_file: unused_element
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../utils/currency_helper.dart';
 import '../../utils/localization_helper.dart';
 import '../transactions/transactions_page.dart';
@@ -77,6 +80,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
     // Charger les données du dashboard
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<DashboardProvider>().chargerDonneesDashboard();
+      context.read<NotificationProvider>().chargerNotifications();
     });
     
     _eyeAnimationController = AnimationController(
@@ -845,38 +849,143 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
   }
 
   IconData _getIconFromEmoji(String emoji) {
-    switch (emoji) {
+    final normalized = emoji.trim().toLowerCase();
+
+    // Couverture souple quand l'API envoie un nom de catégorie au lieu d'un emoji
+    if (normalized.contains('shop') || normalized.contains('achat') || normalized.contains('boutique')) {
+      return Icons.shopping_cart;
+    }
+    if (normalized.contains('sant') || normalized.contains('med')) {
+      return Icons.local_hospital;
+    }
+    if (normalized.contains('loisir') || normalized.contains('divert') || normalized.contains('jeu')) {
+      return Icons.sports_esports;
+    }
+
+    switch (normalized) {
+      case '🛒':
+      case '🛍️':
+      case '🛍':
+      case 'shopping':
+      case 'shop':
+      case 'shopping_cart':
+      case 'cart':
+      case 'achat':
+      case 'achats':
+        return Icons.shopping_cart;
       case '🍔':
+      case 'alimentation':
+      case 'nourriture':
+      case 'restauration':
+      case 'food':
         return Icons.restaurant;
       case '🚗':
+      case 'transport':
+      case 'déplacement':
+      case 'deplacement':
+      case 'carburant':
         return Icons.directions_car;
       case '💰':
+      case 'argent':
+      case 'revenu':
+      case 'salaire':
         return Icons.monetization_on;
       case '💼':
+      case 'travail':
+      case 'emploi':
         return Icons.work;
+      case '📈':
+        return Icons.trending_up;
+      case '💻':
+        return Icons.laptop;
+      case '🏅':
+        return Icons.workspace_premium;
+      case '🔁':
+        return Icons.sync_alt;
+      case '🏷️':
+      case '🏷':
+        return Icons.sell;
+      case '🏘️':
+      case '🏘':
+        return Icons.apartment;
+      case '📊':
+        return Icons.bar_chart;
+      case '💹':
+        return Icons.show_chart;
+      case '🤝':
+        return Icons.volunteer_activism;
       case '🏥':
+      case 'santé':
+      case 'sante':
+      case 'médical':
+      case 'medical':
+      case 'médecin':
+      case 'medecin':
         return Icons.local_hospital;
       case '📚':
+      case 'éducation':
+      case 'education':
+      case 'études':
+      case 'etudes':
+      case 'scolarité':
+      case 'scolarite':
         return Icons.school;
       case '🎮':
+      case 'loisir':
+      case 'loisirs':
+      case 'divertissement':
+      case 'jeu':
+      case 'jeux':
         return Icons.sports_esports;
       case '✈️':
+      case '✈':
+      case 'voyage':
+      case 'vacances':
         return Icons.flight;
       case '🏠':
+      case 'maison':
+      case 'logement':
+      case 'loyer':
         return Icons.home;
       case '💡':
+      case 'facture':
+      case 'factures':
+      case 'électricité':
+      case 'electricite':
+      case 'énergie':
+      case 'energie':
         return Icons.lightbulb;
       case '📱':
+      case 'téléphone':
+      case 'telephone':
+      case 'mobile':
+      case 'internet':
         return Icons.phone_android;
       case '🎬':
+      case 'cinéma':
+      case 'cinema':
+      case 'film':
+      case 'films':
         return Icons.movie;
       case '👕':
+      case 'vêtement':
+      case 'vetement':
+      case 'vêtements':
+      case 'vetements':
+      case 'mode':
         return Icons.checkroom;
       case '🎁':
+      case 'cadeau':
+      case 'cadeaux':
         return Icons.card_giftcard;
       case '💳':
+      case 'banque':
+      case 'carte':
+      case 'carte bancaire':
         return Icons.credit_card;
       case '📦':
+      case 'colis':
+      case 'livraison':
         return Icons.inventory_2;
       default:
         return Icons.attach_money;
@@ -1348,13 +1457,46 @@ class _DashboardNavBar extends StatelessWidget {
                 );
               },
             ),
-            IconButton(
-              icon: const Icon(Icons.notifications, color: Color(0xFF64748b), size: 28),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const NotificationsPage()),
-                );
-              },
+            Stack(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.notifications, color: Color(0xFF64748b), size: 28),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => const NotificationsPage()),
+                    );
+                  },
+                ),
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Consumer<NotificationProvider>(
+                    builder: (context, notifProvider, child) {
+                      final count = notifProvider.nombreNonLues;
+                      if (count == 0) return const SizedBox.shrink();
+
+                      return Container(
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF43F5E),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF0f172a), width: 2),
+                        ),
+                        child: Text(
+                          count > 9 ? '9+' : count.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
             IconButton(
               icon: const Icon(Icons.analytics, color: Color(0xFF64748b), size: 28),
@@ -1379,38 +1521,143 @@ class _DashboardNavBar extends StatelessWidget {
   }
   
   IconData _getIconFromEmoji(String emoji) {
-    switch (emoji) {
+    final normalized = emoji.trim().toLowerCase();
+
+    // Couverture souple quand l'API envoie un nom de catégorie au lieu d'un emoji
+    if (normalized.contains('shop') || normalized.contains('achat') || normalized.contains('boutique')) {
+      return Icons.shopping_cart;
+    }
+    if (normalized.contains('sant') || normalized.contains('med')) {
+      return Icons.local_hospital;
+    }
+    if (normalized.contains('loisir') || normalized.contains('divert') || normalized.contains('jeu')) {
+      return Icons.sports_esports;
+    }
+
+    switch (normalized) {
+      case '🛒':
+      case '🛍️':
+      case '🛍':
+      case 'shopping':
+      case 'shop':
+      case 'shopping_cart':
+      case 'cart':
+      case 'achat':
+      case 'achats':
+        return Icons.shopping_cart;
       case '🍔':
+      case 'alimentation':
+      case 'nourriture':
+      case 'restauration':
+      case 'food':
         return Icons.restaurant;
       case '🚗':
+      case 'transport':
+      case 'déplacement':
+      case 'deplacement':
+      case 'carburant':
         return Icons.directions_car;
       case '💰':
+      case 'argent':
+      case 'revenu':
+      case 'salaire':
         return Icons.monetization_on;
       case '💼':
+      case 'travail':
+      case 'emploi':
         return Icons.work;
+      case '📈':
+        return Icons.trending_up;
+      case '💻':
+        return Icons.laptop;
+      case '🏅':
+        return Icons.workspace_premium;
+      case '🔁':
+        return Icons.sync_alt;
+      case '🏷️':
+      case '🏷':
+        return Icons.sell;
+      case '🏘️':
+      case '🏘':
+        return Icons.apartment;
+      case '📊':
+        return Icons.bar_chart;
+      case '💹':
+        return Icons.show_chart;
+      case '🤝':
+        return Icons.volunteer_activism;
       case '🏥':
+      case 'santé':
+      case 'sante':
+      case 'médical':
+      case 'medical':
+      case 'médecin':
+      case 'medecin':
         return Icons.local_hospital;
       case '📚':
+      case 'éducation':
+      case 'education':
+      case 'études':
+      case 'etudes':
+      case 'scolarité':
+      case 'scolarite':
         return Icons.school;
       case '🎮':
+      case 'loisir':
+      case 'loisirs':
+      case 'divertissement':
+      case 'jeu':
+      case 'jeux':
         return Icons.sports_esports;
       case '✈️':
+      case '✈':
+      case 'voyage':
+      case 'vacances':
         return Icons.flight;
       case '🏠':
+      case 'maison':
+      case 'logement':
+      case 'loyer':
         return Icons.home;
       case '💡':
+      case 'facture':
+      case 'factures':
+      case 'électricité':
+      case 'electricite':
+      case 'énergie':
+      case 'energie':
         return Icons.lightbulb;
       case '📱':
+      case 'téléphone':
+      case 'telephone':
+      case 'mobile':
+      case 'internet':
         return Icons.phone_android;
       case '🎬':
+      case 'cinéma':
+      case 'cinema':
+      case 'film':
+      case 'films':
         return Icons.movie;
       case '👕':
+      case 'vêtement':
+      case 'vetement':
+      case 'vêtements':
+      case 'vetements':
+      case 'mode':
         return Icons.checkroom;
       case '🎁':
+      case 'cadeau':
+      case 'cadeaux':
         return Icons.card_giftcard;
       case '💳':
+      case 'banque':
+      case 'carte':
+      case 'carte bancaire':
         return Icons.credit_card;
       case '📦':
+      case 'colis':
+      case 'livraison':
         return Icons.inventory_2;
       default:
         return Icons.attach_money;

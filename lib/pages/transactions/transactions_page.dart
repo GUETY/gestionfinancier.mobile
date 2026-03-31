@@ -2,15 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import '../dashboard/dashboard_page.dart';
-import '../notifications/notifications_page.dart';
-import '../goals/savings_goals_page.dart';
 import 'add_expense_page.dart';
 import 'add_income_page.dart';
 import '../../providers/transaction_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../utils/currency_helper.dart';
-import '../../utils/localization_helper.dart';
 
 
 class TransactionsPage extends StatefulWidget {
@@ -27,6 +24,40 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
   String _searchQuery = '';
   String _selectedCategory = 'Toutes';
 
+  String _normalizeCategory(String value) {
+    return value
+        .toLowerCase()
+        .trim()
+        .replaceAll('é', 'e')
+        .replaceAll('è', 'e')
+        .replaceAll('ê', 'e')
+        .replaceAll('ë', 'e')
+        .replaceAll('à', 'a')
+        .replaceAll('â', 'a')
+        .replaceAll('ä', 'a')
+        .replaceAll('î', 'i')
+        .replaceAll('ï', 'i')
+        .replaceAll('ô', 'o')
+        .replaceAll('ö', 'o')
+        .replaceAll('ù', 'u')
+        .replaceAll('û', 'u')
+        .replaceAll('ü', 'u')
+        .replaceAll('ç', 'c');
+  }
+
+  String _canonicalCategory(String raw) {
+    final normalized = _normalizeCategory(raw);
+
+    if (normalized.contains('aliment')) return 'alimentation';
+    if (normalized.contains('transport')) return 'transport';
+    if (normalized.contains('loisir') || normalized.contains('divert')) return 'divertissement';
+    if (normalized.contains('facture')) return 'factures';
+    if (normalized.contains('service') || normalized.contains('abonnement')) return 'services';
+    if (normalized.contains('revenu')) return 'revenus';
+
+    return normalized;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +73,7 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TransactionProvider>(context, listen: false).chargerTransactions();
       Provider.of<TransactionProvider>(context, listen: false).chargerCategories();
+      Provider.of<NotificationProvider>(context, listen: false).chargerNotifications();
     });
     
     _animationController = AnimationController(
@@ -79,16 +111,22 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
       final montant = (t['montant'] ?? 0).toDouble();
       final categorie = t['categorie'] ?? {};
       final categorieNom = categorie['nom'] ?? 'Autre';
+      final iconeCategorie = categorie['icone'] ?? '💰';
       final date = t['date'] != null ? DateTime.parse(t['date']) : DateTime.now();
+      final isDepense = type == 'depense';
+      final transactionColor = isDepense
+          ? const Color(0xFFf43f5e)
+          : const Color(0xFF34d399);
       
       return {
         'id': t['_id'],
-        'icon': _getCategoryIcon(categorieNom),
-        'iconBg': _getCategoryColor(categorieNom),
+        'icon': _getIconFromEmoji(iconeCategorie),
+        'iconBg': transactionColor,
         'title': t['description'] ?? categorieNom,
         'subtitle': '${DateFormat('HH:mm').format(date)} • $categorieNom',
-        'amount': CurrencyHelper.formatAmountWithSign(montant, devise, isExpense: type == 'depense'),
+        'amount': CurrencyHelper.formatAmountWithSign(montant, devise, isExpense: isDepense),
         'amountColor': type == 'revenu' ? const Color(0xFF10B981) : Colors.white,
+        'type': type,
         'category': categorieNom,
         'section': _getDateSection(date),
         'date': date,
@@ -111,39 +149,148 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
     }
   }
 
-  IconData _getCategoryIcon(String category) {
-    final categoryLower = category.toLowerCase();
-    if (categoryLower.contains('alimentaire') || categoryLower.contains('supermarché')) {
-      return Icons.shopping_cart;
-    } else if (categoryLower.contains('transport') || categoryLower.contains('essence')) {
-      return Icons.local_gas_station;
-    } else if (categoryLower.contains('restaurant') || categoryLower.contains('loisir')) {
-      return Icons.restaurant;
-    } else if (categoryLower.contains('facture') || categoryLower.contains('électricité')) {
-      return Icons.bolt;
-    } else if (categoryLower.contains('service') || categoryLower.contains('abonnement')) {
-      return Icons.subscriptions;
-    } else if (categoryLower.contains('revenu') || categoryLower.contains('salaire')) {
-      return Icons.payments;
-    } else if (categoryLower.contains('santé')) {
-      return Icons.medical_services;
-    } else if (categoryLower.contains('shopping') || categoryLower.contains('vêtement')) {
-      return Icons.shopping_bag;
-    }
-    return Icons.receipt;
-  }
+  IconData _getIconFromEmoji(String emoji) {
+    final normalized = emoji.trim().toLowerCase();
 
-  Color _getCategoryColor(String category) {
-    final categoryLower = category.toLowerCase();
-    if (categoryLower.contains('alimentaire')) return const Color(0xFFFFB300);
-    if (categoryLower.contains('transport')) return const Color(0xFF38BDF8);
-    if (categoryLower.contains('restaurant') || categoryLower.contains('loisir')) return const Color(0xFFF43F5E);
-    if (categoryLower.contains('facture')) return const Color(0xFF6366F1);
-    if (categoryLower.contains('service')) return const Color(0xFF8B5CF6);
-    if (categoryLower.contains('revenu')) return const Color(0xFF10B981);
-    if (categoryLower.contains('santé')) return const Color(0xFFEC4899);
-    if (categoryLower.contains('shopping')) return const Color(0xFFF59E0B);
-    return const Color(0xFF64748B);
+    // Couverture souple quand l'API envoie un nom de catégorie au lieu d'un emoji
+    if (normalized.contains('shop') || normalized.contains('achat') || normalized.contains('boutique')) {
+      return Icons.shopping_cart;
+    }
+    if (normalized.contains('sant') || normalized.contains('med')) {
+      return Icons.local_hospital;
+    }
+    if (normalized.contains('loisir') || normalized.contains('divert') || normalized.contains('jeu')) {
+      return Icons.sports_esports;
+    }
+
+    switch (normalized) {
+      case '🛒':
+      case '🛍️':
+      case '🛍':
+      case 'shopping':
+      case 'shop':
+      case 'shopping_cart':
+      case 'cart':
+      case 'achat':
+      case 'achats':
+        return Icons.shopping_cart;
+      case '🍔':
+      case 'alimentation':
+      case 'nourriture':
+      case 'restauration':
+      case 'food':
+        return Icons.restaurant;
+      case '🚗':
+      case 'transport':
+      case 'déplacement':
+      case 'deplacement':
+      case 'carburant':
+        return Icons.directions_car;
+      case '💰':
+      case 'argent':
+      case 'revenu':
+      case 'salaire':
+        return Icons.monetization_on;
+      case '💼':
+      case 'travail':
+      case 'emploi':
+        return Icons.work;
+      case '📈':
+        return Icons.trending_up;
+      case '💻':
+        return Icons.laptop;
+      case '🏅':
+        return Icons.workspace_premium;
+      case '🔁':
+        return Icons.sync_alt;
+      case '🏷️':
+      case '🏷':
+        return Icons.sell;
+      case '🏘️':
+      case '🏘':
+        return Icons.apartment;
+      case '📊':
+        return Icons.bar_chart;
+      case '💹':
+        return Icons.show_chart;
+      case '🤝':
+        return Icons.volunteer_activism;
+      case '🏥':
+      case 'santé':
+      case 'sante':
+      case 'médical':
+      case 'medical':
+      case 'médecin':
+      case 'medecin':
+        return Icons.local_hospital;
+      case '📚':
+      case 'éducation':
+      case 'education':
+      case 'études':
+      case 'etudes':
+      case 'scolarité':
+      case 'scolarite':
+        return Icons.school;
+      case '🎮':
+      case 'loisir':
+      case 'loisirs':
+      case 'divertissement':
+      case 'jeu':
+      case 'jeux':
+        return Icons.sports_esports;
+      case '✈️':
+      case '✈':
+      case 'voyage':
+      case 'vacances':
+        return Icons.flight;
+      case '🏠':
+      case 'maison':
+      case 'logement':
+      case 'loyer':
+        return Icons.home;
+      case '💡':
+      case 'facture':
+      case 'factures':
+      case 'électricité':
+      case 'electricite':
+      case 'énergie':
+      case 'energie':
+        return Icons.lightbulb;
+      case '📱':
+      case 'téléphone':
+      case 'telephone':
+      case 'mobile':
+      case 'internet':
+        return Icons.phone_android;
+      case '🎬':
+      case 'cinéma':
+      case 'cinema':
+      case 'film':
+      case 'films':
+        return Icons.movie;
+      case '👕':
+      case 'vêtement':
+      case 'vetement':
+      case 'vêtements':
+      case 'vetements':
+      case 'mode':
+        return Icons.checkroom;
+      case '🎁':
+      case 'cadeau':
+      case 'cadeaux':
+        return Icons.card_giftcard;
+      case '💳':
+      case 'banque':
+      case 'carte':
+      case 'carte bancaire':
+        return Icons.credit_card;
+      case '📦':
+      case 'colis':
+      case 'livraison':
+        return Icons.inventory_2;
+      default:
+        return Icons.attach_money;
+    }
   }
 
   List<Map<String, dynamic>> _getFilteredTransactions(List<dynamic> transactions) {
@@ -152,9 +299,14 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
       final matchesSearch = _searchQuery.isEmpty ||
           transaction['title'].toString().toLowerCase().contains(_searchQuery) ||
           transaction['category'].toString().toLowerCase().contains(_searchQuery);
-      
+
+      final selectedCanonical = _canonicalCategory(_selectedCategory);
+      final transactionCategoryCanonical = _canonicalCategory(transaction['category'].toString());
+      final transactionType = transaction['type']?.toString().toLowerCase() ?? 'depense';
+
       final matchesCategory = _selectedCategory == 'Toutes' ||
-          transaction['category'] == _selectedCategory;
+          (selectedCanonical == 'revenus' && transactionType == 'revenu') ||
+          transactionCategoryCanonical == selectedCanonical;
       
       return matchesSearch && matchesCategory;
     }).toList();
@@ -641,6 +793,7 @@ class _AnimatedTransactionItemState extends State<_AnimatedTransactionItem> {
   }
 }
 
+// ignore: unused_element
 class _TransactionItem extends StatelessWidget {
   final IconData icon;
   final Color iconBg;
@@ -809,9 +962,42 @@ class _TransactionsNavBar extends StatelessWidget {
               icon: const Icon(Icons.track_changes, color: Color(0xFF64748b), size: 28),
               onPressed: () => _naviguerVers(context, 2),
             ),
-            IconButton(
-              icon: const Icon(Icons.notifications, color: Color(0xFF64748b), size: 28),
-              onPressed: () => _naviguerVers(context, 3),
+            Stack(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.notifications, color: Color(0xFF64748b), size: 28),
+                  onPressed: () => _naviguerVers(context, 3),
+                ),
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Consumer<NotificationProvider>(
+                    builder: (context, notifProvider, child) {
+                      final count = notifProvider.nombreNonLues;
+                      if (count == 0) return const SizedBox.shrink();
+
+                      return Container(
+                        padding: const EdgeInsets.all(4),
+                        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF43F5E),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF0f172a), width: 2),
+                        ),
+                        child: Text(
+                          count > 9 ? '9+' : count.toString(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
             IconButton(
               icon: const Icon(Icons.analytics, color: Color(0xFF64748b), size: 28),

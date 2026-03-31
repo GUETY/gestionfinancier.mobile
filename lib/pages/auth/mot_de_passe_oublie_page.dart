@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 
 import '../../services/api_service.dart';
+import '../../widgets/status_animation_dialog.dart';
 
 class MotDePasseOubliePage extends StatefulWidget {
   const MotDePasseOubliePage({super.key});
@@ -15,12 +16,27 @@ class _MotDePasseOubliePageState extends State<MotDePasseOubliePage> {
   final TextEditingController _emailController = TextEditingController();
   bool _loading = false;
 
+  void _showStatusDialog(String message, {bool isError = false}) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatusAnimationDialog(
+          title: isError ? 'Erreur' : 'Succes !',
+          message: message,
+          isError: isError,
+          onClose: () {
+            Navigator.of(dialogContext).pop();
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _envoyerLien() async {
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Veuillez entrer un email valide'), backgroundColor: Color(0xFFef4444)),
-      );
+      _showStatusDialog('Veuillez entrer un email valide', isError: true);
       return;
     }
     setState(() => _loading = true);
@@ -32,9 +48,8 @@ class _MotDePasseOubliePageState extends State<MotDePasseOubliePage> {
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur : ${e.toString()}'), backgroundColor: const Color(0xFFef4444)),
-      );
+      final message = e.toString().replaceFirst('Exception: ', '').trim();
+      _showStatusDialog(message.isEmpty ? 'Adresse email introuvable.' : message, isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -317,48 +332,3 @@ class _MotDePasseOubliePageState extends State<MotDePasseOubliePage> {
   }
 }
 
-class _ChampEmail extends StatelessWidget {
-  final TextEditingController? controller;
-  const _ChampEmail({this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 56,
-      decoration: BoxDecoration(
-        color: const Color(0xFF1b2333),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0xFF3b4354)),
-      ),
-      child: Row(
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Icon(Icons.mail_outline, color: Color(0x66FFFFFF), size: 22),
-          ),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              style: const TextStyle(
-                color: Colors.white,
-                fontFamily: 'SpaceGrotesk',
-                fontSize: 16,
-              ),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                hintText: 'votre@email.com',
-                hintStyle: TextStyle(
-                  color: Color(0x669ca6ba),
-                  fontFamily: 'SpaceGrotesk',
-                  fontSize: 16,
-                ),
-                contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 0),
-              ),
-              keyboardType: TextInputType.emailAddress,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

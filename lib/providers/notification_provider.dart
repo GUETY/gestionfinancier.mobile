@@ -9,6 +9,7 @@ class NotificationProvider with ChangeNotifier {
   bool _chargement = false;
   String? _erreur;
   List<dynamic> _notifications = [];
+  final Set<String> _notifsAfficheesSession = <String>{};
 
   bool get chargement => _chargement;
   String? get erreur => _erreur;
@@ -25,13 +26,23 @@ class NotificationProvider with ChangeNotifier {
 
     try {
       final notifs = await _apiService.obtenirNotifications();
-      // Détecter si une notification d'objectif atteint non lue vient d'arriver
-      final nouvelles = notifs.where((n) => n['type'] == 'objectif_atteint' && n['lue'] == false).toList();
+      // Détecter les nouvelles notifications importantes non lues
+      final nouvelles = notifs.where((n) {
+        final type = n['type'];
+        final id = n['_id']?.toString();
+        final nonLue = n['lue'] == false;
+        if (id == null || !nonLue) return false;
+        final pertinente = type == 'objectif_atteint' || type == 'transaction';
+        if (!pertinente || _notifsAfficheesSession.contains(id)) return false;
+        return true;
+      }).toList();
+
       if (nouvelles.isNotEmpty) {
-        // Import dynamique pour éviter erreur d'import cyclique
-        // ignore: import_of_legacy_library_into_null_safe
-        // ignore: unused_import
         for (var n in nouvelles) {
+          final id = n['_id']?.toString();
+          if (id != null) {
+            _notifsAfficheesSession.add(id);
+          }
           notifHelper.NotificationHelper.showNotification(
             title: n['titre'] ?? 'Objectif atteint',
             body: n['message'] ?? '',
@@ -99,6 +110,26 @@ class NotificationProvider with ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  void ajouterNotificationLocale(Map<String, dynamic> notification) {
+    final id = notification['_id']?.toString();
+    if (id != null && _notifications.any((n) => n['_id']?.toString() == id)) {
+      return;
+    }
+
+    _notifications.insert(0, notification);
+    notifyListeners();
+
+    final notifId = notification['_id']?.toString();
+    if (notifId != null) {
+      _notifsAfficheesSession.add(notifId);
+    }
+
+    notifHelper.NotificationHelper.showNotification(
+      title: notification['titre'] ?? 'Nouvelle notification',
+      body: notification['message'] ?? '',
+    );
   }
 
   void vider() {

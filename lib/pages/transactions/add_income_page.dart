@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import 'select_income_category_page.dart';
 import '../../providers/transaction_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
 import '../../utils/currency_helper.dart';
 import '../../utils/localization_helper.dart';
 
@@ -23,13 +23,168 @@ class _AddIncomePageState extends State<AddIncomePage> {
   bool isRecurring = true;
   DateTime selectedDate = DateTime.now();
   String note = "";
+  List<dynamic> apiCategories = [];
+
+  IconData _getIconFromEmoji(String emoji) {
+    final normalized = emoji.trim().toLowerCase();
+    switch (normalized) {
+      case '💰':
+        return Icons.monetization_on;
+      case '💼':
+        return Icons.work;
+      case '📈':
+        return Icons.trending_up;
+      case '🎁':
+        return Icons.card_giftcard;
+      case '💻':
+        return Icons.laptop;
+      case '💵':
+        return Icons.payments;
+      case '🏅':
+        return Icons.workspace_premium;
+      case '🔁':
+        return Icons.sync_alt;
+      case '🏷️':
+      case '🏷':
+        return Icons.sell;
+      case '🏘️':
+      case '🏘':
+        return Icons.apartment;
+      case '📊':
+        return Icons.bar_chart;
+      case '💹':
+        return Icons.show_chart;
+      case '🤝':
+        return Icons.volunteer_activism;
+      default:
+        return Icons.attach_money;
+    }
+  }
+
+  String _normalizeText(String value) {
+    final lower = value.toLowerCase().trim();
+    return lower
+        .replaceAll('é', 'e')
+        .replaceAll('è', 'e')
+        .replaceAll('ê', 'e')
+        .replaceAll('ë', 'e')
+        .replaceAll('à', 'a')
+        .replaceAll('â', 'a')
+        .replaceAll('ä', 'a')
+        .replaceAll('î', 'i')
+        .replaceAll('ï', 'i')
+        .replaceAll('ô', 'o')
+        .replaceAll('ö', 'o')
+        .replaceAll('ù', 'u')
+        .replaceAll('û', 'u')
+        .replaceAll('ü', 'u')
+        .replaceAll('ç', 'c');
+  }
+
+  String _canonicalIncomeCategoryName(String value) {
+    final normalized = _normalizeText(value);
+
+    if (normalized.contains('salaire') || normalized.contains('prime')) {
+      return 'salaire';
+    }
+    if (normalized.contains('bonus')) {
+      return 'bonus';
+    }
+    if (normalized.contains('freelance')) {
+      return 'freelance';
+    }
+    if (normalized.contains('business') || normalized.contains('vente') || normalized.contains('location') || normalized.contains('entreprise')) {
+      return 'business';
+    }
+    if (normalized.contains('invest') || normalized.contains('interet') || normalized.contains('dividend')) {
+      return 'investissement';
+    }
+    if (normalized.contains('cadeau') || normalized.contains('gift')) {
+      return 'cadeau';
+    }
+    if (normalized.contains('rembours') || normalized.contains('social') || normalized.contains('autre')) {
+      return 'autre';
+    }
+
+    return normalized;
+  }
+
+  String? _findIncomeCategoryIdByName(String uiCategoryName) {
+    if (apiCategories.isEmpty) return null;
+
+    final normalizedTarget = _normalizeText(uiCategoryName);
+    final target = _canonicalIncomeCategoryName(uiCategoryName);
+
+    dynamic match;
+
+    // 1) Match exact sur le nom de catégorie
+    for (final cat in apiCategories) {
+      final nom = (cat['nom'] ?? '').toString();
+      if (nom.isEmpty) continue;
+      if (_normalizeText(nom) == normalizedTarget) {
+        match = cat;
+        break;
+      }
+    }
+
+    // 2) Match partiel sur le nom
+    if (match == null) {
+      for (final cat in apiCategories) {
+        final nom = (cat['nom'] ?? '').toString();
+        if (nom.isEmpty) continue;
+
+        final candidate = _normalizeText(nom);
+        if (candidate.contains(normalizedTarget) || normalizedTarget.contains(candidate)) {
+          match = cat;
+          break;
+        }
+      }
+    }
+
+    // 3) Match canonique (synonymes)
+    for (final cat in apiCategories) {
+      if (match != null) break;
+      final nom = (cat['nom'] ?? '').toString();
+      if (nom.isEmpty) continue;
+
+      final candidate = _canonicalIncomeCategoryName(nom);
+      if (candidate == target) {
+        match = cat;
+        break;
+      }
+    }
+
+    // Fallback sécurisé: catégorie revenu "Autre" au lieu de forcer "Salaire"
+    match ??= apiCategories.cast<dynamic>().firstWhere(
+      (cat) => _canonicalIncomeCategoryName((cat?['nom'] ?? '').toString()) == 'autre',
+      orElse: () => null,
+    );
+
+    return (match != null ? match['_id'] : null) as String?;
+  }
+
+  Future<void> _chargerCategories() async {
+    final transactionProvider = context.read<TransactionProvider>();
+    await transactionProvider.chargerCategories(type: 'revenu');
+
+    setState(() {
+      apiCategories = transactionProvider.categories;
+      if (apiCategories.isNotEmpty) {
+        selectedCategoryId = _findIncomeCategoryIdByName(selectedCategory) ?? apiCategories[0]['_id'];
+        final selectedApiCategory = apiCategories.firstWhere(
+          (cat) => cat['_id'] == selectedCategoryId,
+          orElse: () => apiCategories[0],
+        );
+        selectedCategory = selectedApiCategory['nom'] ?? selectedCategory;
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-    // Charger les catégories
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<TransactionProvider>(context, listen: false).chargerCategories();
+      _chargerCategories();
     });
   }
 
@@ -39,13 +194,6 @@ class _AddIncomePageState extends State<AddIncomePage> {
     _descriptionController.dispose();
     super.dispose();
   }
-
-  final List<Map<String, dynamic>> categories = [
-    {'name': 'Salaire', 'icon': Icons.work, 'color': const Color(0xFF00e676)},
-    {'name': 'Freelance', 'icon': Icons.laptop, 'color': const Color(0xFF64748b)},
-    {'name': 'Investissement', 'icon': Icons.trending_up, 'color': const Color(0xFF64748b)},
-    {'name': 'Cadeau', 'icon': Icons.card_giftcard, 'color': const Color(0xFF64748b)},
-  ];
 
   String _formatDate(DateTime date) {
     final months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
@@ -181,7 +329,11 @@ class _AddIncomePageState extends State<AddIncomePage> {
                             final result = await Navigator.of(context).push(
                               PageRouteBuilder(
                                 pageBuilder: (context, animation, secondaryAnimation) {
-                                  return SelectIncomeCategoryPage(initialCategory: selectedCategory);
+                                  return SelectIncomeCategoryPage(
+                                    initialCategory: selectedCategory,
+                                    categories: apiCategories,
+                                    selectedCategoryId: selectedCategoryId,
+                                  );
                                 },
                                 transitionsBuilder: (context, animation, secondaryAnimation, child) {
                                   return SlideTransition(
@@ -196,7 +348,12 @@ class _AddIncomePageState extends State<AddIncomePage> {
                               ),
                             );
                             if (result != null) {
-                              setState(() => selectedCategory = result);
+                              if (result is Map) {
+                                setState(() {
+                                  selectedCategory = (result['name'] ?? selectedCategory).toString();
+                                  selectedCategoryId = result['id']?.toString();
+                                });
+                              }
                             }
                           },
                           child: const Text(
@@ -220,13 +377,19 @@ class _AddIncomePageState extends State<AddIncomePage> {
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
                       ),
-                      itemCount: categories.length,
+                      itemCount: apiCategories.length,
                       itemBuilder: (context, index) {
-                        final category = categories[index];
-                        final isSelected = selectedCategory == category['name'];
+                        final category = apiCategories[index] as Map<String, dynamic>;
+                        final categoryId = category['_id']?.toString();
+                        final categoryName = (category['nom'] ?? 'Autre').toString();
+                        final emojiIcon = (category['icone'] ?? '💰').toString();
+                        final isSelected = selectedCategoryId == categoryId;
                         return GestureDetector(
                           onTap: () {
-                            setState(() => selectedCategory = category['name']);
+                            setState(() {
+                              selectedCategory = categoryName;
+                              selectedCategoryId = categoryId;
+                            });
                           },
                           child: Container(
                             decoration: BoxDecoration(
@@ -256,14 +419,14 @@ class _AddIncomePageState extends State<AddIncomePage> {
                                     color: isSelected ? const Color(0xFF00e676) : const Color(0xFF2a3f5f),
                                   ),
                                   child: Icon(
-                                    category['icon'],
+                                    _getIconFromEmoji(emojiIcon),
                                     color: isSelected ? Colors.white : const Color(0xFF64748b),
                                     size: 20,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
                                 Text(
-                                  category['name'],
+                                  categoryName,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
@@ -446,21 +609,13 @@ class _AddIncomePageState extends State<AddIncomePage> {
                         return;
                       }
 
-                      // Trouver l'ID de la catégorie sélectionnée
-                      String? categorieId;
-                      if (transactionProvider.categories.isNotEmpty) {
-                        final categorie = transactionProvider.categories.firstWhere(
-                          (cat) => cat['nom']?.toLowerCase() == selectedCategory.toLowerCase() ||
-                                   cat['nom']?.toLowerCase().contains(selectedCategory.toLowerCase()) == true,
-                          orElse: () => transactionProvider.categories.first,
-                        );
-                        categorieId = categorie['_id'];
-                      }
+                      // Utiliser uniquement l'ID de la catégorie réellement sélectionnée
+                      final categorieId = selectedCategoryId;
 
                       if (categorieId == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Catégorie non trouvée'),
+                            content: Text('Veuillez sélectionner une catégorie de revenu valide'),
                             backgroundColor: Colors.red,
                           ),
                         );
@@ -479,6 +634,13 @@ class _AddIncomePageState extends State<AddIncomePage> {
                       if (succes && context.mounted) {
                         // Rafraîchir le dashboard
                         context.read<DashboardProvider>().rafraichir();
+
+                        final nouvelleNotif = transactionProvider.derniereNotificationCreee;
+                        if (nouvelleNotif != null) {
+                          context.read<NotificationProvider>().ajouterNotificationLocale(nouvelleNotif);
+                        } else {
+                          context.read<NotificationProvider>().chargerNotifications();
+                        }
                         
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(

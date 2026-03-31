@@ -110,14 +110,46 @@ categorieSchema.statics.creerCategoriesParDefaut = async function() {
     { nom: 'Investissement', nomAnglais: 'Investment', type: 'revenu', icone: '📈', couleur: '#9C27B0', parDefaut: true, ordre: 13 },
     { nom: 'Cadeau', nomAnglais: 'Gift', type: 'revenu', icone: '🎁', couleur: '#FF9800', parDefaut: true, ordre: 14 },
     { nom: 'Freelance', nomAnglais: 'Freelance', type: 'revenu', icone: '💻', couleur: '#00BCD4', parDefaut: true, ordre: 15 },
-    { nom: 'Autre', nomAnglais: 'Other', type: 'revenu', icone: '💵', couleur: '#607D8B', parDefaut: true, ordre: 16 }
+    { nom: 'Autre', nomAnglais: 'Other', type: 'revenu', icone: '💵', couleur: '#607D8B', parDefaut: true, ordre: 16 },
+    { nom: 'Bonus', nomAnglais: 'Bonus', type: 'revenu', icone: '🏅', couleur: '#22C55E', parDefaut: true, ordre: 17 },
+    { nom: 'Remboursement', nomAnglais: 'Refund', type: 'revenu', icone: '🔁', couleur: '#06B6D4', parDefaut: true, ordre: 18 },
+    { nom: 'Vente', nomAnglais: 'Sales', type: 'revenu', icone: '🏷️', couleur: '#3B82F6', parDefaut: true, ordre: 19 },
+    { nom: 'Location', nomAnglais: 'Rent', type: 'revenu', icone: '🏘️', couleur: '#14B8A6', parDefaut: true, ordre: 20 },
+    { nom: 'Intérêts', nomAnglais: 'Interest', type: 'revenu', icone: '📊', couleur: '#8B5CF6', parDefaut: true, ordre: 21 },
+    { nom: 'Dividendes', nomAnglais: 'Dividends', type: 'revenu', icone: '💹', couleur: '#EC4899', parDefaut: true, ordre: 22 },
+    { nom: 'Aide Sociale', nomAnglais: 'Social Assistance', type: 'revenu', icone: '🤝', couleur: '#F59E0B', parDefaut: true, ordre: 23 }
   ];
-  
-  // Vérifier si les catégories par défaut existent déjà
-  const count = await this.countDocuments({ parDefaut: true });
-  if (count === 0) {
-    await this.insertMany(categoriesParDefaut);
-    console.log('✅ Catégories par défaut créées');
+
+  // Insérer les catégories par défaut manquantes même si la base contient déjà des catégories.
+  // Cela permet d'ajouter de nouvelles catégories lors d'une mise à jour sans supprimer les existantes.
+  let createdCount = 0;
+  for (const categorie of categoriesParDefaut) {
+    const exists = await this.exists({
+      parDefaut: true,
+      type: categorie.type,
+      nom: categorie.nom,
+    });
+
+    if (!exists) {
+      await this.create(categorie);
+      createdCount += 1;
+    } else {
+      await this.updateOne(
+        { parDefaut: true, type: categorie.type, nom: categorie.nom },
+        {
+          $set: {
+            nomAnglais: categorie.nomAnglais,
+            icone: categorie.icone,
+            couleur: categorie.couleur,
+            ordre: categorie.ordre,
+          },
+        }
+      );
+    }
+  }
+
+  if (createdCount > 0) {
+    console.log(`✅ ${createdCount} catégorie(s) par défaut ajoutée(s)`);
   }
 };
 
