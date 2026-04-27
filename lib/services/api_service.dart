@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_config.dart';
@@ -21,17 +22,17 @@ class ApiService {
     for (final baseUrl in candidates) {
       final url = Uri.parse('$baseUrl$path');
       try {
-        print('🌐 Tentative API: $url');
+        debugPrint('🌐 Tentative API: $url');
         final response = await http
             .post(url, headers: headers, body: body)
             .timeout(ApiConfig.timeout);
         return response;
       } on TimeoutException {
         lastError = Exception('Timeout sur $baseUrl');
-        print('⏱️ Timeout sur $baseUrl');
+        debugPrint('⏱️ Timeout sur $baseUrl');
       } on SocketException {
         lastError = Exception('Serveur injoignable sur $baseUrl');
-        print('📡 Serveur injoignable sur $baseUrl');
+        debugPrint('📡 Serveur injoignable sur $baseUrl');
       }
     }
 
@@ -121,7 +122,7 @@ class ApiService {
       'prenom': prenom,
       'email': email,
       'motDePasse': motDePasse,
-      if (telephone != null) 'telephone': telephone,
+      'telephone': ?telephone,
     });
 
     final response = await http
@@ -234,14 +235,14 @@ class ApiService {
         'photoUrl': photoUrl,
       });
 
-      print('📤 Envoi de la requête Google...');
+      debugPrint('📤 Envoi de la requête Google...');
       final response = await _postWithFallback(
         path: '/api/auth/google',
         headers: headers,
         body: body,
       );
 
-      print('✅ Réponse reçue - Status: ${response.statusCode}');
+      debugPrint('✅ Réponse reçue - Status: ${response.statusCode}');
       final data = _handleResponse(response);
 
       // Sauvegarder le token
@@ -249,16 +250,16 @@ class ApiService {
         await _saveToken(data['token']);
       }
 
-      print('🎉 Connexion Google réussie!');
+      debugPrint('🎉 Connexion Google réussie!');
       return data;
     } on TimeoutException {
       // Gérer proprement le timeout pour éviter le message brut TimeoutException
-      print('⏱️ Timeout connexion Google (> ${ApiConfig.timeout.inSeconds}s)');
+      debugPrint('⏱️ Timeout connexion Google (> ${ApiConfig.timeout.inSeconds}s)');
       throw Exception(
         'Le serveur ne répond pas à temps. Vérifiez que le backend est lancé puis réessayez.',
       );
     } catch (e) {
-      print('❌ Erreur connexion Google: $e');
+      debugPrint('❌ Erreur connexion Google: $e');
       throw Exception(
         'Impossible de joindre le serveur de connexion Google. Vérifiez l\'URL API et votre réseau.',
       );
@@ -274,7 +275,7 @@ class ApiService {
   }) async {
     try {
       final url = Uri.parse('${ApiConfig.baseUrl}/api/auth/facebook');
-      print('🌐 Connexion Facebook - URL: $url');
+      debugPrint('🌐 Connexion Facebook - URL: $url');
       final headers = await _getHeaders();
 
       final body = json.encode({
@@ -296,7 +297,7 @@ class ApiService {
 
       return data;
     } catch (e) {
-      print('❌ Erreur connexion Facebook: $e');
+      debugPrint('❌ Erreur connexion Facebook: $e');
       rethrow;
     }
   }
@@ -351,9 +352,9 @@ class ApiService {
       'montant': montant,
       'categorie': categorieId,
       'titre': description ?? (type == 'depense' ? 'Dépense' : 'Revenu'), // titre requis par le backend
-      if (description != null) 'description': description,
+      'description': ?description,
       if (date != null) 'date': date.toIso8601String(),
-      if (methodePaiement != null) 'methodePaiement': methodePaiement,
+      'methodePaiement': ?methodePaiement,
       if (recurrente != null) 'recurrente': {
         'actif': recurrente,
       },
@@ -438,7 +439,7 @@ class ApiService {
       'montantPrevu': montantPrevu,
       'dateDebut': dateDebut,
       'dateFin': dateFin,
-      if (description != null) 'description': description,
+      'description': ?description,
     });
 
     final response = await http
@@ -558,10 +559,10 @@ class ApiService {
     final body = json.encode({
       'type': type,
       'nom': nom,
-      if (numero != null) 'numero': numero,
-      if (solde != null) 'solde': solde,
-      if (couleur != null) 'couleur': couleur,
-      if (cartePrincipale != null) 'cartePrincipale': cartePrincipale,
+      'numero': ?numero,
+      'solde': ?solde,
+      'couleur': ?couleur,
+      'cartePrincipale': ?cartePrincipale,
     });
 
     final response = await http
@@ -621,11 +622,11 @@ class ApiService {
     final body = json.encode({
       'nom': nom,
       'montantCible': montantCible,
-      if (description != null) 'description': description,
-      if (categorie != null) 'categorie': categorie,
-      if (dateEcheance != null) 'dateEcheance': dateEcheance,
-      if (icone != null) 'icone': icone,
-      if (couleur != null) 'couleur': couleur,
+      'description': ?description,
+      'categorie': ?categorie,
+      'dateEcheance': ?dateEcheance,
+      'icone': ?icone,
+      'couleur': ?couleur,
     });
 
     final response = await http
@@ -647,7 +648,7 @@ class ApiService {
 
     final body = json.encode({
       'montant': montant,
-      if (note != null) 'note': note,
+      'note': ?note,
     });
 
     final response = await http
@@ -676,3 +677,5 @@ class ApiService {
     return token != null;
   }
 }
+
+

@@ -6,7 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../utils/currency_helper.dart';
 
 class CategoryRankingPage extends StatefulWidget {
-  const CategoryRankingPage({Key? key}) : super(key: key);
+  const CategoryRankingPage({super.key});
 
   @override
   State<CategoryRankingPage> createState() => _CategoryRankingPageState();
@@ -140,7 +140,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
       categoryList[i]['rank'] = i + 1;
       final color = _getCategoryColorByIndex(i);
       categoryList[i]['icon'] = _getCategoryIcon(categoryList[i]['name']);
-      categoryList[i]['iconBg'] = color.withOpacity(0.1);
+      categoryList[i]['iconBg'] = color.withValues(alpha:0.1);
       categoryList[i]['iconColor'] = color;
       categoryList[i]['subtitle'] = '${categoryList[i]['name']} • ${categoryList[i]['count']} transaction${categoryList[i]['count'] > 1 ? 's' : ''}';
       categoryList[i]['badgeColor'] = i == 0 ? Colors.amber : (i == 1 ? Colors.grey : (i == 2 ? Colors.deepOrange : Colors.transparent));
@@ -300,7 +300,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
           color: isDark ? Color(0xFF1e2638) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isDark ? Colors.blueGrey.shade800.withOpacity(0.5) : Colors.grey.shade200.withOpacity(0.5),
+            color: isDark ? Colors.blueGrey.shade800.withValues(alpha:0.5) : Colors.grey.shade200.withValues(alpha:0.5),
           ),
           boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 2, offset: Offset(0, 1))],
         ),
@@ -405,7 +405,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: isDark ? Colors.blueGrey.shade800.withOpacity(0.5) : Colors.grey.shade200.withOpacity(0.5)),
+        border: Border.all(color: isDark ? Colors.blueGrey.shade800.withValues(alpha:0.5) : Colors.grey.shade200.withValues(alpha:0.5)),
         boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4))],
       ),
       padding: EdgeInsets.all(20),
@@ -425,7 +425,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Color(0xFF0d59f2).withOpacity(0.2),
+                  color: Color(0xFF0d59f2).withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text('MOIS ACTUEL',
@@ -467,7 +467,7 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
             ],
           ),
           SizedBox(height: 16),
-          Divider(color: isDark ? Colors.blueGrey.shade800.withOpacity(0.5) : Colors.grey.shade300.withOpacity(0.5)),
+          Divider(color: isDark ? Colors.blueGrey.shade800.withValues(alpha:0.5) : Colors.grey.shade300.withValues(alpha:0.5)),
           SizedBox(height: 8),
           Row(
             children: [
@@ -489,3 +489,5 @@ class _CategoryRankingPageState extends State<CategoryRankingPage> {
     );
   }
 }
+
+

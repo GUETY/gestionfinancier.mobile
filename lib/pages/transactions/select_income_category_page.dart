@@ -6,11 +6,11 @@ class SelectIncomeCategoryPage extends StatefulWidget {
   final List<dynamic> categories;
   
   const SelectIncomeCategoryPage({
-    Key? key,
+    super.key,
     this.initialCategory,
     this.selectedCategoryId,
     this.categories = const [],
-  }) : super(key: key);
+  });
 
   @override
   State<SelectIncomeCategoryPage> createState() => _SelectIncomeCategoryPageState();
@@ -84,7 +84,7 @@ class _SelectIncomeCategoryPageState extends State<SelectIncomeCategoryPage> {
             // Header
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0a0d0b).withOpacity(0.8),
+                color: const Color(0xFF0a0d0b).withValues(alpha: 0.8),
                 border: const Border(bottom: BorderSide(color: Colors.white10, width: 1)),
               ),
               child: Padding(
@@ -179,8 +179,10 @@ class _SelectIncomeCategoryPageState extends State<SelectIncomeCategoryPage> {
                               selectedCategory = categoryName;
                               selectedCategoryId = categoryId;
                             });
+                            final navigator = Navigator.of(context);
                             Future.delayed(const Duration(milliseconds: 200), () {
-                              Navigator.of(context).pop({
+                              if (!mounted) return;
+                              navigator.pop({
                                 'id': selectedCategoryId,
                                 'name': selectedCategory,
                               });
@@ -197,7 +199,7 @@ class _SelectIncomeCategoryPageState extends State<SelectIncomeCategoryPage> {
                               boxShadow: isSelected
                                   ? [
                                       BoxShadow(
-                                        color: const Color(0xFF0df259).withOpacity(0.3),
+                                        color: const Color(0xFF0df259).withValues(alpha: 0.3),
                                         blurRadius: 15,
                                       ),
                                     ]
@@ -214,8 +216,8 @@ class _SelectIncomeCategoryPageState extends State<SelectIncomeCategoryPage> {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(12),
                                       color: isSelected 
-                                          ? const Color(0xFF0df259).withOpacity(0.2)
-                                          : Colors.white.withOpacity(0.05),
+                                          ? const Color(0xFF0df259).withValues(alpha: 0.2)
+                                          : Colors.white.withValues(alpha: 0.05),
                                     ),
                                     child: Icon(
                                       _getIconFromEmoji(categoryIcon),
@@ -254,7 +256,7 @@ class _SelectIncomeCategoryPageState extends State<SelectIncomeCategoryPage> {
                 width: 128,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -265,3 +267,5 @@ class _SelectIncomeCategoryPageState extends State<SelectIncomeCategoryPage> {
     );
   }
 }
+
+

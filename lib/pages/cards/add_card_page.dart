@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:gestion_financier_mobile/providers/carte_provider.dart';
 
 class AddCardPage extends StatefulWidget {
-  const AddCardPage({Key? key}) : super(key: key);
+  const AddCardPage({super.key});
 
   @override
   State<AddCardPage> createState() => _AddCardPageState();
@@ -194,7 +194,7 @@ class _AddCardPageState extends State<AddCardPage> {
                             onChanged: (value) {
                               setState(() => _isDefaultCard = value);
                             },
-                            activeColor: const Color(0xFF0d59f2),
+                            activeThumbColor: const Color(0xFF0d59f2),
                           ),
                         ],
                       ),
@@ -220,7 +220,7 @@ class _AddCardPageState extends State<AddCardPage> {
                       borderRadius: BorderRadius.circular(28),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0d59f2).withOpacity(0.4),
+                          color: const Color(0xFF0d59f2).withValues(alpha:0.4),
                           blurRadius: 20,
                           offset: const Offset(0, 10),
                         ),
@@ -230,6 +230,8 @@ class _AddCardPageState extends State<AddCardPage> {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () async {
+                          final navigator = Navigator.of(context);
+                          final messenger = ScaffoldMessenger.of(context);
                           final carteProvider = context.read<CarteProvider>();
                           final nom = _nameController.text.trim();
                           final numero = _numberController.text.replaceAll(' ', '');
@@ -244,16 +246,18 @@ class _AddCardPageState extends State<AddCardPage> {
                             cartePrincipale: cartePrincipale,
                           );
 
+                          if (!mounted) return;
+
                           if (success) {
-                            Navigator.pop(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            navigator.pop();
+                            messenger.showSnackBar(
                               SnackBar(
                                 content: Text('Carte ajoutée avec succès !'),
                                 backgroundColor: Color(0xFF10b981),
                               ),
                             );
                           } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                            messenger.showSnackBar(
                               SnackBar(
                                 content: Text('Erreur lors de l\'ajout : ${carteProvider.erreur}'),
                                 backgroundColor: Colors.red,
@@ -334,12 +338,12 @@ class _CardPreview extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha:0.5),
               blurRadius: 60,
               offset: const Offset(20, 20),
             ),
             BoxShadow(
-              color: Colors.white.withOpacity(0.02),
+              color: Colors.white.withValues(alpha:0.02),
               blurRadius: 20,
               offset: const Offset(-5, -5),
             ),
@@ -355,7 +359,7 @@ class _CardPreview extends StatelessWidget {
                 width: 192,
                 height: 192,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha:0.1),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -367,7 +371,7 @@ class _CardPreview extends StatelessWidget {
                 width: 160,
                 height: 160,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha:0.2),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -385,7 +389,7 @@ class _CardPreview extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
@@ -406,7 +410,7 @@ class _CardPreview extends StatelessWidget {
                     Text(
                       'NUMÉRO DE CARTE',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.5),
+                        color: Colors.white.withValues(alpha:0.5),
                         fontSize: 8,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.5,
@@ -433,7 +437,7 @@ class _CardPreview extends StatelessWidget {
                         Text(
                           'NOM SUR LA CARTE',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha:0.5),
                             fontSize: 8,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.5,
@@ -456,7 +460,7 @@ class _CardPreview extends StatelessWidget {
                         Text(
                           'EXPIRE',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha:0.5),
                             fontSize: 8,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.5,
@@ -512,10 +516,10 @@ class _InputField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1a1a1a).withOpacity(0.6),
+        color: const Color(0xFF1a1a1a).withValues(alpha:0.6),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha:0.05),
         ),
       ),
       child: Column(
@@ -620,3 +624,5 @@ class _ExpiryDateFormatter extends TextInputFormatter {
     );
   }
 }
+
+

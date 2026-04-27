@@ -5,7 +5,7 @@ import '../../services/api_service.dart';
 import '../../utils/currency_helper.dart';
 
 class AddSavingsGoalPage extends StatefulWidget {
-  const AddSavingsGoalPage({Key? key}) : super(key: key);
+  const AddSavingsGoalPage({super.key});
 
   @override
   State<AddSavingsGoalPage> createState() => _AddSavingsGoalPageState();
@@ -89,7 +89,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
         dateEcheance: _dateEcheance?.toIso8601String(),
         icone: _iconeSelectionnee?.codePoint.toString(),
         couleur: _couleurSelectionnee != null 
-            ? '#${_couleurSelectionnee!.value.toRadixString(16).substring(2)}' 
+          ? '#${_couleurSelectionnee!.toARGB32().toRadixString(16).substring(2)}' 
             : null,
       );
 
@@ -170,7 +170,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: isSelected 
-                            ? (cat['couleur'] as Color).withOpacity(0.2)
+                            ? (cat['couleur'] as Color).withValues(alpha:0.2)
                             : const Color(0xFF101622),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
@@ -264,7 +264,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
                                     width: 48,
                                     height: 48,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0d59f2).withOpacity(0.1),
+                                      color: const Color(0xFF0d59f2).withValues(alpha:0.1),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(Icons.category, color: Color(0xFF0d59f2), size: 32),
@@ -280,7 +280,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
                                     width: 80,
                                     height: 80,
                                     decoration: BoxDecoration(
-                                      color: _couleurSelectionnee!.withOpacity(0.15),
+                                      color: _couleurSelectionnee!.withValues(alpha:0.15),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(_iconeSelectionnee, color: _couleurSelectionnee, size: 48),
@@ -468,7 +468,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: Colors.orange.withOpacity(0.1),
+                                  color: Colors.orange.withValues(alpha:0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(Icons.star, color: Colors.orange, size: 20),
@@ -486,7 +486,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
                           Switch(
                             value: isPriority,
                             onChanged: (val) => setState(() => isPriority = val),
-                            activeColor: const Color(0xFF0d59f2),
+                            activeThumbColor: const Color(0xFF0d59f2),
                           ),
                         ],
                       ),
@@ -506,7 +506,7 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   padding: const EdgeInsets.symmetric(vertical: 18),
                   elevation: 8,
-                  shadowColor: const Color(0xFF0d59f2).withOpacity(0.3),
+                  shadowColor: const Color(0xFF0d59f2).withValues(alpha:0.3),
                 ),
                 onPressed: _chargement ? null : _creerObjectif,
                 child: _chargement
@@ -535,3 +535,5 @@ class _AddSavingsGoalPageState extends State<AddSavingsGoalPage> {
     );
   }
 }
+
+

@@ -139,14 +139,14 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
                             width: 80,
                             height: 80,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0d59f2).withOpacity(0.1),
+                              color: const Color(0xFF0d59f2).withValues(alpha:0.1),
                               border: Border.all(
-                                color: const Color(0xFF0d59f2).withOpacity(0.2),
+                                color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                               ),
                               borderRadius: BorderRadius.circular(40),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF0d59f2).withOpacity(0.3),
+                                  color: const Color(0xFF0d59f2).withValues(alpha:0.3),
                                   blurRadius: 20,
                                 ),
                               ],
@@ -354,7 +354,7 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 8,
-                        shadowColor: const Color(0xFF0d59f2).withOpacity(0.25),
+                        shadowColor: const Color(0xFF0d59f2).withValues(alpha:0.25),
                       ),
                       onPressed: _isPasswordValid && _doPasswordsMatch && !_loading
                           ? _resetPassword
@@ -425,3 +425,5 @@ class _NouveauMotDePassePageState extends State<NouveauMotDePassePage> {
     );
   }
 }
+
+

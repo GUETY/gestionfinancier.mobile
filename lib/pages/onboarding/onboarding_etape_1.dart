@@ -44,11 +44,11 @@ class OnboardingEtape1 extends StatelessWidget {
                       width: 220,
                       height: 220,
                       decoration: BoxDecoration(
-                        color: AppCouleurs.primaire.withOpacity(0.1),
+                        color: AppCouleurs.primaire.withValues(alpha:0.1),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: AppCouleurs.primaire.withOpacity(0.4),
+                            color: AppCouleurs.primaire.withValues(alpha:0.4),
                             blurRadius: 60,
                             spreadRadius: 10,
                           ),
@@ -82,7 +82,7 @@ class OnboardingEtape1 extends StatelessWidget {
                             child: Icon(Icons.monetization_on,
                                 color: AppCouleurs.jaune, size: 36, shadows: [
                               Shadow(
-                                color: AppCouleurs.jaune.withOpacity(0.6),
+                                color: AppCouleurs.jaune.withValues(alpha:0.6),
                                 blurRadius: 8,
                               )
                             ]),
@@ -93,7 +93,7 @@ class OnboardingEtape1 extends StatelessWidget {
                             child: Icon(Icons.currency_bitcoin,
                                 color: AppCouleurs.jauneClair, size: 28, shadows: [
                               Shadow(
-                                color: AppCouleurs.jauneClair.withOpacity(0.6),
+                                color: AppCouleurs.jauneClair.withValues(alpha:0.6),
                                 blurRadius: 8,
                               )
                             ]),
@@ -104,7 +104,7 @@ class OnboardingEtape1 extends StatelessWidget {
                             child: Icon(Icons.local_florist,
                                 color: AppCouleurs.jauneFonce, size: 24, shadows: [
                               Shadow(
-                                color: AppCouleurs.jauneFonce.withOpacity(0.6),
+                                color: AppCouleurs.jauneFonce.withValues(alpha:0.6),
                                 blurRadius: 8,
                               )
                             ]),
@@ -158,3 +158,4 @@ class OnboardingEtape1 extends StatelessWidget {
     );
   }
 }
+

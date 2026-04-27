@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../services/api_service.dart';
-import '../utils/notification_helper.dart' as notifHelper;
+import '../utils/notification_helper.dart' as notif_helper;
 
 
 class NotificationProvider with ChangeNotifier {
@@ -43,7 +43,7 @@ class NotificationProvider with ChangeNotifier {
           if (id != null) {
             _notifsAfficheesSession.add(id);
           }
-          notifHelper.NotificationHelper.showNotification(
+          notif_helper.NotificationHelper.showNotification(
             title: n['titre'] ?? 'Objectif atteint',
             body: n['message'] ?? '',
           );
@@ -126,7 +126,7 @@ class NotificationProvider with ChangeNotifier {
       _notifsAfficheesSession.add(notifId);
     }
 
-    notifHelper.NotificationHelper.showNotification(
+    notif_helper.NotificationHelper.showNotification(
       title: notification['titre'] ?? 'Nouvelle notification',
       body: notification['message'] ?? '',
     );
@@ -138,3 +138,5 @@ class NotificationProvider with ChangeNotifier {
     notifyListeners();
   }
 }
+
+

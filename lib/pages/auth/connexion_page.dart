@@ -60,7 +60,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: AppCouleurs.primaire.withOpacity(0.1),
+                  color: AppCouleurs.primaire.withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: const Center(
@@ -130,7 +130,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                 children: [
                   Expanded(
                     child: Divider(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withValues(alpha:0.05),
                       thickness: 1,
                     ),
                   ),
@@ -139,7 +139,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                     child: Text(
                       'OU CONTINUER AVEC',
                       style: TextStyle(
-                        color: AppCouleurs.texteSecondaire.withOpacity(0.6),
+                        color: AppCouleurs.texteSecondaire.withValues(alpha:0.6),
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 2,
@@ -148,7 +148,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                   ),
                   Expanded(
                     child: Divider(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withValues(alpha:0.05),
                       thickness: 1,
                     ),
                   ),
@@ -284,7 +284,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
                 textAlign: TextAlign.center,
                 text: TextSpan(
                   style: TextStyle(
-                    color: AppCouleurs.texteSecondaire.withOpacity(0.6),
+                    color: AppCouleurs.texteSecondaire.withValues(alpha:0.6),
                     fontSize: 11,
                     letterSpacing: 1.5,
                   ),
@@ -327,7 +327,7 @@ class _BoutonSocial extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha:0.1),
           width: 1,
         ),
       ),
@@ -377,7 +377,7 @@ class _ChampSaisie extends StatelessWidget {
         color: AppCouleurs.fondSombre,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha:0.1),
           width: 1,
         ),
       ),
@@ -415,3 +415,5 @@ class _ChampSaisie extends StatelessWidget {
     );
   }
 }
+
+

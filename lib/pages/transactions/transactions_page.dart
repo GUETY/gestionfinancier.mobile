@@ -449,7 +449,7 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
                             height: 48,
                             decoration: BoxDecoration(
                               color: _selectedCategory != 'Toutes'
-                                  ? const Color(0xFF0d59f2).withOpacity(0.2)
+                                  ? const Color(0xFF0d59f2).withValues(alpha: 0.2)
                                   : const Color(0x991f2937),
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(
@@ -493,7 +493,7 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
                               Icon(
                                 Icons.error_outline,
                                 size: 64,
-                                color: Colors.red.withOpacity(0.5),
+                                color: Colors.red.withValues(alpha: 0.5),
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -521,7 +521,7 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
                               Icon(
                                 Icons.receipt_long_outlined,
                                 size: 64,
-                                color: const Color(0xFF64748b).withOpacity(0.5),
+                                color: const Color(0xFF64748b).withValues(alpha: 0.5),
                               ),
                               const SizedBox(height: 16),
                               const Text(
@@ -540,7 +540,7 @@ class _TransactionsPageState extends State<TransactionsPage> with TickerProvider
                                 style: TextStyle(
                                   fontFamily: 'Plus Jakarta Sans',
                                   fontSize: 14,
-                                  color: const Color(0xFF64748b).withOpacity(0.7),
+                                  color: const Color(0xFF64748b).withValues(alpha: 0.7),
                                 ),
                               ),
                             ],
@@ -690,22 +690,22 @@ class _AnimatedTransactionItemState extends State<_AnimatedTransactionItem> {
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
               transform: Matrix4.identity()
-                ..translate(0.0, _isHovered ? -4.0 : 0.0)
-                ..scale(_isHovered ? 1.02 : 1.0),
+                ..translateByDouble(0.0, _isHovered ? -4.0 : 0.0, 0.0, 1.0)
+                ..scaleByDouble(_isHovered ? 1.02 : 1.0, _isHovered ? 1.02 : 1.0, 1.0, 1.0),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFF0f172a),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: _isHovered
-                      ? widget.iconBg.withOpacity(0.3)
+                      ? widget.iconBg.withValues(alpha: 0.3)
                       : const Color(0xFF1e293b),
                   width: 1,
                 ),
                 boxShadow: _isHovered
                     ? [
                         BoxShadow(
-                          color: widget.iconBg.withOpacity(0.2),
+                          color: widget.iconBg.withValues(alpha: 0.2),
                           blurRadius: 20,
                           spreadRadius: 0,
                           offset: const Offset(0, 8),
@@ -713,7 +713,7 @@ class _AnimatedTransactionItemState extends State<_AnimatedTransactionItem> {
                       ]
                     : [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.10),
+                          color: Colors.black.withValues(alpha: 0.10),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -726,10 +726,10 @@ class _AnimatedTransactionItemState extends State<_AnimatedTransactionItem> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: widget.iconBg.withOpacity(_isHovered ? 0.2 : 0.1),
+                      color: widget.iconBg.withValues(alpha: _isHovered ? 0.2 : 0.1),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: widget.iconBg.withOpacity(_isHovered ? 0.4 : 0.2),
+                        color: widget.iconBg.withValues(alpha: _isHovered ? 0.4 : 0.2),
                         width: 1,
                       ),
                     ),
@@ -823,7 +823,7 @@ class _TransactionItem extends StatelessWidget {
           border: Border.all(color: const Color(0xFF1e293b), width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.10),
+              color: Colors.black.withValues(alpha: 0.10),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -835,9 +835,9 @@ class _TransactionItem extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: iconBg.withOpacity(0.1),
+                color: iconBg.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: iconBg.withOpacity(0.2), width: 1),
+                border: Border.all(color: iconBg.withValues(alpha: 0.2), width: 1),
               ),
               child: Center(
                 child: Icon(icon, color: iconColor, size: 28),
@@ -930,7 +930,7 @@ class _TransactionsNavBar extends StatelessWidget {
           border: Border.all(color: Colors.white10, width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.25),
+              color: Colors.black.withValues(alpha: 0.25),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -951,7 +951,7 @@ class _TransactionsNavBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0ea5e9).withOpacity(0.3),
+                    color: const Color(0xFF0ea5e9).withValues(alpha: 0.3),
                     blurRadius: 20,
                   ),
                 ],
@@ -1045,7 +1045,7 @@ class _FilterSheet extends StatelessWidget {
         border: Border.all(color: const Color(0xFF1e293b)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 24,
             offset: const Offset(0, -8),
           ),
@@ -1106,8 +1106,8 @@ class _FilterSheet extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? (category['color'] as Color).withOpacity(0.15)
-                                : const Color(0xFF1e293b).withOpacity(0.5),
+                                ? (category['color'] as Color).withValues(alpha: 0.15)
+                                : const Color(0xFF1e293b).withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: isSelected
@@ -1122,7 +1122,7 @@ class _FilterSheet extends StatelessWidget {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: (category['color'] as Color).withOpacity(0.2),
+                                  color: (category['color'] as Color).withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
@@ -1177,19 +1177,19 @@ class _QuickActionsSheet extends StatelessWidget {
         GestureDetector(
           onTap: () => Navigator.of(context).pop(),
           child: Container(
-            color: const Color(0xFF101622).withOpacity(0.8),
+            color: const Color(0xFF101622).withValues(alpha: 0.8),
             height: MediaQuery.of(context).size.height,
           ),
         ),
         // Bottom Sheet
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF101622).withOpacity(0.95),
+            color: const Color(0xFF101622).withValues(alpha: 0.95),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: const Border(top: BorderSide(color: Colors.white10)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.25),
+                color: Colors.black.withValues(alpha: 0.25),
                 blurRadius: 24,
                 offset: const Offset(0, -8),
               ),
@@ -1204,7 +1204,7 @@ class _QuickActionsSheet extends StatelessWidget {
                 height: 6,
                 width: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF314368).withOpacity(0.5),
+                  color: const Color(0xFF314368).withValues(alpha:0.5),
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
@@ -1289,7 +1289,11 @@ class _QuickActionsSheet extends StatelessWidget {
                       label: "Transfert",
                       onTap: () {
                         Navigator.of(context).pop();
-                        // TODO: Naviguer vers ajout transfert
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Ajout de transfert bientot disponible'),
+                          ),
+                        );
                       },
                     ),
                   ],
@@ -1301,7 +1305,7 @@ class _QuickActionsSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white.withOpacity(0.05),
+                    backgroundColor: Colors.white.withValues(alpha:0.05),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
                     elevation: 0,
@@ -1327,7 +1331,7 @@ class _QuickActionsSheet extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0d59f2).withOpacity(0.4),
+                  color: const Color(0xFF0d59f2).withValues(alpha:0.4),
                   blurRadius: 24,
                 ),
               ],
@@ -1366,12 +1370,12 @@ class _ActionButton extends StatelessWidget {
             height: 64,
             width: 64,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.20),
-              border: Border.all(color: color.withOpacity(0.40)),
+              color: color.withValues(alpha:0.20),
+              border: Border.all(color: color.withValues(alpha:0.40)),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha:0.2),
                   blurRadius: 20,
                 ),
               ],
@@ -1385,3 +1389,5 @@ class _ActionButton extends StatelessWidget {
     );
   }
 }
+
+

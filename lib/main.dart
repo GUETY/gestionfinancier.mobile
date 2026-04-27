@@ -194,7 +194,7 @@ class _SplashScreenState extends State<SplashScreen> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: const Color(0xFF0ea5e9).withOpacity(0.1),
+                color: const Color(0xFF0ea5e9).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(32),
               ),
               child: const Icon(
@@ -222,3 +222,5 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
+
+

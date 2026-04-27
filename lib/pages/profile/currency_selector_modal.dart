@@ -67,13 +67,14 @@ class _CurrencySelectorModalState extends State<CurrencySelectorModal> {
                   isLoading: _isLoading,
                   onTap: () async {
                     if (_isLoading) return;
+                    final navigator = Navigator.of(context);
                     setState(() {
                       _selected = c.code;
                       _isLoading = true;
                     });
                     await widget.onConfirm(c.code);
                     if (mounted) {
-                      Navigator.of(context).pop();
+                      navigator.pop();
                     }
                   },
                 )),
@@ -108,7 +109,7 @@ class _CurrencyTile extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF232B3E) : const Color(0xFF232B3E).withOpacity(0.5),
+            color: selected ? const Color(0xFF232B3E) : const Color(0xFF232B3E).withValues(alpha:0.5),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected ? const Color(0xFF0d59f2) : Colors.transparent,
@@ -117,7 +118,7 @@ class _CurrencyTile extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF0d59f2).withOpacity(0.25),
+                      color: const Color(0xFF0d59f2).withValues(alpha:0.25),
                       blurRadius: 12,
                     ),
                   ]
@@ -205,3 +206,5 @@ class _CurrencyTile extends StatelessWidget {
     );
   }
 }
+
+

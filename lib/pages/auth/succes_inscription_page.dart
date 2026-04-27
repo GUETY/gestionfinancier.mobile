@@ -52,11 +52,11 @@ class SuccesInscriptionPage extends StatelessWidget {
                               width: 256,
                               height: 256,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0d59f2).withOpacity(0.2),
+                                color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF0d59f2).withOpacity(0.2),
+                                    color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                                     blurRadius: 80,
                                   ),
                                 ],
@@ -83,12 +83,12 @@ class SuccesInscriptionPage extends StatelessWidget {
                             Positioned(
                               bottom: 40,
                               left: 0,
-                              child: Icon(Icons.star, color: const Color(0xFF0d59f2).withOpacity(0.6), size: 28),
+                              child: Icon(Icons.star, color: const Color(0xFF0d59f2).withValues(alpha:0.6), size: 28),
                             ),
                             Positioned(
                               top: 70,
                               left: 0,
-                              child: Icon(Icons.auto_awesome, color: Colors.white.withOpacity(0.4), size: 22),
+                              child: Icon(Icons.auto_awesome, color: Colors.white.withValues(alpha:0.4), size: 22),
                             ),
                           ],
                         ),
@@ -144,7 +144,7 @@ class SuccesInscriptionPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               elevation: 8,
-                              shadowColor: const Color(0xFF0d59f2).withOpacity(0.3),
+                              shadowColor: const Color(0xFF0d59f2).withValues(alpha:0.3),
                               textStyle: const TextStyle(
                                 fontFamily: 'Manrope',
                                 fontWeight: FontWeight.bold,
@@ -168,7 +168,7 @@ class SuccesInscriptionPage extends StatelessWidget {
                             width: 64,
                             height: 5,
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha:0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
@@ -187,3 +187,5 @@ class SuccesInscriptionPage extends StatelessWidget {
     );
   }
 }
+
+

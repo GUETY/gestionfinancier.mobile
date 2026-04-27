@@ -13,7 +13,7 @@ import '../pages/profile/profile_page.dart';
 class DashboardNavBar extends StatelessWidget {
   final int selectedIndex;
   final Function(int)? onItemTapped;
-  const DashboardNavBar({Key? key, this.selectedIndex = 0, this.onItemTapped}) : super(key: key);
+  const DashboardNavBar({super.key, this.selectedIndex = 0, this.onItemTapped});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +38,7 @@ class DashboardNavBar extends StatelessWidget {
           border: Border.all(color: Colors.white10, width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -76,7 +76,7 @@ class DashboardNavBar extends StatelessWidget {
                           Navigator.pushReplacement(
                             context,
                             PageRouteBuilder(
-                              pageBuilder: (_, __, ___) => items[i].page,
+                              pageBuilder: (_, _, _) => items[i].page,
                               transitionDuration: Duration.zero,
                               reverseTransitionDuration: Duration.zero,
                             ),
@@ -133,7 +133,7 @@ class DashboardNavBar extends StatelessWidget {
                         Navigator.pushReplacement(
                           context,
                           PageRouteBuilder(
-                            pageBuilder: (_, __, ___) => items[i].page,
+                            pageBuilder: (_, _, _) => items[i].page,
                             transitionDuration: Duration.zero,
                             reverseTransitionDuration: Duration.zero,
                           ),
@@ -186,3 +186,5 @@ class _NavBarItemData {
   final Widget page;
   const _NavBarItemData({required this.icon, required this.page});
 }
+
+

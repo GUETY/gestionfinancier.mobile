@@ -87,10 +87,10 @@ class _InscriptionPageState extends State<InscriptionPage> {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0d59f2).withOpacity(0.1),
+                        color: const Color(0xFF0d59f2).withValues(alpha:0.1),
                         borderRadius: BorderRadius.circular(32),
                         border: Border.all(
-                          color: const Color(0xFF0d59f2).withOpacity(0.2),
+                          color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                         ),
                       ),
                       child: const Center(
@@ -462,8 +462,8 @@ class _SocialIconState extends State<_SocialIcon> {
         child: InkWell(
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(28),
-          splashColor: const Color(0xFF0d59f2).withOpacity(0.2),
-          highlightColor: const Color(0xFF0d59f2).withOpacity(0.1),
+          splashColor: const Color(0xFF0d59f2).withValues(alpha:0.2),
+          highlightColor: const Color(0xFF0d59f2).withValues(alpha:0.1),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             width: 56,
@@ -478,7 +478,7 @@ class _SocialIconState extends State<_SocialIcon> {
               boxShadow: _hovering
                   ? [
                       BoxShadow(
-                        color: const Color(0xFF0d59f2).withOpacity(0.15),
+                        color: const Color(0xFF0d59f2).withValues(alpha:0.15),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -521,7 +521,7 @@ class _HoverLinkState extends State<_HoverLink> {
         child: AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 150),
           style: TextStyle(
-            color: _hovering ? const Color(0xFF0d59f2).withOpacity(0.85) : const Color(0xFF0d59f2),
+            color: _hovering ? const Color(0xFF0d59f2).withValues(alpha:0.85) : const Color(0xFF0d59f2),
             fontWeight: FontWeight.bold,
             fontFamily: 'SpaceGrotesk',
             fontSize: 15,
@@ -535,3 +535,4 @@ class _HoverLinkState extends State<_HoverLink> {
     );
   }
 }
+

@@ -47,11 +47,11 @@ class OnboardingEtape3 extends StatelessWidget {
                       width: 260,
                       height: 260,
                       decoration: BoxDecoration(
-                        color: AppCouleurs.primaire.withOpacity(0.2),
+                        color: AppCouleurs.primaire.withValues(alpha:0.2),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: AppCouleurs.primaire.withOpacity(0.3),
+                            color: AppCouleurs.primaire.withValues(alpha:0.3),
                             blurRadius: 80,
                             spreadRadius: 10,
                           ),
@@ -64,7 +64,7 @@ class OnboardingEtape3 extends StatelessWidget {
                       height: 220,
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: AppCouleurs.primaire.withOpacity(0.2),
+                          color: AppCouleurs.primaire.withValues(alpha:0.2),
                           width: 2,
                         ),
                         shape: BoxShape.circle,
@@ -75,7 +75,7 @@ class OnboardingEtape3 extends StatelessWidget {
                       height: 170,
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: AppCouleurs.primaire.withOpacity(0.4),
+                          color: AppCouleurs.primaire.withValues(alpha:0.4),
                           width: 2,
                         ),
                         shape: BoxShape.circle,
@@ -89,15 +89,15 @@ class OnboardingEtape3 extends StatelessWidget {
                           width: 120,
                           height: 120,
                           decoration: BoxDecoration(
-                            color: AppCouleurs.fondSombre.withOpacity(0.7),
+                            color: AppCouleurs.fondSombre.withValues(alpha:0.7),
                             borderRadius: BorderRadius.circular(32),
                             border: Border.all(
-                              color: AppCouleurs.primaire.withOpacity(0.3),
+                              color: AppCouleurs.primaire.withValues(alpha:0.3),
                               width: 2,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppCouleurs.primaire.withOpacity(0.2),
+                                color: AppCouleurs.primaire.withValues(alpha:0.2),
                                 blurRadius: 30,
                                 spreadRadius: 2,
                               ),
@@ -113,13 +113,13 @@ class OnboardingEtape3 extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppCouleurs.fondSombre,
                             border: Border.all(
-                              color: AppCouleurs.primaire.withOpacity(0.5),
+                              color: AppCouleurs.primaire.withValues(alpha:0.5),
                               width: 1.5,
                             ),
                             borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color: AppCouleurs.primaire.withOpacity(0.15),
+                                color: AppCouleurs.primaire.withValues(alpha:0.15),
                                 blurRadius: 12,
                               ),
                             ],
@@ -180,3 +180,4 @@ class OnboardingEtape3 extends StatelessWidget {
     );
   }
 }
+

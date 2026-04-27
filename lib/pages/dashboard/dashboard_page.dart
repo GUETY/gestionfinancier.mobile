@@ -265,7 +265,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                                   border: Border.all(color: Color(0xFF334155), width: 1),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: Colors.black.withValues(alpha:0.2),
                                       blurRadius: 12,
                                     ),
                                   ],
@@ -304,7 +304,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                         border: Border.all(color: Color(0xFF1e293b)),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.25),
+                            color: Colors.black.withValues(alpha:0.25),
                             blurRadius: 24,
                             offset: const Offset(0, 8),
                           ),
@@ -319,7 +319,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                               width: 200,
                               height: 200,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0ea5e9).withOpacity(0.1),
+                                color: const Color(0xFF0ea5e9).withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -562,10 +562,10 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             end: Alignment.bottomRight,
                           ),
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: const Color(0xFF3b82f6).withOpacity(0.3)),
+                          border: Border.all(color: const Color(0xFF3b82f6).withValues(alpha:0.3)),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0d59f2).withOpacity(0.3),
+                              color: const Color(0xFF0d59f2).withValues(alpha:0.3),
                               blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
@@ -576,7 +576,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha:0.2),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: const Icon(
@@ -670,7 +670,7 @@ class _DashboardPageState extends State<DashboardPage> with TickerProviderStateM
                             border: Border.all(color: Color(0xFF1e293b)),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha:0.15),
                                 blurRadius: 16,
                                 offset: const Offset(0, 4),
                               ),
@@ -1075,7 +1075,7 @@ class _ExpenseChartPainter extends CustomPainter {
     // Effet néon avec animation
     if (animationValue > 0.3) {
       final neonPaint = Paint()
-        ..color = const Color(0xFF38bdf8).withOpacity(0.3 * animationValue)
+        ..color = const Color(0xFF38bdf8).withValues(alpha:0.3 * animationValue)
         ..strokeWidth = 10
         ..style = PaintingStyle.stroke
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
@@ -1092,19 +1092,19 @@ class _ExpenseChartPainter extends CustomPainter {
         // Point extérieur
         final outerRadius = isSelected ? 12.0 : 8.0;
         final outerPaint = Paint()
-          ..color = const Color(0xFF38bdf8).withOpacity(pointProgress);
+          ..color = const Color(0xFF38bdf8).withValues(alpha:pointProgress);
         canvas.drawCircle(point, outerRadius * pointProgress, outerPaint);
         
         // Point intérieur
         final innerRadius = isSelected ? 5.0 : 3.0;
         final innerPaint = Paint()
-          ..color = const Color(0xFF020617).withOpacity(pointProgress);
+          ..color = const Color(0xFF020617).withValues(alpha:pointProgress);
         canvas.drawCircle(point, innerRadius * pointProgress, innerPaint);
         
         // Effet de pulsation pour le jour sélectionné
         if (isSelected) {
           final pulsePaint = Paint()
-            ..color = const Color(0xFF38bdf8).withOpacity(0.2)
+            ..color = const Color(0xFF38bdf8).withValues(alpha:0.2)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2;
           canvas.drawCircle(point, 16 * pointProgress, pulsePaint);
@@ -1220,22 +1220,22 @@ class _AnimatedTransactionCardState extends State<_AnimatedTransactionCard> {
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
             transform: Matrix4.identity()
-              ..translate(0.0, _isHovered ? -4.0 : 0.0)
-              ..scale(_isHovered ? 1.02 : 1.0),
+              ..translateByDouble(0.0, _isHovered ? -4.0 : 0.0, 0.0, 1.0)
+              ..scaleByDouble(_isHovered ? 1.02 : 1.0, _isHovered ? 1.02 : 1.0, 1.0, 1.0),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: const Color(0xFF0f172a),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: _isHovered
-                    ? widget.iconBg.withOpacity(0.3)
+                    ? widget.iconBg.withValues(alpha:0.3)
                     : const Color(0xFF1e293b),
                 width: 1,
               ),
               boxShadow: _isHovered
                   ? [
                       BoxShadow(
-                        color: widget.iconBg.withOpacity(0.2),
+                        color: widget.iconBg.withValues(alpha:0.2),
                         blurRadius: 20,
                         spreadRadius: 0,
                         offset: const Offset(0, 8),
@@ -1250,10 +1250,10 @@ class _AnimatedTransactionCardState extends State<_AnimatedTransactionCard> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: widget.iconBg.withOpacity(_isHovered ? 0.2 : 0.1),
+                    color: widget.iconBg.withValues(alpha:_isHovered ? 0.2 : 0.1),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: widget.iconBg.withOpacity(_isHovered ? 0.4 : 0.2),
+                      color: widget.iconBg.withValues(alpha:_isHovered ? 0.4 : 0.2),
                       width: 1,
                     ),
                   ),
@@ -1350,9 +1350,9 @@ class _TransactionCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: iconBg.withOpacity(0.1),
+              color: iconBg.withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: iconBg.withOpacity(0.2), width: 1),
+              border: Border.all(color: iconBg.withValues(alpha:0.2), width: 1),
             ),
             child: Center(
               child: Icon(icon, color: iconColor, size: 28),
@@ -1416,7 +1416,7 @@ class _DashboardNavBar extends StatelessWidget {
           border: Border.all(color: Colors.white10, width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.25),
+              color: Colors.black.withValues(alpha:0.25),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -1433,7 +1433,7 @@ class _DashboardNavBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0ea5e9).withOpacity(0.3),
+                    color: const Color(0xFF0ea5e9).withValues(alpha:0.3),
                     blurRadius: 20,
                   ),
                 ],
@@ -1664,3 +1664,5 @@ class _DashboardNavBar extends StatelessWidget {
     }
   }
 }
+
+

@@ -36,3 +36,4 @@ class IndicateursPage extends StatelessWidget {
     );
   }
 }
+

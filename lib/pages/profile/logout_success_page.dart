@@ -35,11 +35,11 @@ class LogoutSuccessPage extends StatelessWidget {
                           width: 180,
                           height: 180,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF256af4).withOpacity(0.10),
+                            color: const Color(0xFF256af4).withValues(alpha:0.10),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF256af4).withOpacity(0.15),
+                                color: const Color(0xFF256af4).withValues(alpha:0.15),
                                 blurRadius: 40,
                                 spreadRadius: 10,
                               ),
@@ -50,12 +50,12 @@ class LogoutSuccessPage extends StatelessWidget {
                           width: 130,
                           height: 130,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF101622).withOpacity(0.5),
-                            border: Border.all(color: Colors.white.withOpacity(0.05)),
+                            color: const Color(0xFF101622).withValues(alpha:0.5),
+                            border: Border.all(color: Colors.white.withValues(alpha:0.05)),
                             borderRadius: BorderRadius.circular(40),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF256af4).withOpacity(0.4),
+                                color: const Color(0xFF256af4).withValues(alpha:0.4),
                                 blurRadius: 30,
                               ),
                             ],
@@ -69,7 +69,7 @@ class LogoutSuccessPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF256af4).withOpacity(0.4),
+                                    color: const Color(0xFF256af4).withValues(alpha:0.4),
                                     blurRadius: 30,
                                   ),
                                 ],
@@ -166,3 +166,5 @@ class LogoutSuccessPage extends StatelessWidget {
     );
   }
 }
+
+

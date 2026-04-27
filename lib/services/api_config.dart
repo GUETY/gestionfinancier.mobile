@@ -2,7 +2,7 @@ class ApiConfig {
   // URL de base de l'API
   // Pour Android/iOS : utilisez l'IP locale de votre PC
   // Pour Web : utilisez localhost
-  static const String baseUrl = 'http://192.168.1.75:5000';
+  static const String baseUrl = 'http://192.168.1.73:5000';
 
   // URLs de secours selon l'environnement (émulateur Android, local)
   static const List<String> fallbackBaseUrls = [
@@ -31,3 +31,5 @@ class ApiConfig {
   // Timeout réduit pour plus de réactivité
   static const Duration timeout = Duration(seconds: 15);
 }
+
+

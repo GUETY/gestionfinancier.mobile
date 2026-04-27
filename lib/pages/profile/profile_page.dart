@@ -106,7 +106,7 @@ class _ProfilePageState extends State<ProfilePage> {
         }
       }
     } catch (e) {
-      print('Erreur lors du chargement des données: $e');
+      debugPrint('Erreur lors du chargement des données: $e');
     }
   }
 
@@ -136,6 +136,7 @@ class _ProfilePageState extends State<ProfilePage> {
         }
         
         // Mettre à jour le provider en arrière-plan
+        if (!mounted) return;
         context.read<AuthProvider>().verifierConnexion();
         if (mounted) {
           _showStatusDialog('Devise mise à jour avec succès');
@@ -178,6 +179,7 @@ class _ProfilePageState extends State<ProfilePage> {
         }
         
         // Mettre à jour le provider en arrière-plan
+        if (!mounted) return;
         context.read<AuthProvider>().verifierConnexion();
         if (mounted) {
           _showStatusDialog('Langue mise à jour avec succès');
@@ -196,11 +198,11 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _saveTheme(String themeMode) async {
     try {
-      print('🎨 Changement de thème vers: $themeMode');
+      debugPrint('🎨 Changement de thème vers: $themeMode');
       
       final token = await _apiService.getToken();
       if (token == null) {
-        print('❌ Token manquant');
+        debugPrint('❌ Token manquant');
         if (mounted) {
           _showStatusDialog('Vous devez être connecté', isError: true);
         }
@@ -208,7 +210,7 @@ class _ProfilePageState extends State<ProfilePage> {
       }
 
       final url = Uri.parse('${ApiConfig.baseUrl}/api/utilisateurs/profil');
-      print('📡 URL: $url');
+      debugPrint('📡 URL: $url');
       
       final headers = {
         'Content-Type': 'application/json',
@@ -219,12 +221,12 @@ class _ProfilePageState extends State<ProfilePage> {
         'theme': themeMode,
       });
       
-      print('📦 Body: $body');
+      debugPrint('📦 Body: $body');
 
       final response = await http.put(url, headers: headers, body: body);
       
-      print('📥 Response status: ${response.statusCode}');
-      print('📥 Response body: ${response.body}');
+      debugPrint('📥 Response status: ${response.statusCode}');
+      debugPrint('📥 Response body: ${response.body}');
 
       if (response.statusCode == 200) {
         // Mettre à jour immédiatement l'état local
@@ -237,15 +239,16 @@ class _ProfilePageState extends State<ProfilePage> {
         }
         
         // Mettre à jour le provider en arrière-plan
+        if (!mounted) return;
         context.read<AuthProvider>().verifierConnexion();
       } else {
-        print('❌ Erreur HTTP: ${response.statusCode}');
+        debugPrint('❌ Erreur HTTP: ${response.statusCode}');
         if (mounted) {
           _showStatusDialog('Erreur ${response.statusCode}: ${response.body}', isError: true);
         }
       }
     } catch (e) {
-      print('❌ Exception lors du changement de thème: $e');
+      debugPrint('❌ Exception lors du changement de thème: $e');
       if (mounted) {
         _showStatusDialog('Erreur: ${e.toString()}', isError: true);
       }
@@ -329,7 +332,7 @@ class _ProfilePageState extends State<ProfilePage> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0d59f2).withOpacity(0.2),
+                  color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.camera_alt, color: Color(0xFF0d59f2)),
@@ -358,7 +361,7 @@ class _ProfilePageState extends State<ProfilePage> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0d59f2).withOpacity(0.2),
+                  color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.photo_library, color: Color(0xFF0d59f2)),
@@ -388,7 +391,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.2),
+                    color: Colors.red.withValues(alpha:0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.delete, color: Colors.red),
@@ -476,7 +479,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                         : null,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFF0d59f2).withOpacity(0.3),
+                                        color: const Color(0xFF0d59f2).withValues(alpha:0.3),
                                         blurRadius: 24,
                                       ),
                                     ],
@@ -508,7 +511,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                         border: Border.all(color: Color(0xFF101622), width: 3),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFF0d59f2).withOpacity(0.5),
+                                            color: const Color(0xFF0d59f2).withValues(alpha:0.5),
                                             blurRadius: 8,
                                           ),
                                         ],
@@ -659,7 +662,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       onChanged: (value) async {
                         await _saveTheme(value ? 'sombre' : 'clair');
                       },
-                      activeColor: const Color(0xFF0d59f2),
+                      activeThumbColor: const Color(0xFF0d59f2),
                     ),
                   ),
                   // Section: Support
@@ -787,7 +790,7 @@ class _ProfileTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (trailing != null) trailing!,
+                ?trailing,
                 if (trailing == null)
                   const Icon(Icons.chevron_right, color: Color(0xFF64748b)),
               ],
@@ -798,3 +801,5 @@ class _ProfileTile extends StatelessWidget {
     );
   }
 }
+
+

@@ -96,7 +96,7 @@ class _StatusAnimationDialogState extends State<StatusAnimationDialog>
                           width: 128,
                           height: 128,
                           decoration: BoxDecoration(
-                            color: _mainColor.withOpacity(0.2),
+                            color: _mainColor.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -104,7 +104,7 @@ class _StatusAnimationDialogState extends State<StatusAnimationDialog>
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: _mainColor.withOpacity(0.3),
+                            color: _mainColor.withValues(alpha: 0.3),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -116,7 +116,7 @@ class _StatusAnimationDialogState extends State<StatusAnimationDialog>
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: _mainColor.withOpacity(0.4),
+                                color: _mainColor.withValues(alpha: 0.4),
                                 blurRadius: 30,
                                 spreadRadius: 5,
                               ),
@@ -172,3 +172,5 @@ class _StatusAnimationDialogState extends State<StatusAnimationDialog>
     );
   }
 }
+
+

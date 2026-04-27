@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/notification_provider.dart';
 
 class NotificationsPage extends StatefulWidget {
-  const NotificationsPage({Key? key}) : super(key: key);
+  const NotificationsPage({super.key});
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -217,7 +217,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           Icon(
                             Icons.notifications_off,
                             size: 64,
-                            color: Colors.grey.withOpacity(0.5),
+                            color: Colors.grey.withValues(alpha:0.5),
                           ),
                           const SizedBox(height: 16),
                           Text(
@@ -254,7 +254,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                 onDelete: () => _deleteNotification(notification['id']),
                                 onToggleRead: () => _toggleReadStatus(notification['id']),
                               );
-                            }).toList(),
+                            }),
                           ],
                         );
                       }).toList(),
@@ -292,11 +292,11 @@ class _SwipeableNotificationCard extends StatefulWidget {
   final VoidCallback onToggleRead;
 
   const _SwipeableNotificationCard({
-    Key? key,
+    super.key,
     required this.notification,
     required this.onDelete,
     required this.onToggleRead,
-  }) : super(key: key);
+  });
 
   @override
   State<_SwipeableNotificationCard> createState() => _SwipeableNotificationCardState();
@@ -398,7 +398,7 @@ class _SwipeableNotificationCardState extends State<_SwipeableNotificationCard> 
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 transform: Matrix4.identity()
-                  ..scale(_isHovered ? 1.02 : 1.0),
+                  ..scaleByDouble(_isHovered ? 1.02 : 1.0, _isHovered ? 1.02 : 1.0, 1.0, 1.0),
                 margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1a2233) : Colors.white,
@@ -412,14 +412,14 @@ class _SwipeableNotificationCardState extends State<_SwipeableNotificationCard> 
                   boxShadow: _isHovered
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF0d59f2).withOpacity(0.2),
+                            color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                             blurRadius: 16,
                             offset: const Offset(0, 4),
                           ),
                         ]
                       : [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.07),
+                            color: Colors.black.withValues(alpha:0.07),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -430,7 +430,7 @@ class _SwipeableNotificationCardState extends State<_SwipeableNotificationCard> 
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: (notification['iconBg'] as Color).withOpacity(0.15),
+                      color: (notification['iconBg'] as Color).withValues(alpha:0.15),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: _isEmoji(notification['iconRaw'] as String?)
@@ -513,3 +513,5 @@ class _SwipeableNotificationCardState extends State<_SwipeableNotificationCard> 
     );
   }
 }
+
+

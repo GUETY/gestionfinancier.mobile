@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 import 'add_asset_page.dart';
 import 'all_accounts_page.dart';
 import 'package:gestion_financier_mobile/providers/carte_provider.dart';
+import 'package:gestion_financier_mobile/pages/stats/stats_page.dart';
+import 'package:gestion_financier_mobile/pages/profile/profile_page.dart';
 
 class CardsPage extends StatefulWidget {
-  const CardsPage({Key? key}) : super(key: key);
+  const CardsPage({super.key});
 
   @override
   State<CardsPage> createState() => _CardsPageState();
@@ -113,10 +115,11 @@ class _CardsPageState extends State<CardsPage> {
                                   icon: Icons.add_card,
                                   label: 'Ajouter\nune carte',
                                   onTap: () {
+                                    final carteProvider = context.read<CarteProvider>();
                                     Navigator.of(context).push(
                                       PageRouteBuilder(
                                         opaque: false,
-                                        barrierColor: Colors.black.withOpacity(0.5),
+                                        barrierColor: Colors.black.withValues(alpha: 0.5),
                                         pageBuilder: (context, animation, secondaryAnimation) {
                                           return FadeTransition(
                                             opacity: animation,
@@ -138,8 +141,8 @@ class _CardsPageState extends State<CardsPage> {
                                         transitionDuration: const Duration(milliseconds: 400),
                                       ),
                                     ).then((_) {
-                                      // Rafraîchir les cartes après ajout
-                                      context.read<CarteProvider>().chargerCartes();
+                                      // Rafraîchir les cartes après ajout (provider capturé avant l'appel)
+                                      carteProvider.chargerCartes();
                                     });
                                   },
                                 ),
@@ -158,14 +161,22 @@ class _CardsPageState extends State<CardsPage> {
                                   icon: Icons.bar_chart,
                                   label: 'Statistiques',
                                   onTap: () {
-                                    // TODO: Navigate to statistics page
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => const StatsPage(),
+                                      ),
+                                    );
                                   },
                                 ),
                                 _QuickActionButton(
                                   icon: Icons.settings,
                                   label: 'Paramètres',
                                   onTap: () {
-                                    // TODO: Navigate to settings page
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => const ProfilePage(),
+                                      ),
+                                    );
                                   },
                                 ),
                               ],
@@ -246,7 +257,7 @@ class _CardsPageState extends State<CardsPage> {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0d59f2).withOpacity(0.4),
+                          color: const Color(0xFF0d59f2).withValues(alpha: 0.4),
                           blurRadius: 20,
                           offset: const Offset(0, 10),
                         ),
@@ -262,7 +273,7 @@ class _CardsPageState extends State<CardsPage> {
                         Navigator.of(context).push(
                           PageRouteBuilder(
                             opaque: false,
-                            barrierColor: Colors.black.withOpacity(0.5),
+                            barrierColor: Colors.black.withValues(alpha: 0.5),
                             pageBuilder: (context, animation, secondaryAnimation) {
                               return FadeTransition(
                                 opacity: animation,
@@ -284,8 +295,8 @@ class _CardsPageState extends State<CardsPage> {
                             transitionDuration: const Duration(milliseconds: 400),
                           ),
                         ).then((_) {
-                          // Rafraîchir les cartes après ajout
-                          context.read<CarteProvider>().chargerCartes();
+                          // Rafraîchir les cartes après ajout (provider capturé avant l'appel)
+                          carteProvider.chargerCartes();
                         });
                       },
                     ),
@@ -390,7 +401,7 @@ class _CardWidgetState extends State<_CardWidget> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -650,7 +661,7 @@ class _AccountCardWidgetState extends State<_AccountCardWidget> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: widget.iconColor.withOpacity(0.1),
+              color: widget.iconColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -717,3 +728,5 @@ class _AccountCardWidgetState extends State<_AccountCardWidget> {
     );
   }
 }
+
+

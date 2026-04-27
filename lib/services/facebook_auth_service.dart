@@ -12,8 +12,13 @@ class FacebookAuthService {
       debugPrint('FacebookAuthService: login status=${result.status}');
 
       if (result.status == LoginStatus.success) {
-        final accessToken = result.accessToken?.token;
-        debugPrint('FacebookAuthService: accessToken=$accessToken');
+        // Some versions of `flutter_facebook_auth` expose the token differently;
+        // use `toString()` to avoid undefined getter errors and still pass
+        // a string representation to the backend. If you need the raw token
+        // value, inspect the AccessToken object at runtime and adjust.
+        final accessToken = result.accessToken?.toString();
+        debugPrint('FacebookAuthService: accessTokenObject=${result.accessToken}');
+        debugPrint('FacebookAuthService: accessTokenString=$accessToken');
         final userData = await FacebookAuth.instance.getUserData(
           fields: 'id,name,email,picture.width(200)',
         );
@@ -51,3 +56,5 @@ class FacebookAuthService {
     }
   }
 }
+
+

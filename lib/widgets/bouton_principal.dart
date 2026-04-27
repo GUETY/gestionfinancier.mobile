@@ -21,7 +21,7 @@ class BoutonPrincipal extends StatelessWidget {
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(56),
         shape: const StadiumBorder(),
-        shadowColor: AppCouleurs.primaire.withOpacity(0.4),
+        shadowColor: AppCouleurs.primaire.withValues(alpha: 0.4),
         elevation: 8,
         textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
       ),
@@ -37,3 +37,4 @@ class BoutonPrincipal extends StatelessWidget {
     );
   }
 }
+

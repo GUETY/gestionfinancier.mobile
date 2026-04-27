@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'add_card_page.dart';
 
 class AddAssetPage extends StatelessWidget {
-  const AddAssetPage({Key? key}) : super(key: key);
+  const AddAssetPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -10,7 +10,7 @@ class AddAssetPage extends StatelessWidget {
       backgroundColor: Colors.transparent,
       body: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF101622).withOpacity(0.85),
+          color: const Color(0xFF101622).withValues(alpha:0.85),
         ),
         child: Stack(
           children: [
@@ -67,7 +67,7 @@ class AddAssetPage extends StatelessWidget {
                         _AddAssetOption(
                           icon: Icons.credit_card,
                           iconColor: const Color(0xFF3b82f6),
-                          glowColor: const Color(0xFF3b82f6).withOpacity(0.3),
+                          glowColor: const Color(0xFF3b82f6).withValues(alpha:0.3),
                           title: 'Ajouter une Carte',
                           subtitle: 'Débit, Crédit ou Virtuelle',
                           onTap: () {
@@ -83,7 +83,7 @@ class AddAssetPage extends StatelessWidget {
                         _AddAssetOption(
                           icon: Icons.account_balance,
                           iconColor: const Color(0xFFa855f7),
-                          glowColor: const Color(0xFFa855f7).withOpacity(0.3),
+                          glowColor: const Color(0xFFa855f7).withValues(alpha:0.3),
                           title: 'Lier une Banque',
                           subtitle: 'Synchronisation sécurisée',
                           onTap: () {
@@ -100,7 +100,7 @@ class AddAssetPage extends StatelessWidget {
                         _AddAssetOption(
                           icon: Icons.account_balance_wallet,
                           iconColor: const Color(0xFF10b981),
-                          glowColor: const Color(0xFF10b981).withOpacity(0.3),
+                          glowColor: const Color(0xFF10b981).withValues(alpha:0.3),
                           title: 'Saisie Manuelle',
                           subtitle: 'Espèces, Or ou Crypto',
                           onTap: () {
@@ -130,7 +130,7 @@ class AddAssetPage extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.3),
+                            color: Colors.black.withValues(alpha:0.3),
                             blurRadius: 20,
                             offset: const Offset(0, 10),
                           ),
@@ -197,10 +197,10 @@ class _AddAssetOptionState extends State<_AddAssetOption> {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF1e293b).withOpacity(0.4),
+            color: const Color(0xFF1e293b).withValues(alpha:0.4),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white.withOpacity(0.05),
+              color: Colors.white.withValues(alpha:0.05),
               width: 1,
             ),
           ),
@@ -210,7 +210,7 @@ class _AddAssetOptionState extends State<_AddAssetOption> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: widget.iconColor.withOpacity(0.1),
+                  color: widget.iconColor.withValues(alpha:0.1),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -257,3 +257,5 @@ class _AddAssetOptionState extends State<_AddAssetOption> {
     );
   }
 }
+
+

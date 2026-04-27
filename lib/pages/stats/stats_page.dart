@@ -590,7 +590,7 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                                                   boxShadow: isSelected
                                                       ? [
                                                           BoxShadow(
-                                                            color: const Color(0xFF0d59f2).withOpacity(0.5),
+                                                            color: const Color(0xFF0d59f2).withValues(alpha:0.5),
                                                             blurRadius: 12,
                                                             spreadRadius: 2,
                                                           )
@@ -617,7 +617,7 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                                                   boxShadow: isSelected
                                                       ? [
                                                           BoxShadow(
-                                                            color: const Color(0xFFA855F7).withOpacity(0.5),
+                                                            color: const Color(0xFFA855F7).withValues(alpha:0.5),
                                                             blurRadius: 12,
                                                             spreadRadius: 2,
                                                           )
@@ -817,7 +817,7 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                             borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF0d59f2).withOpacity(0.15),
+                                color: const Color(0xFF0d59f2).withValues(alpha:0.15),
                                 blurRadius: 16,
                               ),
                             ],
@@ -829,7 +829,7 @@ class _StatsPageState extends State<StatsPage> with TickerProviderStateMixin {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
+                                  color: Colors.white.withValues(alpha:0.2),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(Icons.lightbulb, color: Colors.white, size: 18),
@@ -899,7 +899,7 @@ class _PeriodButton extends StatelessWidget {
             color: selected ? Colors.white : const Color(0xFF1e2638),
             borderRadius: BorderRadius.circular(12),
             boxShadow: selected
-                ? [BoxShadow(color: const Color(0xFF0d59f2).withOpacity(0.08), blurRadius: 8)]
+                ? [BoxShadow(color: const Color(0xFF0d59f2).withValues(alpha:0.08), blurRadius: 8)]
                 : [],
           ),
           child: Center(
@@ -935,7 +935,7 @@ class _LegendDot extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.6),
+                color: color.withValues(alpha:0.6),
                 blurRadius: 8,
               ),
             ],
@@ -1091,13 +1091,13 @@ class _CategoryCardState extends State<_CategoryCard> {
           color: _isHovered ? const Color(0xFF242d42) : const Color(0xFF1e2638),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: _isHovered ? widget.color.withOpacity(0.5) : Colors.white12,
+            color: _isHovered ? widget.color.withValues(alpha:0.5) : Colors.white12,
             width: _isHovered ? 2 : 1,
           ),
           boxShadow: _isHovered
               ? [
                   BoxShadow(
-                    color: widget.color.withOpacity(0.2),
+                    color: widget.color.withValues(alpha:0.2),
                     blurRadius: 12,
                     spreadRadius: 1,
                   ),
@@ -1111,7 +1111,7 @@ class _CategoryCardState extends State<_CategoryCard> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: widget.color.withOpacity(_isHovered ? 0.2 : 0.12),
+                color: widget.color.withValues(alpha:_isHovered ? 0.2 : 0.12),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(widget.icon, color: widget.color, size: 28),
@@ -1173,3 +1173,5 @@ class _CategoryCardState extends State<_CategoryCard> {
     );
   }
 }
+
+

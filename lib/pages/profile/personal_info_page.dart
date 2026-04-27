@@ -63,7 +63,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
             });
           }
         } catch (e) {
-          print('Erreur lors du chargement de la photo: $e');
+          debugPrint('Erreur lors du chargement de la photo: $e');
         }
       }
     }
@@ -213,7 +213,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0d59f2).withOpacity(0.2),
+                  color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.camera_alt, color: Color(0xFF0d59f2)),
@@ -241,7 +241,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0d59f2).withOpacity(0.2),
+                  color: const Color(0xFF0d59f2).withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.photo_library, color: Color(0xFF0d59f2)),
@@ -270,7 +270,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.2),
+                    color: Colors.red.withValues(alpha:0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.delete, color: Colors.red),
@@ -340,7 +340,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                           : null,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0d59f2).withOpacity(0.25),
+                          color: const Color(0xFF0d59f2).withValues(alpha:0.25),
                           blurRadius: 25,
                         ),
                       ],
@@ -375,7 +375,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                             border: Border.all(color: Color(0xFF101622), width: 4),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF0d59f2).withOpacity(0.5),
+                                color: const Color(0xFF0d59f2).withValues(alpha:0.5),
                                 blurRadius: 12,
                               ),
                             ],
@@ -446,7 +446,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                     fontSize: 17,
                   ),
                   elevation: 4,
-                  shadowColor: const Color(0xFF0d59f2).withOpacity(0.2),
+                  shadowColor: const Color(0xFF0d59f2).withValues(alpha:0.2),
                 ),
                 onPressed: _isSaving ? null : _enregistrerModifications,
                 child: _isSaving
@@ -626,7 +626,7 @@ class _SuccessAnimationDialogState extends State<_SuccessAnimationDialog>
                           width: 128,
                           height: 128,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF22c55e).withOpacity(0.2),
+                            color: const Color(0xFF22c55e).withValues(alpha:0.2),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -634,7 +634,7 @@ class _SuccessAnimationDialogState extends State<_SuccessAnimationDialog>
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF22c55e).withOpacity(0.3),
+                            color: const Color(0xFF22c55e).withValues(alpha:0.3),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -647,7 +647,7 @@ class _SuccessAnimationDialogState extends State<_SuccessAnimationDialog>
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF22c55e).withOpacity(0.4),
+                                color: const Color(0xFF22c55e).withValues(alpha:0.4),
                                 blurRadius: 30,
                                 spreadRadius: 5,
                               ),
@@ -706,3 +706,5 @@ class _SuccessAnimationDialogState extends State<_SuccessAnimationDialog>
     );
   }
 }
+
+

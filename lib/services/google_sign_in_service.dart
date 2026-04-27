@@ -159,3 +159,5 @@ class GoogleSignInService {
   /// Obtenir l'utilisateur actuellement connecté (peut être null)
   GoogleSignInAccount? get currentUser => _currentUser;
 }
+
+

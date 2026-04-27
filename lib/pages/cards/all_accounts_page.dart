@@ -28,7 +28,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
               // Header
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF101622).withOpacity(0.8),
+                  color: const Color(0xFF101622).withValues(alpha: 0.8),
                   border: const Border(
                     bottom: BorderSide(
                       color: Color(0xFF1e293b),
@@ -105,7 +105,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
                         child: Container(
                           height: 48,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1e293b).withOpacity(0.5),
+                            color: const Color(0xFF1e293b).withValues(alpha:0.5),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: TextField(
@@ -174,7 +174,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
                     const SizedBox(height: 16),
                     _AccountItem(
                       icon: Icons.savings,
-                      iconBgColor: const Color(0xFF7c3aed).withOpacity(0.2),
+                      iconBgColor: const Color(0xFF7c3aed).withValues(alpha:0.2),
                       iconColor: const Color(0xFFa78bfa),
                       title: 'Livret A',
                       subtitle: 'Épargne • 9012',
@@ -186,7 +186,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
                     const SizedBox(height: 16),
                     _AccountItem(
                       icon: Icons.business_center,
-                      iconBgColor: const Color(0xFF3b82f6).withOpacity(0.2),
+                      iconBgColor: const Color(0xFF3b82f6).withValues(alpha:0.2),
                       iconColor: const Color(0xFF60a5fa),
                       title: 'Auto-Entrepreneur',
                       subtitle: 'Compte Pro • 3345',
@@ -198,7 +198,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
                     const SizedBox(height: 16),
                     _AccountItem(
                       icon: Icons.payments,
-                      iconBgColor: const Color(0xFF10b981).withOpacity(0.2),
+                      iconBgColor: const Color(0xFF10b981).withValues(alpha:0.2),
                       iconColor: const Color(0xFF34d399),
                       title: 'Portefeuille Cash',
                       subtitle: 'Saisie manuelle',
@@ -210,7 +210,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
                     const SizedBox(height: 16),
                     _AccountItem(
                       icon: Icons.currency_bitcoin,
-                      iconBgColor: const Color(0xFFf97316).withOpacity(0.2),
+                      iconBgColor: const Color(0xFFf97316).withValues(alpha:0.2),
                       iconColor: const Color(0xFFfb923c),
                       title: 'Crypto Wallet',
                       subtitle: 'Digital Assets',
@@ -237,7 +237,7 @@ class _AllAccountsPageState extends State<AllAccountsPage> {
                 borderRadius: BorderRadius.circular(32),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0d59f2).withOpacity(0.4),
+                    color: const Color(0xFF0d59f2).withValues(alpha:0.4),
                     blurRadius: 20,
                     spreadRadius: 0,
                   ),
@@ -365,8 +365,8 @@ class _AccountItem extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF1e293b).withOpacity(0.8),
-            const Color(0xFF0f172a).withOpacity(0.9),
+            const Color(0xFF1e293b).withValues(alpha:0.8),
+            const Color(0xFF0f172a).withValues(alpha:0.9),
           ],
         ),
         borderRadius: BorderRadius.circular(24),
@@ -390,7 +390,7 @@ class _AccountItem extends StatelessWidget {
                   width: 128,
                   height: 128,
                   decoration: BoxDecoration(
-                    color: glowColor.withOpacity(0.05),
+                    color: glowColor.withValues(alpha:0.05),
                     borderRadius: BorderRadius.circular(64),
                   ),
                 ),
@@ -465,9 +465,9 @@ class _AccountItem extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: isPositive == true
-                                ? const Color(0xFF10b981).withOpacity(0.1)
+                                ? const Color(0xFF10b981).withValues(alpha:0.1)
                                 : isPositive == false
-                                    ? const Color(0xFFf43f5e).withOpacity(0.1)
+                                    ? const Color(0xFFf43f5e).withValues(alpha:0.1)
                                     : const Color(0xFF1e293b),
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -553,3 +553,5 @@ class _NavBarItem extends StatelessWidget {
     );
   }
 }
+
+

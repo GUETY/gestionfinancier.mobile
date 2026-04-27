@@ -115,7 +115,7 @@ class _SecurityPageState extends State<SecurityPage> {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: (isWarning ? Colors.orange : const Color(0xFF0d59f2)).withOpacity(0.15),
+                color: (isWarning ? Colors.orange : const Color(0xFF0d59f2)).withValues(alpha:0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -252,11 +252,11 @@ class _SecurityPageState extends State<SecurityPage> {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0d59f2).withOpacity(0.10),
+                      color: const Color(0xFF0d59f2).withValues(alpha:0.10),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0d59f2).withOpacity(0.4),
+                          color: const Color(0xFF0d59f2).withValues(alpha:0.4),
                           blurRadius: 30,
                         ),
                       ],
@@ -454,7 +454,7 @@ class _SecurityTile extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: iconBg.withOpacity(0.12),
+                color: iconBg.withValues(alpha:0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: iconBg, size: 26),
@@ -528,7 +528,7 @@ class _SecuritySwitchTile extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: iconBg.withOpacity(0.12),
+              color: iconBg.withValues(alpha:0.12),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: iconBg, size: 26),
@@ -562,7 +562,7 @@ class _SecuritySwitchTile extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF0d59f2),
+            activeThumbColor: const Color(0xFF0d59f2),
             inactiveTrackColor: const Color(0xFF64748b),
           ),
         ],
@@ -570,3 +570,5 @@ class _SecuritySwitchTile extends StatelessWidget {
     );
   }
 }
+
+

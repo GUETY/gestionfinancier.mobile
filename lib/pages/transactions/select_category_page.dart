@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class SelectCategoryPage extends StatefulWidget {
   final String? selectedCategory;
   
-  const SelectCategoryPage({Key? key, this.selectedCategory}) : super(key: key);
+  const SelectCategoryPage({super.key, this.selectedCategory});
 
   @override
   State<SelectCategoryPage> createState() => _SelectCategoryPageState();
@@ -129,12 +129,12 @@ class _SelectCategoryPageState extends State<SelectCategoryPage> {
                             width: 2,
                           ),
                           color: isSelected 
-                              ? const Color(0xFF0d59f2).withOpacity(0.1) 
+                              ? const Color(0xFF0d59f2).withValues(alpha:0.1) 
                               : const Color(0xFF182234),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFF0d59f2).withOpacity(0.4),
+                                    color: const Color(0xFF0d59f2).withValues(alpha:0.4),
                                     blurRadius: 15,
                                   ),
                                 ]
@@ -184,7 +184,7 @@ class _SelectCategoryPageState extends State<SelectCategoryPage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF101622).withOpacity(0.0),
+                    const Color(0xFF101622).withValues(alpha:0.0),
                     const Color(0xFF101622),
                   ],
                 ),
@@ -195,7 +195,7 @@ class _SelectCategoryPageState extends State<SelectCategoryPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   elevation: 8,
-                  shadowColor: const Color(0xFF0d59f2).withOpacity(0.3),
+                  shadowColor: const Color(0xFF0d59f2).withValues(alpha:0.3),
                   minimumSize: const Size.fromHeight(56),
                 ),
                 onPressed: () {
@@ -218,3 +218,5 @@ class _SelectCategoryPageState extends State<SelectCategoryPage> {
     );
   }
 }
+
+

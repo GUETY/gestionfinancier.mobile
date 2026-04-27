@@ -133,7 +133,7 @@ class AuthProvider extends ChangeNotifier {
       }
 
       // Récupérer les informations de l'utilisateur Google
-      final googleAuth = await googleAccount.authentication;
+      final googleAuth = googleAccount.authentication;
       final idToken = googleAuth.idToken;
 
       if (idToken == null) {
@@ -219,3 +219,5 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+

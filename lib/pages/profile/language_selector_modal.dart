@@ -65,13 +65,14 @@ class _LanguageSelectorModalState extends State<LanguageSelectorModal> {
                   isLoading: _isLoading,
                   onTap: () async {
                     if (_isLoading) return;
+                    final navigator = Navigator.of(context);
                     setState(() {
                       _selected = l.code;
                       _isLoading = true;
                     });
                     await widget.onConfirm(l.code);
                     if (mounted) {
-                      Navigator.of(context).pop();
+                      navigator.pop();
                     }
                   },
                 )),
@@ -106,7 +107,7 @@ class _LanguageTile extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? const Color(0x220d59f2) : const Color(0xFF232B3E).withOpacity(0.5),
+            color: selected ? const Color(0x220d59f2) : const Color(0xFF232B3E).withValues(alpha:0.5),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected ? const Color(0xFF0d59f2) : Colors.transparent,
@@ -115,7 +116,7 @@ class _LanguageTile extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF0d59f2).withOpacity(0.25),
+                      color: const Color(0xFF0d59f2).withValues(alpha:0.25),
                       blurRadius: 12,
                     ),
                   ]
@@ -132,7 +133,7 @@ class _LanguageTile extends StatelessWidget {
                 child: Text(
                   language.name,
                   style: TextStyle(
-                    color: selected ? Colors.white : Colors.white.withOpacity(0.85),
+                    color: selected ? Colors.white : Colors.white.withValues(alpha:0.85),
                     fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                     fontSize: 18,
                     fontFamily: 'Space Grotesk',
@@ -167,3 +168,5 @@ class _LanguageTile extends StatelessWidget {
     );
   }
 }
+
+

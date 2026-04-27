@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gestion_financier_mobile/pages/dashboard/dashboard_page.dart'; // Ajoute cet import en haut
+import 'package:url_launcher/url_launcher.dart';
 import '../../widgets/status_animation_dialog.dart';
 
 class SuccesReinitialisationPage extends StatefulWidget {
@@ -100,7 +101,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
                                         width: 128,
                                         height: 128,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF22c55e).withOpacity(0.2),
+                                          color: const Color(0xFF22c55e).withValues(alpha: 0.2),
                                           shape: BoxShape.circle,
                                         ),
                                       ),
@@ -108,7 +109,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
                                         width: 80,
                                         height: 80,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF22c55e).withOpacity(0.3),
+                                          color: const Color(0xFF22c55e).withValues(alpha: 0.3),
                                           shape: BoxShape.circle,
                                         ),
                                       ),
@@ -121,7 +122,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
                                           shape: BoxShape.circle,
                                           boxShadow: [
                                             BoxShadow(
-                                              color: const Color(0xFF22c55e).withOpacity(0.4),
+                                              color: const Color(0xFF22c55e).withValues(alpha: 0.4),
                                               blurRadius: 30,
                                               spreadRadius: 5,
                                             ),
@@ -198,7 +199,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
                               borderRadius: BorderRadius.circular(16),
                             ),
                             elevation: 8,
-                            shadowColor: const Color(0xFF0d59f2).withOpacity(0.2),
+                            shadowColor: const Color(0xFF0d59f2).withValues(alpha: 0.2),
                           ),
                           onPressed: () {
                             // Aller directement au tableau de bord
@@ -231,10 +232,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
                             const TextSpan(text: "Besoin d'aide ? "),
                             WidgetSpan(
                               child: GestureDetector(
-                                onTap: () {
-                                  // TODO: Implémenter l'ouverture du support
-                                  _showStatusDialog('Contacter le support');
-                                },
+                                onTap: () => _openSupport(),
                                 child: const Text(
                                   'Contacter le support',
                                   style: TextStyle(
@@ -259,6 +257,33 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
         ],
       ),
     );
+  }
+
+  Future<void> _openSupport() async {
+    // Prefer mailto link to open email client; fallback to support web page.
+    final emailUri = Uri(
+      scheme: 'mailto',
+      path: 'support@votreapp.example',
+      queryParameters: {
+        'subject': 'Assistance - Réinitialisation mot de passe',
+      },
+    );
+
+    try {
+      if (await canLaunchUrl(emailUri)) {
+        await launchUrl(emailUri);
+        return;
+      }
+    } catch (_) {}
+
+    // Fallback web support page
+    final webUri = Uri.parse('https://www.votreapp.example/support');
+    if (await canLaunchUrl(webUri)) {
+      await launchUrl(webUri, mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    _showStatusDialog('Impossible d\'ouvrir le support sur cet appareil.', isError: true);
   }
 
   List<Widget> _buildBackgroundParticles() {
@@ -288,7 +313,7 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
             width: 4,
             height: 4,
             decoration: BoxDecoration(
-              color: (pos['color'] as Color).withOpacity(0.15),
+              color: (pos['color'] as Color).withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
           ),
@@ -305,11 +330,11 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
           width: MediaQuery.of(context).size.width * 0.4,
           height: MediaQuery.of(context).size.width * 0.4,
           decoration: BoxDecoration(
-            color: const Color(0xFF0d59f2).withOpacity(0.1),
+            color: const Color(0xFF0d59f2).withValues(alpha: 0.1),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0d59f2).withOpacity(0.05),
+                color: const Color(0xFF0d59f2).withValues(alpha: 0.05),
                 blurRadius: 120,
                 spreadRadius: 40,
               ),
@@ -324,11 +349,11 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
           width: MediaQuery.of(context).size.width * 0.5,
           height: MediaQuery.of(context).size.width * 0.5,
           decoration: BoxDecoration(
-            color: const Color(0xFF22c55e).withOpacity(0.05),
+            color: const Color(0xFF22c55e).withValues(alpha: 0.05),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF22c55e).withOpacity(0.03),
+                color: const Color(0xFF22c55e).withValues(alpha: 0.03),
                 blurRadius: 120,
                 spreadRadius: 40,
               ),
@@ -341,3 +366,5 @@ class _SuccesReinitialisationPageState extends State<SuccesReinitialisationPage>
     return particles;
   }
 }
+
+

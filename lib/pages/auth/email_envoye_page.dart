@@ -25,7 +25,10 @@ class EmailEnvoyePage extends StatelessWidget {
   Future<void> _openMailApp(BuildContext context) async {
     // Ouvre la boîte mail native de l'utilisateur
     final Uri emailLaunchUri = Uri(scheme: 'mailto');
-    if (await canLaunchUrl(emailLaunchUri)) {
+    final canLaunch = await canLaunchUrl(emailLaunchUri);
+    if (!context.mounted) return;
+
+    if (canLaunch) {
       await launchUrl(emailLaunchUri);
     } else {
       _showStatusDialog(context, 'Impossible d’ouvrir l’application email.', isError: true);
@@ -63,14 +66,14 @@ class EmailEnvoyePage extends StatelessWidget {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10b981).withOpacity(0.1),
+                        color: const Color(0xFF10b981).withValues(alpha:0.1),
                         border: Border.all(
-                          color: const Color(0xFF10b981).withOpacity(0.2),
+                          color: const Color(0xFF10b981).withValues(alpha:0.2),
                         ),
                         borderRadius: BorderRadius.circular(48),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF10b981).withOpacity(0.2),
+                            color: const Color(0xFF10b981).withValues(alpha:0.2),
                             blurRadius: 24,
                           ),
                         ],
@@ -130,7 +133,7 @@ class EmailEnvoyePage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(32),
                         ),
                         elevation: 8,
-                        shadowColor: const Color(0xFF0d59f2).withOpacity(0.2),
+                        shadowColor: const Color(0xFF0d59f2).withValues(alpha:0.2),
                         textStyle: const TextStyle(
                           fontFamily: 'SpaceGrotesk',
                           fontWeight: FontWeight.bold,
@@ -178,3 +181,5 @@ class EmailEnvoyePage extends StatelessWidget {
     );
   }
 }
+
+

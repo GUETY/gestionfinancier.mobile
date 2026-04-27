@@ -9,7 +9,7 @@ import '../../utils/currency_helper.dart';
 import '../../utils/localization_helper.dart';
 
 class AddIncomePage extends StatefulWidget {
-  const AddIncomePage({Key? key}) : super(key: key);
+  const AddIncomePage({super.key});
 
   @override
   State<AddIncomePage> createState() => _AddIncomePageState();
@@ -278,7 +278,7 @@ class _AddIncomePageState extends State<AddIncomePage> {
                               hintStyle: TextStyle(
                                 fontSize: 56,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                               ),
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -398,11 +398,11 @@ class _AddIncomePageState extends State<AddIncomePage> {
                                 color: isSelected ? const Color(0xFF00e676) : Colors.white10,
                                 width: 2,
                               ),
-                              color: isSelected ? const Color(0xFF00e676).withOpacity(0.1) : const Color(0xFF182234),
+                              color: isSelected ? const Color(0xFF00e676).withValues(alpha: 0.1) : const Color(0xFF182234),
                               boxShadow: isSelected
                                   ? [
                                       BoxShadow(
-                                        color: const Color(0xFF00e676).withOpacity(0.3),
+                                        color: const Color(0xFF00e676).withValues(alpha: 0.3),
                                         blurRadius: 12,
                                       ),
                                     ]
@@ -571,8 +571,8 @@ class _AddIncomePageState extends State<AddIncomePage> {
                           Switch(
                             value: isRecurring,
                             onChanged: (value) => setState(() => isRecurring = value),
-                            activeColor: const Color(0xFF00e676),
-                            activeTrackColor: const Color(0xFF00e676).withOpacity(0.3),
+                            activeThumbColor: const Color(0xFF00e676),
+                            activeTrackColor: const Color(0xFF00e676).withValues(alpha: 0.3),
                           ),
                         ],
                       ),
@@ -593,7 +593,7 @@ class _AddIncomePageState extends State<AddIncomePage> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       elevation: 8,
-                      shadowColor: const Color(0xFF00e676).withOpacity(0.3),
+                      shadowColor: const Color(0xFF00e676).withValues(alpha: 0.3),
                       minimumSize: const Size.fromHeight(56),
                     ),
                     onPressed: transactionProvider.chargement ? null : () async {
@@ -685,3 +685,5 @@ class _AddIncomePageState extends State<AddIncomePage> {
     );
   }
 }
+
+

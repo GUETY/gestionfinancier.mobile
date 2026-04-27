@@ -117,7 +117,7 @@ const connectDB = async () => {
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Serveur démarré sur le port ${PORT}`);
       console.log(`📡 API disponible sur http://localhost:${PORT}`);
-      console.log(`📱 API accessible depuis mobile sur http://192.168.1.75:${PORT}`);
+      console.log(`📱 API accessible depuis mobile sur http://192.168.1.73:${PORT}`);
     });
   } catch (error) {
     console.error('❌ Erreur de connexion à MongoDB:', error.message);

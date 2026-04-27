@@ -45,11 +45,11 @@ class OnboardingEtape2 extends StatelessWidget {
                       width: 220,
                       height: 220,
                       decoration: BoxDecoration(
-                        color: AppCouleurs.primaire.withOpacity(0.1),
+                        color: AppCouleurs.primaire.withValues(alpha:0.1),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: AppCouleurs.primaire.withOpacity(0.4),
+                            color: AppCouleurs.primaire.withValues(alpha:0.4),
                             blurRadius: 60,
                             spreadRadius: 10,
                           ),
@@ -69,7 +69,7 @@ class OnboardingEtape2 extends StatelessWidget {
                             child: CustomPaint(
                               size: const Size(120, 90),
                               painter: _MontagnePainter(
-                                color: AppCouleurs.primaire.withOpacity(0.2),
+                                color: AppCouleurs.primaire.withValues(alpha:0.2),
                                 width: 120,
                                 height: 90,
                               ),
@@ -81,7 +81,7 @@ class OnboardingEtape2 extends StatelessWidget {
                             child: CustomPaint(
                               size: const Size(90, 70),
                               painter: _MontagnePainter(
-                                color: AppCouleurs.primaire.withOpacity(0.4),
+                                color: AppCouleurs.primaire.withValues(alpha:0.4),
                                 width: 90,
                                 height: 70,
                               ),
@@ -164,3 +164,4 @@ class _MontagnePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+

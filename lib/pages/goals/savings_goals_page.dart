@@ -8,7 +8,7 @@ import 'all_savings_projects_page.dart';
 import 'add_savings_goal_page.dart';
 
 class SavingsGoalsPage extends StatefulWidget {
-  const SavingsGoalsPage({Key? key}) : super(key: key);
+  const SavingsGoalsPage({super.key});
 
   @override
   State<SavingsGoalsPage> createState() => _SavingsGoalsPageState();
@@ -205,7 +205,7 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: const Color(0xFF182234),
         title: Text(
           'Ajouter à: $nom',
@@ -232,7 +232,7 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Annuler', style: TextStyle(color: Colors.white70)),
           ),
           ElevatedButton(
@@ -250,25 +250,23 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
                     'Contribution manuelle',
                   );
                   _chargerObjectifs();
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                  if (!dialogContext.mounted) return;
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                       const SnackBar(
                         content: Text('Contribution ajoutée avec succès'),
                         backgroundColor: Color(0xFF10b981),
                       ),
                     );
-                  }
                 } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                  if (!dialogContext.mounted) return;
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                       SnackBar(
                         content: Text('Erreur: $e'),
                         backgroundColor: const Color(0xFFF43F5E),
                       ),
                     );
-                  }
                 }
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
               }
             },
             child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
@@ -336,7 +334,7 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.blue.withOpacity(0.15),
+                            color: Colors.blue.withValues(alpha:0.15),
                             blurRadius: 16,
                             offset: const Offset(0, 4),
                           ),
@@ -385,9 +383,9 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
                           const SizedBox(height: 12),
                           Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.10),
+                              color: Colors.white.withValues(alpha:0.10),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withOpacity(0.10)),
+                              border: Border.all(color: Colors.white.withValues(alpha:0.10)),
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             child: Row(
@@ -545,10 +543,10 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF182234) : Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade200.withOpacity(0.5)),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade200.withValues(alpha:0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withValues(alpha:0.07),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -563,7 +561,7 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
+                color: color.withValues(alpha:0.15),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: color, size: 28),
@@ -633,3 +631,5 @@ class _SavingsGoalsPageState extends State<SavingsGoalsPage> {
     );
   }
 }
+
+

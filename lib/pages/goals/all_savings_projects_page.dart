@@ -5,7 +5,7 @@ import '../../services/api_service.dart';
 import '../../utils/currency_helper.dart';
 
 class AllSavingsProjectsPage extends StatefulWidget {
-  const AllSavingsProjectsPage({Key? key}) : super(key: key);
+  const AllSavingsProjectsPage({super.key});
 
   @override
   State<AllSavingsProjectsPage> createState() => _AllSavingsProjectsPageState();
@@ -125,8 +125,8 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setStateDialog) {
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setStateDialog) {
           final loading = ValueNotifier<bool>(false);
           return AlertDialog(
             backgroundColor: const Color(0xFF182234),
@@ -167,7 +167,7 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => Navigator.pop(dialogContext),
                 child: const Text('Annuler', style: TextStyle(color: Colors.white70)),
               ),
               ElevatedButton(
@@ -187,30 +187,30 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
                               montant,
                               'Contribution manuelle',
                             );
-                            if (mounted) {
-                              Navigator.pop(context);
-                              setState(() => _chargement = true);
-                              await _chargerObjectifs();
-                              setState(() => _chargement = false);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Contribution ajoutée avec succès'),
-                                  backgroundColor: Color(0xFF10b981),
-                                ),
-                              );
-                            }
+                            if (!dialogContext.mounted || !mounted) return;
+                            Navigator.pop(dialogContext);
+                            setState(() => _chargement = true);
+                            await _chargerObjectifs();
+                            if (!mounted) return;
+                            setState(() => _chargement = false);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Contribution ajoutée avec succès'),
+                                backgroundColor: Color(0xFF10b981),
+                              ),
+                            );
                           } catch (e) {
                             setStateDialog(() => loading.value = false);
-                            if (mounted) {
-                              Navigator.pop(context);
-                              await Future.delayed(const Duration(milliseconds: 300));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Erreur lors de l\'ajout : $e'),
-                                  backgroundColor: const Color(0xFFF43F5E),
-                                ),
-                              );
-                            }
+                            if (!dialogContext.mounted || !mounted) return;
+                            Navigator.pop(dialogContext);
+                            await Future.delayed(const Duration(milliseconds: 300));
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Erreur lors de l\'ajout : $e'),
+                                backgroundColor: const Color(0xFFF43F5E),
+                              ),
+                            );
                           }
                         }
                       },
@@ -370,10 +370,10 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF182234) : Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade200.withOpacity(0.5)),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade200.withValues(alpha:0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withValues(alpha:0.07),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -390,7 +390,7 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.15),
+                    color: color.withValues(alpha:0.15),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(icon, color: color, size: 32),
@@ -481,3 +481,4 @@ class _AllSavingsProjectsPageState extends State<AllSavingsProjectsPage> {
     );
   }
 }
+
