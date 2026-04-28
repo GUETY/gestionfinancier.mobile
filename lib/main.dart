@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'services/wake_up_service.dart';
 import 'package:provider/provider.dart';
 import 'package:app_links/app_links.dart';
 import 'dart:async';
@@ -24,22 +25,57 @@ class DeepLinkResetState {
   static String? pendingToken;
 }
 
-void main() {
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Initialisation notifications locales
   NotificationHelper.init();
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => DashboardProvider()),
-        ChangeNotifierProvider(create: (_) => TransactionProvider()),
-        ChangeNotifierProvider(create: (_) => NotificationProvider()),
-        ChangeNotifierProvider(create: (_) => CarteProvider()),
-      ],
-      child: const MonApp(),
-    ),
-  );
+  await WakeUpLoader.runWithWakeUp();
+}
+
+class WakeUpLoader {
+  static Future<void> runWithWakeUp() async {
+    runApp(const LoadingScreen());
+    await WakeUpService.wakeUpServer();
+    runApp(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (_) => DashboardProvider()),
+          ChangeNotifierProvider(create: (_) => TransactionProvider()),
+          ChangeNotifierProvider(create: (_) => NotificationProvider()),
+          ChangeNotifierProvider(create: (_) => CarteProvider()),
+        ],
+        child: const MonApp(),
+      ),
+    );
+  }
+}
+
+class LoadingScreen extends StatelessWidget {
+  const LoadingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 24),
+              Text(
+                'Connexion au serveur...',
+                style: TextStyle(fontSize: 18, color: Colors.black54),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 
